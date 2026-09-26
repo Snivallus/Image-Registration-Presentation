@@ -167,7 +167,9 @@ def tensors_memory():
 
     text("## fp8")
     text("In 2022, fp8 was standardized, motivated by machine learning workloads [primer](https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/examples/fp8_primer.html).")
-    image("https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/_images/fp8_formats.png", width=600)
+    # Vendored locally: the original remote URL
+    # (docs.nvidia.com/.../transformer-engine/user-guide/_images/fp8_formats.png) now 404s.
+    image("images/fp8_formats.png", width=600)
     text("H100s support two variants of FP8: E4M3 (range [-448, 448]) and E5M2 ([-57344, 57344]).")
     text("Reference: "), link("https://arxiv.org/pdf/2209.05433.pdf")
 

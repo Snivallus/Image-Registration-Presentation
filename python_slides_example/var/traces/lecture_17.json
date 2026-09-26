@@ -9,6 +9,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 4,
           "function_name": "main",
@@ -20,6 +26,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 5,
@@ -41,6 +53,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 6,
           "function_name": "main",
@@ -60,6 +78,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 7,
@@ -81,6 +105,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 8,
           "function_name": "main",
@@ -100,6 +130,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 9,
@@ -123,6 +159,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 11,
           "function_name": "main",
@@ -142,6 +184,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 12,
@@ -163,6 +211,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 13,
           "function_name": "main",
@@ -182,6 +236,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 15,
@@ -203,6 +263,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 16,
           "function_name": "main",
@@ -222,6 +288,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 17,
@@ -243,6 +315,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 18,
           "function_name": "main",
@@ -262,6 +340,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 19,
@@ -283,6 +367,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 20,
           "function_name": "main",
@@ -302,6 +392,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 22,
@@ -323,6 +419,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 23,
           "function_name": "main",
@@ -342,6 +444,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 24,
@@ -363,6 +471,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -374,6 +488,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -392,6 +512,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -447,6 +573,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -472,6 +604,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -499,6 +637,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -524,6 +668,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -553,6 +703,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -578,6 +734,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -605,6 +767,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -630,6 +798,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -657,6 +831,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -682,6 +862,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -711,6 +897,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -736,6 +928,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -763,6 +961,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -789,6 +993,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -814,6 +1024,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -856,7 +1072,7 @@
             "organization": null,
             "date": "2022-12-14",
             "url": "https://arxiv.org/abs/2212.07143",
-            "description": "Scaling up neural networks has led to remarkable performance across a wide range of tasks. Moreover, performance often follows reliable scaling laws as a function of training set size, model size, and compute, which offers valuable guidance as large-scale experiments are becoming increasingly expensive. However, previous work on scaling laws has primarily used private data \\& models or focused on uni-modal language or vision learning. To address these limitations, we investigate scaling laws for contrastive language-image pre-training (CLIP) with the public LAION dataset and the open-source OpenCLIP repository. Our large-scale experiments involve models trained on up to two billion image-text pairs and identify power law scaling for multiple downstream tasks including zero-shot classification, retrieval, linear probing, and end-to-end fine-tuning. We find that the training distribution plays a key role in scaling laws as the OpenAI and OpenCLIP models exhibit different scaling behavior despite identical model architectures and similar training recipes. We open-source our evaluation workflow and all models, including the largest public CLIP models, to ensure reproducibility and make scaling laws research more accessible. Source code and instructions to reproduce this study will be available at https://github.com/LAION-AI/scaling-laws-openclip",
+            "description": "Scaling up neural networks has led to remarkable performance across a wide range of tasks. Moreover, performance often follows reliable scaling laws as a function of training set size, model size, and compute, which offers valuable guidance as large-scale experiments are becoming increasingly expensive. However, previous work on scaling laws has primarily used private data /& models or focused on uni-modal language or vision learning. To address these limitations, we investigate scaling laws for contrastive language-image pre-training (CLIP) with the public LAION dataset and the open-source OpenCLIP repository. Our large-scale experiments involve models trained on up to two billion image-text pairs and identify power law scaling for multiple downstream tasks including zero-shot classification, retrieval, linear probing, and end-to-end fine-tuning. We find that the training distribution plays a key role in scaling laws as the OpenAI and OpenCLIP models exhibit different scaling behavior despite identical model architectures and similar training recipes. We open-source our evaluation workflow and all models, including the largest public CLIP models, to ensure reproducibility and make scaling laws research more accessible. Source code and instructions to reproduce this study will be available at https://github.com/LAION-AI/scaling-laws-openclip",
             "notes": null
           },
           "internal_link": null
@@ -865,6 +1081,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -907,6 +1129,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -932,6 +1160,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -959,6 +1193,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -985,6 +1225,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -1010,6 +1256,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -1065,6 +1317,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -1093,6 +1351,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -1118,6 +1382,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -1145,6 +1415,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -1170,6 +1446,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -1197,6 +1479,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -1222,6 +1510,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -1249,6 +1543,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -1274,6 +1574,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -1301,6 +1607,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -1327,6 +1639,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -1352,6 +1670,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -1381,6 +1705,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -1406,6 +1736,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -1433,6 +1769,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -1458,6 +1800,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 27,
@@ -1485,6 +1833,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 27,
           "function_name": "main",
@@ -1497,6 +1851,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 28,
           "function_name": "main",
@@ -1508,6 +1868,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 28,
@@ -1526,6 +1892,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 28,
@@ -1573,6 +1945,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 28,
           "function_name": "main",
@@ -1598,6 +1976,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 28,
@@ -1625,6 +2009,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 28,
           "function_name": "main",
@@ -1650,6 +2040,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 28,
@@ -1679,6 +2075,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 28,
           "function_name": "main",
@@ -1704,6 +2106,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 28,
@@ -1776,6 +2184,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 28,
           "function_name": "main",
@@ -1801,6 +2215,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 28,
@@ -1828,6 +2248,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 28,
           "function_name": "main",
@@ -1853,6 +2279,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 28,
@@ -1880,6 +2312,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 28,
           "function_name": "main",
@@ -1905,6 +2343,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 28,
@@ -1932,6 +2376,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 28,
           "function_name": "main",
@@ -1957,6 +2407,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 28,
@@ -1986,6 +2442,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 28,
           "function_name": "main",
@@ -2011,6 +2473,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 28,
@@ -2038,6 +2506,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 28,
           "function_name": "main",
@@ -2063,6 +2537,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 28,
@@ -2090,6 +2570,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 28,
           "function_name": "main",
@@ -2102,6 +2588,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 31,
           "function_name": "main",
@@ -2113,6 +2605,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 31,
@@ -2131,6 +2629,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 31,
@@ -2178,6 +2682,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 31,
           "function_name": "main",
@@ -2203,6 +2713,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 31,
@@ -2245,6 +2761,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 31,
           "function_name": "main",
@@ -2270,6 +2792,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 31,
@@ -2297,6 +2825,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 31,
           "function_name": "main",
@@ -2322,6 +2856,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 31,
@@ -2349,6 +2889,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 31,
           "function_name": "main",
@@ -2374,6 +2920,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 31,
@@ -2403,6 +2955,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 31,
           "function_name": "main",
@@ -2428,6 +2986,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 31,
@@ -2455,6 +3019,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 31,
           "function_name": "main",
@@ -2480,6 +3050,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 31,
@@ -2509,6 +3085,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 31,
           "function_name": "main",
@@ -2534,6 +3116,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 31,
@@ -2561,6 +3149,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 31,
           "function_name": "main",
@@ -2586,6 +3180,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 31,
@@ -2615,6 +3215,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 31,
           "function_name": "main",
@@ -2627,6 +3233,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -2638,6 +3250,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -2656,6 +3274,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -2710,6 +3334,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -2736,6 +3366,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -2761,6 +3397,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -2790,6 +3432,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -2815,6 +3463,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -2842,6 +3496,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -2867,6 +3527,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -2894,6 +3560,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -2920,6 +3592,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -2945,6 +3623,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -2987,6 +3671,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3013,6 +3703,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3038,6 +3734,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -3067,6 +3769,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3093,6 +3801,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3118,6 +3832,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -3147,6 +3867,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3172,6 +3898,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -3199,6 +3931,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3224,6 +3962,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -3251,6 +3995,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3276,6 +4026,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -3305,6 +4061,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3333,6 +4095,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3359,6 +4127,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3384,6 +4158,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -3413,6 +4193,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3439,6 +4225,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3464,6 +4256,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -3493,6 +4291,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3518,6 +4322,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -3547,6 +4357,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3572,6 +4388,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -3601,6 +4423,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3626,6 +4454,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -3653,6 +4487,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3678,6 +4518,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 32,
@@ -3705,6 +4551,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 32,
           "function_name": "main",
@@ -3717,6 +4569,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 33,
           "function_name": "main",
@@ -3728,6 +4586,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 33,
@@ -3746,6 +4610,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 33,
@@ -3798,6 +4668,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 33,
           "function_name": "main",
@@ -3823,6 +4699,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 33,
@@ -3865,7 +4747,7 @@
             "organization": null,
             "date": "2022-12-14",
             "url": "https://arxiv.org/abs/2212.07143",
-            "description": "Scaling up neural networks has led to remarkable performance across a wide range of tasks. Moreover, performance often follows reliable scaling laws as a function of training set size, model size, and compute, which offers valuable guidance as large-scale experiments are becoming increasingly expensive. However, previous work on scaling laws has primarily used private data \\& models or focused on uni-modal language or vision learning. To address these limitations, we investigate scaling laws for contrastive language-image pre-training (CLIP) with the public LAION dataset and the open-source OpenCLIP repository. Our large-scale experiments involve models trained on up to two billion image-text pairs and identify power law scaling for multiple downstream tasks including zero-shot classification, retrieval, linear probing, and end-to-end fine-tuning. We find that the training distribution plays a key role in scaling laws as the OpenAI and OpenCLIP models exhibit different scaling behavior despite identical model architectures and similar training recipes. We open-source our evaluation workflow and all models, including the largest public CLIP models, to ensure reproducibility and make scaling laws research more accessible. Source code and instructions to reproduce this study will be available at https://github.com/LAION-AI/scaling-laws-openclip",
+            "description": "Scaling up neural networks has led to remarkable performance across a wide range of tasks. Moreover, performance often follows reliable scaling laws as a function of training set size, model size, and compute, which offers valuable guidance as large-scale experiments are becoming increasingly expensive. However, previous work on scaling laws has primarily used private data /& models or focused on uni-modal language or vision learning. To address these limitations, we investigate scaling laws for contrastive language-image pre-training (CLIP) with the public LAION dataset and the open-source OpenCLIP repository. Our large-scale experiments involve models trained on up to two billion image-text pairs and identify power law scaling for multiple downstream tasks including zero-shot classification, retrieval, linear probing, and end-to-end fine-tuning. We find that the training distribution plays a key role in scaling laws as the OpenAI and OpenCLIP models exhibit different scaling behavior despite identical model architectures and similar training recipes. We open-source our evaluation workflow and all models, including the largest public CLIP models, to ensure reproducibility and make scaling laws research more accessible. Source code and instructions to reproduce this study will be available at https://github.com/LAION-AI/scaling-laws-openclip",
             "notes": null
           },
           "internal_link": null
@@ -3874,6 +4756,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 33,
@@ -3901,6 +4789,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 33,
           "function_name": "main",
@@ -3927,6 +4821,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 33,
           "function_name": "main",
@@ -3952,6 +4852,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 33,
@@ -3981,6 +4887,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 33,
           "function_name": "main",
@@ -4006,6 +4918,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 33,
@@ -4035,6 +4953,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 33,
           "function_name": "main",
@@ -4060,6 +4984,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 33,
@@ -4089,6 +5019,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 33,
           "function_name": "main",
@@ -4114,6 +5050,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 33,
@@ -4143,6 +5085,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 33,
           "function_name": "main",
@@ -4155,6 +5103,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 34,
           "function_name": "main",
@@ -4166,6 +5120,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 34,
@@ -4184,6 +5144,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 34,
@@ -4246,6 +5212,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 34,
           "function_name": "main",
@@ -4271,6 +5243,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 34,
@@ -4300,6 +5278,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 34,
           "function_name": "main",
@@ -4325,6 +5309,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 34,
@@ -4352,6 +5342,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 34,
           "function_name": "main",
@@ -4378,6 +5374,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 34,
           "function_name": "main",
@@ -4403,6 +5405,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 34,
@@ -4431,6 +5439,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 34,
@@ -4480,6 +5494,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 34,
           "function_name": "main",
@@ -4505,6 +5525,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 34,
@@ -4532,6 +5558,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 34,
           "function_name": "main",
@@ -4557,6 +5589,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 34,
@@ -4584,6 +5622,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 34,
           "function_name": "main",
@@ -4609,6 +5653,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 34,
@@ -4638,6 +5688,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 34,
           "function_name": "main",
@@ -4650,6 +5706,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 35,
           "function_name": "main",
@@ -4661,6 +5723,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 35,
@@ -4679,6 +5747,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 35,
@@ -4786,6 +5860,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 35,
           "function_name": "main",
@@ -4814,6 +5894,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 35,
           "function_name": "main",
@@ -4839,6 +5925,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 35,
@@ -4866,6 +5958,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 35,
           "function_name": "main",
@@ -4892,6 +5990,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 35,
           "function_name": "main",
@@ -4917,6 +6021,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 35,
@@ -4974,6 +6084,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 35,
           "function_name": "main",
@@ -4999,6 +6115,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 35,
@@ -5026,6 +6148,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 35,
           "function_name": "main",
@@ -5051,6 +6179,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 35,
@@ -5078,6 +6212,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 35,
           "function_name": "main",
@@ -5103,6 +6243,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 35,
@@ -5143,7 +6289,7 @@
             "organization": null,
             "date": "2024-06-06",
             "url": "https://arxiv.org/abs/2406.04334",
-            "description": "Most large multimodal models (LMMs) are implemented by feeding visual tokens as a sequence into the first layer of a large language model (LLM). The resulting architecture is simple but significantly increases computation and memory costs, as it has to handle a large number of additional tokens in its input layer. This paper presents a new architecture DeepStack for LMMs. Considering $N$ layers in the language and vision transformer of LMMs, we stack the visual tokens into $N$ groups and feed each group to its aligned transformer layer \\textit{from bottom to top}. Surprisingly, this simple method greatly enhances the power of LMMs to model interactions among visual tokens across layers but with minimal additional cost. We apply DeepStack to both language and vision transformer in LMMs, and validate the effectiveness of DeepStack LMMs with extensive empirical results. Using the same context length, our DeepStack 7B and 13B parameters surpass their counterparts by \\textbf{2.7} and \\textbf{2.9} on average across \\textbf{9} benchmarks, respectively. Using only one-fifth of the context length, DeepStack rivals closely to the counterparts that use the full context length. These gains are particularly pronounced on high-resolution tasks, e.g., \\textbf{4.2}, \\textbf{11.0}, and \\textbf{4.0} improvements on TextVQA, DocVQA, and InfoVQA compared to LLaVA-1.5-7B, respectively. We further apply DeepStack to vision transformer layers, which brings us a similar amount of improvements, \\textbf{3.8} on average compared with LLaVA-1.5-7B.",
+            "description": "Most large multimodal models (LMMs) are implemented by feeding visual tokens as a sequence into the first layer of a large language model (LLM). The resulting architecture is simple but significantly increases computation and memory costs, as it has to handle a large number of additional tokens in its input layer. This paper presents a new architecture DeepStack for LMMs. Considering $N$ layers in the language and vision transformer of LMMs, we stack the visual tokens into $N$ groups and feed each group to its aligned transformer layer /textit{from bottom to top}. Surprisingly, this simple method greatly enhances the power of LMMs to model interactions among visual tokens across layers but with minimal additional cost. We apply DeepStack to both language and vision transformer in LMMs, and validate the effectiveness of DeepStack LMMs with extensive empirical results. Using the same context length, our DeepStack 7B and 13B parameters surpass their counterparts by /textbf{2.7} and /textbf{2.9} on average across /textbf{9} benchmarks, respectively. Using only one-fifth of the context length, DeepStack rivals closely to the counterparts that use the full context length. These gains are particularly pronounced on high-resolution tasks, e.g., /textbf{4.2}, /textbf{11.0}, and /textbf{4.0} improvements on TextVQA, DocVQA, and InfoVQA compared to LLaVA-1.5-7B, respectively. We further apply DeepStack to vision transformer layers, which brings us a similar amount of improvements, /textbf{3.8} on average compared with LLaVA-1.5-7B.",
             "notes": null
           },
           "internal_link": null
@@ -5152,6 +6298,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 35,
@@ -5179,6 +6331,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 35,
           "function_name": "main",
@@ -5204,6 +6362,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 35,
@@ -5233,6 +6397,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 35,
           "function_name": "main",
@@ -5258,6 +6428,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 35,
@@ -5287,6 +6463,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 35,
           "function_name": "main",
@@ -5312,6 +6494,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 35,
@@ -5339,6 +6527,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 35,
           "function_name": "main",
@@ -5364,6 +6558,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 35,
@@ -5391,6 +6591,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 35,
           "function_name": "main",
@@ -5417,6 +6623,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 35,
           "function_name": "main",
@@ -5429,6 +6641,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 38,
           "function_name": "main",
@@ -5440,6 +6658,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 38,
@@ -5458,6 +6682,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 38,
@@ -5502,6 +6732,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 38,
           "function_name": "main",
@@ -5527,6 +6763,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 38,
@@ -5554,6 +6796,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 38,
           "function_name": "main",
@@ -5580,6 +6828,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 38,
           "function_name": "main",
@@ -5605,6 +6859,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 38,
@@ -5634,6 +6894,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 38,
           "function_name": "main",
@@ -5661,6 +6927,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 38,
@@ -5710,6 +6982,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 38,
           "function_name": "main",
@@ -5735,6 +7013,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 38,
@@ -5781,6 +7065,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 38,
           "function_name": "main",
@@ -5806,6 +7096,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 38,
@@ -5835,6 +7131,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 38,
           "function_name": "main",
@@ -5860,6 +7162,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 38,
@@ -5887,6 +7195,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 38,
           "function_name": "main",
@@ -5912,6 +7226,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 38,
@@ -5939,6 +7259,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 38,
           "function_name": "main",
@@ -5964,6 +7290,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 38,
@@ -5991,6 +7323,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 38,
           "function_name": "main",
@@ -6016,6 +7354,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 38,
@@ -6043,6 +7387,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 38,
           "function_name": "main",
@@ -6068,6 +7418,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 38,
@@ -6095,6 +7451,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 38,
           "function_name": "main",
@@ -6120,6 +7482,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 38,
@@ -6147,6 +7515,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 38,
           "function_name": "main",
@@ -6158,6 +7532,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 40,
@@ -6179,6 +7559,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 41,
           "function_name": "main",
@@ -6198,6 +7584,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 42,
@@ -6219,6 +7611,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 43,
           "function_name": "main",
@@ -6239,6 +7637,12 @@
     {
       "stack": [
         {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
+        {
           "path": "lecture_17.py",
           "line_number": 44,
           "function_name": "main",
@@ -6258,6 +7662,12 @@
     },
     {
       "stack": [
+        {
+          "path": "run_lecture.py",
+          "line_number": 186,
+          "function_name": "main",
+          "code": "trace = ed_execute.execute(module_name=module,"
+        },
         {
           "path": "lecture_17.py",
           "line_number": 45,

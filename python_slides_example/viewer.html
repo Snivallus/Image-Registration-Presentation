@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Executable Lecture Viewer</title>
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']]
+        },
+        svg: {
+          fontCache: 'global'
+        }
+      };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    <!--
+      edtrace's prebuilt viewer bundle, vendored from the CS336 lectures repo and
+      rewritten to use RELATIVE asset paths. Absolute "/lectures/assets/..."
+      paths only work when serving the parent directory at /lectures/ (the
+      GitHub Pages layout); relative paths let a plain static server rooted at
+      python_slides_example/ serve this file directly, with no junctions.
+    -->
+    <script type="module" crossorigin src="assets/index-C7Yyog8u.js"></script>
+    <link rel="stylesheet" crossorigin href="assets/index-CJlPj8BE.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
