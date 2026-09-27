@@ -1,0 +1,14 @@
+# Vendored third-party browser assets, fetched by tools/fetch_vendor.py.
+#
+# NOT committed: 40 MB of wasm/wheels that are reproducible from a pinned
+# version. fetch_vendor.py verifies every Pyodide package against the sha256 in
+# pyodide-lock.json, so re-fetching is trustworthy.
+#
+# Run this once before presenting, and again after a fresh clone:
+#
+#     cd lectures
+#     uv run python ../deck/tools/fetch_vendor.py
+#
+# To reproduce the exact bytes offline, keep a copy of deck/vendor/ on a USB
+# stick -- see the project README.
+vendor/

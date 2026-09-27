@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<title>Pyodide 离线冒烟测试</title>
+<style>
+  body { font: 14px/1.7 system-ui, "Segoe UI", "Microsoft YaHei", sans-serif;
+         max-width: 46rem; margin: 3rem auto; padding: 0 1.25rem; color: #222; }
+  h1 { font-size: 1.25rem; }
+  #status { padding: .75rem 1rem; border-radius: 8px; background: #eef4ff;
+            border: 1px solid #c7d8f5; margin: 0 0 1rem; }
+  .ok   { background: #eefbf0 !important; border-color: #b7e0c0 !important; }
+  .bad  { background: #fff3f3 !important; border-color: #e8bdbd !important; }
+  pre { background: #f6f8fa; border: 1px solid #e2e6ea; border-radius: 8px;
+        padding: .85rem 1rem; overflow-x: auto; }
+  table { border-collapse: collapse; margin-top: .5rem; }
+  td, th { border: 1px solid #dfe3e8; padding: .3rem .7rem; text-align: left; }
+  code { background: #f2f4f6; padding: .1rem .3rem; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<h1>Pyodide 离线冒烟测试</h1>
+<p>这个页面不联网：它只加载 <code>deck/vendor/</code> 下的本地文件。
+   目的是证明"演示现场断网也能跑 Python"这条链路成立。</p>
+
+<div id="status">正在加载本地 Pyodide…</div>
+<div id="out"></div>
+
+<script src="vendor/pyodide/pyodide.js"></script>
+<script>
+const statusEl = document.getElementById('status');
+const outEl = document.getElementById('out');
+
+function fail(msg) {
+  statusEl.className = 'bad';
+  statusEl.textContent = '失败：' + msg;
+  console.error(msg);
+}
+
+async function main() {
+  const t0 = performance.now();
+
+  // indexURL points at the LOCAL copy -- this is the whole point of the test.
+  const pyodide = await loadPyodide({ indexURL: 'vendor/pyodide/' });
+
+  const tLoad = performance.now();
+  statusEl.textContent =
+    `Pyodide 已加载（${(tLoad - t0).toFixed(0)} ms），正在 import numpy / scipy…`;
+
+  // Pre-installed packages are loaded by name; no network fetch happens.
+  await pyodide.loadPackage(['numpy', 'scipy']);
+  const tPkg = performance.now();
+
+  // Run the same maths the FFD demo needs, to prove numpy+scipy really work.
+  const result = pyodide.runPython(`
+import sys, numpy as np
+from scipy.ndimage import map_coordinates
+
+# cubic B-spline basis -- same formula as lectures/ffd_registration.py
+def beta(u):
+    u = np.asarray(u, dtype=float)
+    return np.stack([(1-u)**3/6,
+                     (3*u**3 - 6*u**2 + 4)/6,
+                     (-3*u**3 + 3*u**2 + 3*u + 1)/6,
+                     u**3/6], axis=0)
+
+t = np.linspace(0, 1, 5)
+basis_sum_err = float(np.abs(beta(t).sum(axis=0) - 1).max())
+
+# a small warp via scipy, to confirm the compiled extension works
+img = np.zeros((64, 64)); img[20:44, 28:36] = 1.0
+yy, xx = np.meshgrid(np.arange(64), np.arange(64), indexing='ij')
+warped = map_coordinates(img, [yy + 2.0, xx + 1.5], order=1, mode='nearest')
+
+import json
+json.dumps({
+  'python': sys.version.split()[0],
+  'numpy': np.__version__,
+  'basis_sum_err': basis_sum_err,
+  'warped_sum': float(warped.sum()),
+  'img_sum': float(img.sum()),
+})
+`);
+  const tRun = performance.now();
+
+  // Parse from JS to prove the return path works too.
+  const r = JSON.parse(result);
+  statusEl.className = 'ok';
+  statusEl.textContent = '全部通过 —— 完全离线运行成功。';
+
+  outEl.innerHTML = `
+    <table>
+      <tr><th>项目</th><th>结果</th></tr>
+      <tr><td>Python</td><td>${r.python}</td></tr>
+      <tr><td>numpy</td><td>${r.numpy}</td></tr>
+      <tr><td>B 样条权重和误差</td><td>${r.basis_sum_err.toExponential(2)}</td></tr>
+      <tr><td>scipy map_coordinates</td><td>原图和 ${r.img_sum} → 形变后 ${r.warped_sum.toFixed(1)}（应接近原值）</td></tr>
+    </table>
+    <h3>耗时</h3>
+    <table>
+      <tr><th>阶段</th><th>毫秒</th></tr>
+      <tr><td>加载 Pyodide 运行时</td><td>${(tLoad - t0).toFixed(0)}</td></tr>
+      <tr><td>加载 numpy + scipy</td><td>${(tPkg - tLoad).toFixed(0)}</td></tr>
+      <tr><td>跑 Python 计算</td><td>${(tRun - tPkg).toFixed(0)}</td></tr>
+      <tr><td><b>合计（首次）</b></td><td><b>${(tRun - t0).toFixed(0)}</b></td></tr>
+    </table>
+    <p style="color:#666">首次加载含 wasm 编译；刷新后浏览器会缓存，通常显著更快。
+       演示前请刷新一次预热。</p>
+  `;
+}
+
+main().catch(e => fail(e.message || String(e)));
+</script>
+
+</body>
+</html>
