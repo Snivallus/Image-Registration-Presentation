@@ -1,6 +1,6 @@
-"""Run an edtrace lecture with the two Windows fixes applied.
+"""Run an edtrace lecture with the three Windows fixes applied.
 
-Usage (from the python_slides_example directory):
+Usage (from the lectures directory):
 
     python run_lecture.py lecture_02
 
@@ -168,7 +168,7 @@ def main() -> int:
         import edtrace.execute as ed_execute
     except ImportError as e:
         print(f"ERROR: cannot import edtrace ({e}).", file=sys.stderr)
-        print("Run `uv sync` in python_slides_example first.", file=sys.stderr)
+        print("Run `uv sync` in the lectures directory first.", file=sys.stderr)
         return 2
 
     if not args.no_arxiv_patch:

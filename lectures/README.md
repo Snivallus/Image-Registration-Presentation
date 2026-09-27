@@ -21,15 +21,45 @@ This folder is the scaffold for a talk on **medical image registration**; the th
 | `gpu_util.py`, `facts.py` | `cuda_if_available` (falls back to CPU), H100 constants |
 | `references.py` | Trimmed citation table (9 entries, was 111) |
 | `run_lecture.py` | **Wrapper that applies three Windows fixes — use this to run** |
-| `viewer.html` | The vendored edtrace browser viewer (relative asset paths) |
 | `assets/` | Prebuilt viewer bundle (`index-*.js` / `.css`) |
 | `images/` | Local images referenced by the lectures |
 | `var/traces/` | Output: the generated `*.json` traces (**committed** — the viewer loads these) |
 | `var/files/` | Download cache for remote images / arXiv pages (**git-ignored**, auto-populated) |
+| `viewer.html` | Redirect stub, so an old `/viewer.html` bookmark still lands on the viewer |
 
-`index.html` is the original CS336 page for reference; it uses absolute
-`/lectures/assets/...` paths, which only work when serving the **parent** directory.
-`viewer.html` is the same page with relative paths and is the one to use.
+### Why this directory is named `lectures`
+
+The vendored bundle hardcodes a React Router `basename` of `/lectures` and declares
+exactly one route, `/`:
+
+```js
+<Router basename="/lectures"><Route path="/" element={...} /></Router>
+```
+
+`basename` is how React Router mounts an app under a sub-path: at `/lectures/` it strips
+`/lectures` and matches the remainder (``) against `/`. There is **no catch-all route**,
+so at any other URL it matches nothing and renders an empty page — a silent white screen.
+
+That basename is compiled into the minified bundle, and we only have the built artifact
+(no `frontend/` sources, no `package.json`), so it cannot be rebuilt. A directory name
+and a router basename are independent things, so **renaming a directory does not change
+the basename**: the viewer only works when the directory served at `/lectures/` is
+literally named `lectures`.
+
+So this directory is named `lectures/`, and it is served directly — no junctions, no
+duplicate copies, no patched third-party code:
+
+```
+2026 秋/医学影像分析与应用/
+├── lectures/               # this directory: author, run, and serve
+│   ├── index.html          # viewer app shell (absolute /lectures/assets/... paths)
+│   ├── lecture_*.py        # the slide sources
+│   ├── assets/  var/  images/
+│   └── ...
+└── materials/              # course papers and notes
+```
+
+Hence `viewer.html` is only a redirect stub for old bookmarks (see §4).
 
 ### Why `var/files/` is ignored but `var/traces/` is committed
 
@@ -46,7 +76,7 @@ A clean rebuild from the three kept lectures produces ~43 files / ~3.4 MB. Re-ru
 a lecture with a populated cache downloads nothing.
 
 `var/traces/` is different: the traces *are* the slides as far as the browser is
-concerned, and committing them lets someone open `viewer.html` and step through the
+concerned, and committing them lets someone open `/lectures/` and step through the
 talk without a Python environment at all.
 
 ---
@@ -58,7 +88,7 @@ talk without a Python environment at all.
 Nothing to configure — `uv sync` just works from this folder:
 
 ```powershell
-cd python_slides_example
+cd lectures
 uv sync          # creates .venv, 20 packages, ~120 MB torch (CPU build)
 ```
 
@@ -109,7 +139,7 @@ uv add scipy simpleitk matplotlib
 ## 3. Running a lecture
 
 ```powershell
-cd python_slides_example
+cd lectures
 uv run python run_lecture.py lecture_17
 ```
 
@@ -137,28 +167,43 @@ three reasons that `run_lecture.py` works around:
 
 ## 4. Viewing the slides
 
-`viewer.html` loads its own JS from `assets/` and fetches the trace over a **relative**
-URL (`var/traces/...`), so any static server rooted at this folder works:
+Serve the **workspace root** (the parent of this folder), not this folder:
 
 ```powershell
-cd python_slides_example
+cd "D:\笔记\2026 秋\医学影像分析与应用"
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Then open, for example:
+Then open:
 
 ```
-http://127.0.0.1:8000/viewer.html
+http://127.0.0.1:8000/lectures/
 ```
 
-and either append the trace, or type it into the box:
+**The trailing slash matters.** The bundle's router basename is `/lectures` with a
+single route `/`, so a request for `/lectures` leaves `/lectures` unstripped, matches
+nothing, and renders a blank page. In practice `python -m http.server` handles this for
+you: it answers `/lectures` with a `301` to `/lectures/` (verified). Other static
+servers may not, so use the trailing slash form.
+
+To open a specific lecture, pass the trace as a query parameter:
 
 ```
-http://127.0.0.1:8000/viewer.html?trace=var/traces/lecture_17.json
+http://127.0.0.1:8000/lectures/?trace=var/traces/lecture_17.json
+http://127.0.0.1:8000/lectures/?trace=var/traces/lecture_02.json
+http://127.0.0.1:8000/lectures/?trace=var/traces/lecture_10.json
 ```
 
-The viewer also accepts a bare name (`lecture_17` expands to
-`var/traces/lecture_17.json`).
+The path is relative to `/lectures/`, and the viewer also accepts a bare name
+(`lecture_17` expands to `var/traces/lecture_17.json`). With no `?trace=` at all it
+shows an input box — type the name there.
+
+### If the page is blank
+
+A white screen means React rendered nothing. The most common cause by far is serving
+from the wrong directory, so that `/lectures/` does not resolve — check the URL first.
+`lectures/index.html` installs an error overlay that will tell you when the module
+script failed to load or when React rendered nothing, instead of leaving you guessing.
 
 ### Viewer keys
 
