@@ -2,12 +2,13 @@
 
 本仓库是《医学影像分析与应用》课程汇报的全部材料与工程实现.   
 主题为 **FFD (Free-Form Deformation) 自由形变配准**，  
-依据 `materials/` 中老师提供的论文与要求组织. 
+依据 `materials/` 中老师提供的论文与要求组织.   
+中文文档的撰写遵循 `materials/writing_guide.md`，本文件亦不例外. 
 
 汇报的 visual aids 由两部分构成:
 
-- ① 用一份 HTML slides 介绍 FFD 的概念、公式和 2D 交互式代码演示
-- ② 模仿 Stanford CS336 的 "executable lecture" 风格，使用 edtrace 展示 3D 交互式代码演示
+- ① 用一份 HTML slides 介绍 FFD 的概念、公式和 $2$D 交互式代码演示
+- ② 模仿 Stanford CS336 的 "executable lecture" 风格，使用 edtrace 展示 $3$D 交互式代码演示
 
 
 
@@ -17,6 +18,7 @@
 医学影像分析与应用/
 ├── README.md              # 本文件: 整体规划、环境、运行方式
 ├── materials/             # 老师提供的论文、课程笔记、作业代码
+│   ├── writing_guide.md                            # 中文文档撰写风格规范
 │   ├── 1999_MI_FFD_by_Rueckert.pdf          		# NMI + FFD
 │   ├── 2000_Injectivity_FFDs.pdf            		# 单射性 / 折叠
 │   ├── 2001_Schnabel_multi-level FFD.pdf    		# 多分辨率
@@ -34,7 +36,7 @@
 │   ├── var/traces/                          # 生成的 trace
 │   └── index.html / viewer.html             # edtrace 查看器外壳
 └── deck/                  # HTML 幻灯片: 讲概念 + 交互演示
-    ├── tools/fetch_vendor.py                # 本地化第三方资源 (Pyodide/Reveal/MathJax) 
+    ├── tools/fetch_vendor.py                # 本地化第三方资源 (Pyodide/Reveal/MathJax)
     └── vendor/                              # 下载产物
 ```
 
@@ -50,13 +52,13 @@
 | 语言 | HTML + JS + Pyodide | Python |
 | 交互 | 可运行可编辑的代码块、拖动控制点 | 逐行步进、`@inspect` 展开数组 |
 | 依赖 | 浏览器 (离线可用，资源已本地化) | 本地 Python + SimpleITK |
-| 何时用 | 第 1–4 段 | 第 5 段，只切换一次 |
+| 何时用 | 第 $1$–$4$ 段 | 第 $5$ 段，只切换一次 |
 
 
 
 ### 2.2 章节规划 (待定) 
 
-汇报要求 (`主题要求_Deform_FFD_Reg.pptx`) : 
+汇报要求 (`主题要求_Deform_FFD_Reg.pptx`):
 > 讲解基础知识要点:   
 > 配准概念和实现配准的框架; Bending energy 等正则化项的概念、定义和计算; 
 > 详细讲解 free-form deformation (FFD) 形变配准;   
@@ -67,18 +69,19 @@
 
 
 
+
 ## 3. 环境配置
 
-### 3.1 Python 环境 (`lectures/`) 
+### 3.1 Python 环境 (`lectures/`)
 
-用 `uv` 管理.
+用 `uv` 管理. 
 
 ```powershell
 cd lectures
 uv sync          # 创建 .venv
 ```
 
-已装依赖: 
+已装依赖:
 
 | 包 | 版本 | 用途 |
 |---|---|---|
@@ -86,7 +89,7 @@ uv sync          # 创建 .venv
 | scipy | 1.18.1 | 插值、优化器、ndimage |
 | SimpleITK | 2.5.6 | 读写 NIfTI/DICOM、重采样真实影像 |
 | matplotlib | 3.11.2 | 出图 (配准前后对比、曲线) |
-| torch | 2.14.0+cpu | edtrace 硬依赖 (CPU 版，避免几个 GB 的 CUDA 栈) |
+| torch | 2.14.0+cpu | edtrace 硬依赖 (CPU 版，避免数 GB 的 CUDA 栈) |
 | edtrace | 0.1.16 | Python-as-slides 框架 |
 | sympy / einops | — | 公式符号推导 / 张量记法 |
 
@@ -95,18 +98,18 @@ uv sync          # 创建 .venv
 ### 3.2 HTML deck 环境 (`deck/`) 
 
 deck 是纯静态站点，不需要 Python 环境.   
-所需第三方资源已全部本地化到 `deck/vendor/` (38 MB)，  
+所需第三方资源已全部本地化到 `deck/vendor/` ($38$ MB)，  
 避免演示现场网络不可靠导致交互演示不稳定. 
 
 | 资源 | 版本 | 大小 |
 |---|---|---|
-| Pyodide 运行时 | 0.27.7 | 13.9 MB |
-| Pyodide 包: numpy 2.0.2 / openblas / scipy 1.14.1 | — | 22.7 MB |
-| Reveal.js | 5.2.1 | 1.2 MB |
-| MathJax (tex-svg) | 3 | 2.1 MB |
+| Pyodide 运行时 | 0.27.7 | $13.9$ MB |
+| Pyodide 包: numpy 2.0.2 / openblas / scipy 1.14.1 | — | $22.7$ MB |
+| Reveal.js | 5.2.1 | $1.2$ MB |
+| MathJax (tex-svg) | 3 | $2.1$ MB |
 
-`deck/vendor/` 不提交 (40 MB 可由固定版本重现).   
-首次使用或重新 clone 后跑一次: 
+`deck/vendor/` 不提交 ($40$ MB 可由固定版本重现).   
+首次使用或重新 clone 后跑一次:
 
 ```powershell
 cd lectures
@@ -117,7 +120,7 @@ uv run python ../deck/tools/fetch_vendor.py --verify    # 只校验
 已本地化但故意不装的是 Pyodide 版 matplotlib:   
 它会连带 fonttools / pillow / pytz 等一堆依赖.   
 deck 里的结果渲染改用 HTML canvas，  
-这样学生写的演示代码保持纯 numpy + scipy，视觉部分交给 JS，体积更小、层次也更清楚.   
+这样演示代码保持纯 numpy + scipy，视觉部分交给 JS，体积更小、层次也更清楚.   
 演示前务必离线演练一次: 把网线拔掉，确认 `deck/` 与 `lectures/` 都仍可用. 
 
 
@@ -138,7 +141,7 @@ python -m http.server 8000 --bind 127.0.0.1
 
 `lectures/` 的 URL 不能改:   
 edtrace 的查看器把 React Router 的 `basename` 编译成了 `/lectures` 且只有一条路由 `/`，  
-目录名不是 `lectures` 就会白屏.
+目录名不是 `lectures` 就会白屏. 
 
 
 
@@ -151,7 +154,7 @@ uv run python run_lecture.py <name>       # 写入 var/traces/<name>.json
 
 > 必须用 `run_lecture.py`，不要用 `python -m edtrace.execute`:   
 > 在中文 Windows 上后者会因为 cp936 编码崩溃 (源码含 `⇒ → ≈ ∂` 或中文时必崩).   
-> `run_lecture.py` 修了三处: 编码 (打印与读取两侧) 、trace 里的反斜杠路径、arXiv 编号正则.
+> `run_lecture.py` 修了三处: 编码 (打印与读取两侧)、trace 里的反斜杠路径、arXiv 编号正则. 
 
 
 
@@ -180,17 +183,17 @@ uv run python run_lecture.py <name>       # 写入 var/traces/<name>.json
 
 | 组 | 断言 |
 |---|---|
-| B 样条基 | 权重和 = 1 (误差 2.2e-16); 恒等格 → 零位移、零弯曲能、Jacobian 恒为 1; 单点影响范围局部 (4 格支撑外为 0) |
-| 度量 | `ssd(x,x)=0`; 恒定位移 → bending energy = 0 (纯平移零代价) ; 弯曲格 → >0 |
-| 折叠 | 1.0 格宽不折叠、1.5 格宽开始折叠、3.0 格宽折叠 15.4% 且 min(J) < 0 |
-| 重采样 | 零位移 = 恒等; 整像素位移 = `np.roll` |
+| B 样条基 | 权重和 $= 1$ (误差 $2.2 \times 10^{-16}$); 恒等格 → 零位移、零弯曲能、Jacobian 恒为 $1$; 单点影响范围局部 ($4$ 格支撑外为 $0$) |
+| 度量 | `ssd(x,x)=0`; 恒定位移 → bending energy $= 0$ (纯平移零代价); 弯曲格 → $> 0$ |
+| 折叠 | $1.0$ 格宽不折叠、$1.5$ 格宽开始折叠、$3.0$ 格宽折叠 $15.4\%$ 且 $\min J < 0$ |
+| 重采样 | 零位移 $=$ 恒等; 整像素位移 $=$ `np.roll` |
 
 结论: 浏览器里可以完整演示 FFD 的数学，SimpleITK 仅用于真实影像 I/O. 
 
 > 测试过程中发现并修掉一个实现缺陷:   
 > `bending_energy` 原先在含 padding 的整个格上做二阶差分. 
 > 而 `new_lattice` 把 padding 留在零，内部填常数位移时，  
-> padding 与内部交界处出现人为"落差"，于是纯平移被算出 2784 的弯曲能 (应为 0).  
+> padding 与内部交界处出现人为"落差"，于是纯平移被算出 $2784$ 的弯曲能 (应为 $0$).   
 > 现改为只在内部控制点上计算 (`interior()`).
 
 
@@ -198,36 +201,39 @@ uv run python run_lecture.py <name>       # 写入 var/traces/<name>.json
 ### 5.2 向量化的必要性
 
 用作业代码 `materials/notes/homework/FFD/ffd_backward.py` 做基准对比
-(400×400 图，20×20 控制网格，同等条件: 位移场 + 插值/重采样全流程): 
+($400 \times 400$ 图、$20 \times 20$ 控制网格，同等条件: 位移场 $+$ 插值/重采样全流程):
 
 | 实现 | 耗时 | 说明 |
 |---|---|---|
 | 作业版 (逐像素 Python 循环) | 23.33 s | 浏览器里约 1 分钟量级，不可用 |
 | 向量化版 | 0.31 s | 75× 加速，逐像素差异 = 0 (忠实重写，非近似) |
 
-另一处改进: 作业版在边界处索引越界，靠 `defaultdict` 静默返回零位移，边界欠约束; 
-向量化版把控制网格四周各 pad 2 格，边界像素才能拿到完整的 4×4 支撑.
+另一处改进: 作业版在边界处索引越界，靠 `defaultdict` 静默返回零位移，边界欠约束;   
+向量化版把控制网格四周各 pad $2$ 格，边界像素才能拿到完整的 $4 \times 4$ 支撑. 
 
-**实测耗时** (CPython 高重复次数: 128/200 各 30–60 次，400 为 6 次) : 
+**实测耗时** (CPython 高重复次数: $128$ / $200$ 各 $30$–$60$ 次，$400$ 为 $6$ 次):
 
 | 尺寸 | 控制网格 | 位移场 | 重采样 | 合计 |
 |---|---|---|---|---|
-| 128×128 | 6×6 | 22.6 ms | 3.2 ms | 25.8 ms |
-| 128×128 | 20×20 | 21.1 ms | 4.2 ms | 25.3 ms |
-| 200×200 | 6×6 | 67.7 ms | 9.3 ms | 77.0 ms |
-| 200×200 | 20×20 | 66.2 ms | 8.9 ms | 75.1 ms |
-| 400×400 | 6×6 | 266.0 ms | 48.3 ms | 314.4 ms |
-| 400×400 | 20×20 | 268.2 ms | 45.4 ms | 313.6 ms |
+| $128 \times 128$ | $6 \times 6$ | $22.6$ ms | $3.2$ ms | $25.8$ ms |
+| $128 \times 128$ | $20 \times 20$ | $21.1$ ms | $4.2$ ms | $25.3$ ms |
+| $200 \times 200$ | $6 \times 6$ | $67.7$ ms | $9.3$ ms | $77.0$ ms |
+| $200 \times 200$ | $20 \times 20$ | $66.2$ ms | $8.9$ ms | $75.1$ ms |
+| $400 \times 400$ | $6 \times 6$ | $266.0$ ms | $48.3$ ms | $314.4$ ms |
+| $400 \times 400$ | $20 \times 20$ | $268.2$ ms | $45.4$ ms | $313.6$ ms |
 
-位移场耗时与控制网格大小无关 (6×6 与 20×20 相同):   
-16 个 tap 的循环次数固定，成本由 $h\times w$ 的数组分配与 gather 主导，而非算术量.   
+位移场耗时与控制网格大小无关 ($6 \times 6$ 与 $20 \times 20$ 相同):   
+$16$ 个 tap 的循环次数固定，成本由 $h \times w$ 的数组分配与 gather 主导，而非算术量.   
 这也是它用不到 BLAS 的原因. 
+
+
+**交互演示选 $128 \times 128$**; 再大就接近或超过 $100$ ms 的单帧预算，拖动会开始跟手不上. 
 
 
 
 ### 5.3 浏览器跑不动真实 3D 数据
 
-按实测速度外推 (解析梯度，非有限差分): 
+按实测速度外推 (解析梯度，非有限差分):
 
 | 规模 | 体素数 | 单次迭代 |
 |---|---|---|
