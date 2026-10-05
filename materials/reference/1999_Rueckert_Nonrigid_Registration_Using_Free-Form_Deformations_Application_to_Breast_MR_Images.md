@@ -111,6 +111,8 @@ until finest level of resolution is reached.
 
 Fig. 1. The nonrigid registration algorithm.
 
+![Fig. 1](image/1999_rueckert/fig_01_nonrigid_registration_algorithm.png)
+
 
 For computational efficiency, the optimization proceeds in several stages. During the first stage, the affine transformation parameters are optimized, using an iterative multiresolution search strategy [13]. Since the smoothness term of the cost function in (5) is zero for any affine transformation, this step is equivalent to maximizing the image similarity measure defined in (7). During the subsequent stage, the nonrigid transformation parameters are optimized as a function of the cost function in (8). In each stage, we employ a simple iterative gradient descent technique which steps in the direction of the gradient vector with a certain step size $\mu .$ The algorithm stops if a local optimum of the cost function has been found. In practice, it is sufficient to assume a local optimum if $\| \nabla { \mathcal { C } } \| \leq \epsilon$ for some small positive value . The nonrigid registration algorithm can be summarized in Fig. 1. 
 
@@ -134,21 +136,21 @@ Here $\overline { { I } } ( t _ { 0 } ) , \overline { { I } } ( t )$ denote the 
 
 To test the ability of the algorithm to correct the nonrigid motion of the breast, two separate 3-D MR scans of eight volunteers were acquired (aged between 28–47 yr). After the first scan each volunteer was asked to move inside the scanner. For the volunteer studies, a 3-D FLASH sequence was used with TR ms, $\mathrm { T E } ~ = ~ 5 ~ \mathrm { m s }$ , flip angle $3 5 ^ { \circ } , \mathrm { F O V } = 3 4 0$ mm, and coronal slice orientation. The MR images were acquired on a 1.5 Tesla Siemens Vision MR system without contrast enhancement. The images have a size of $2 5 6 \times 2 5 6 \times 6 4$ voxels and spatial resolution of 1.33 $\times \ 1 . 3 3 \times 2 . 5 \ \mathrm { m m }$ . An example of these images before and after motion is shown in Fig. 2(a) and (b). The corresponding difference image is shown in Fig. 2(c). Ideally, we would expect that the difference image only shows the underlying noise of the image acquisition. However, the effect of the misregistration due to the motion of the breast is clearly visible in the difference image. We have compared three different types of transformations: Pure rigid and affine transformations as well as the proposed nonrigid transformation model. The registration results based on the different transformation models and the corresponding difference images are shown in Fig. 3(a)–(f). After rigid and affine registration there is still a considerable amount of misregistration visible in the difference image. However, after nonrigid registration the amount of misregistration visible in the difference image has been reduced significantly. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/f40fd8535de9a7615fd35495bee29d370918a960a23d74accf3c4109fa17d2e4.jpg)
+![image](image/1999_rueckert/fig_02a_before_motion.png)
 
 
 
 (a)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/65628ae1c1133ad66fbad99b9930f07373cf8988d18b361f493314479c0845fc.jpg)
+![image](image/1999_rueckert/fig_02b_after_motion.png)
 
 
 
 (b)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/7af7c87b3325d850a9d021fb38761c8e2cf11a1d22a2980f4c298c79a557b3c5.jpg)
+![image](image/1999_rueckert/fig_02c_difference_no_registration.png)
 
 
 
@@ -159,42 +161,42 @@ To test the ability of the algorithm to correct the nonrigid motion of the breas
 Fig. 2. Example of misregistration caused by motion of a volunteer. (a) Before motion. (b) After motion. (c) After subtracting (b) from (a) without registration.
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/de1cfb3d30f43539d822eb1a8f99de10fa27fef4b90de0c721a3c0fa9a121f78.jpg)
+![image](image/1999_rueckert/fig_03a_rigid.png)
 
 
 
 (a)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/1f49aef2ff4c04d7955979a65c2eea123ad764a3b99cba10984d5aa61e8f0a10.jpg)
+![image](image/1999_rueckert/fig_03b_affine.png)
 
 
 
 (b)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/ce99ea91a9ef3da6f36ae83b12042ab1166d6b4076589d458573bbda7de6e2f4.jpg)
+![image](image/1999_rueckert/fig_03c_nonrigid.png)
 
 
 
 (c)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/8a5f7fd9af24173dcec206cce8d4b5ffff8589946b0b6b8de1aa25f0985c5ea6.jpg)
+![image](image/1999_rueckert/fig_03d_difference_rigid.png)
 
 
 
 (d)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/b15e1a4ca36e1c91a364df9cf7e8bbea8306455097b383a665b28ba7319a742c.jpg)
+![image](image/1999_rueckert/fig_03e_difference_affine.png)
 
 
 
 (e)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/fbf22a044a971e1024608698eac01a4bd87c7e3eaf1e9464ea01f21d465422f8.jpg)
+![image](image/1999_rueckert/fig_03f_difference_nonrigid.png)
 
 
 
@@ -209,14 +211,14 @@ Table I summarizes the results of the registration quality of the volunteer data
 
 In addition we performed a second experiment in which we wanted to assess the ability of the algorithm to correct for different degrees of motion. The imaging protocol consists of six consecutive 3-D MR scans of two volunteers, using the same image acquisition parameters as described earlier. Between each scan the volunteers were asked to move by a different amount. The amount of motion the volunteers were asked to simulate was: 1) no movement, 2) cough, 3) move head, 4) move arm, and 5) lift out of coil and back. As before, we compared rigid, affine, and nonrigid registration with no registration. The results are summarized in Figs. 4 and 5. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/800cdd433586d57f3f0bdf9ba469429382454bc0367aa84a869fa1f7ba499181.jpg)
+![image](image/1999_rueckert/fig_04_registration_error_ssd.png)
 
 
 
 Fig. 4. Comparison of the registration error in terms of SSD for different degrees of volunteer motion. (a) No voluntary movement. (b) Cough. (c) Move head. (d) Move arm. (e) Lift out of coil and back.
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/6a7d60ba9112bde5fd0884f109f3feb6598f45e3c9ba44f596337b1144219c1f.jpg)
+![image](image/1999_rueckert/fig_05_registration_error_cc.png)
 
 
 
@@ -231,21 +233,21 @@ Fig. 4 compares the registration error in terms of SSD for the different degrees
 
 We have also applied the algorithm to contrast-enhanced MR images from a group of eight different patients. For the patient studies, a sequence of six 3-D scans was used with $\mathrm { T R } = 1 2 \ \mathrm { m s } , \mathrm { T E } = 5 \ \mathrm { m s }$ , flip angle 35 , FOV mm, and axial slice orientation. The MR images were acquired on a 1.5-T Siemens Vision MR system with Gd-DTPA (Magnevist, Schering) contrast enhancement. The images have a size of $2 5 6 ~ \times ~ 2 5 6$ voxels and a spatial resolution of $1 . 3 7 \times 1 . 3 7$ 4.2 mm. A typical dataset contains approximately 30–40 slices, depending on the size of the breast. The time interval between the individual 3-D scans of the postcontrast sequence is approximately one minute. However, since most of the motion occurs immediately after the injection of the contrast agent, we have used only the first image of the postcontrast sequence. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/ef79b815815afdc53935b4dca874ae4cd5c52db60c183155467e1f2e5321f48c.jpg)
+![image](image/1999_rueckert/fig_06a_pre_contrast.png)
 
 
 
 (a)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/240dfb54e7d178239bd5977656eb7bd0d4019edb94ec9f4d0b4c58fdaac29d78.jpg)
+![image](image/1999_rueckert/fig_06b_post_contrast.png)
 
 
 
 (b)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/32ae2f7b9ae12e4f1ab971f96ece9ce84bcd8c472039fe28f799f7619cd7279b.jpg)
+![image](image/1999_rueckert/fig_06c_difference_no_registration.png)
 
 
 
@@ -256,42 +258,42 @@ We have also applied the algorithm to contrast-enhanced MR images from a group o
 Fig. 6. Example of misregistration in a contrast-enhanced patient study. (a) Before injection of the contrast medium. (b) After injection of the contrast medium. (c) After subtraction of (a) and (b) without registration.
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/d1120683a61a550c1f5cafb5980ed78dc4cf77ea345256e26a03a4edf1ff61dc.jpg)
+![image](image/1999_rueckert/fig_07a_rigid.png)
 
 
 
 (a)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/e4fcd213a03f6ba59777bb7ec739270d018ca36846c17ec7ffe4a72d82e228c5.jpg)
+![image](image/1999_rueckert/fig_07b_affine.png)
 
 
 
 (b)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/f361819af2ec179c738b79d6ab65f6dd18ebf9c7f6151ee8e6fb32acac4ac4ee.jpg)
+![image](image/1999_rueckert/fig_07c_nonrigid.png)
 
 
 
 (c)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/2efb6baf0d5753cc6c1a7ef90d83c9611bdcaeb415a2e7285477bd772d6126e1.jpg)
+![image](image/1999_rueckert/fig_07d_difference_rigid.png)
 
 
 
 (d)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/1a0b162a68a9255e788b83072e4b3e0e5da6a22b824d103d2d5b5aaeb281332c.jpg)
+![image](image/1999_rueckert/fig_07e_difference_affine.png)
 
 
 
 (e)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/5f817db511bab0240a733caee58c44e05d68281fe23efc11a43a244f5400aa7d.jpg)
+![image](image/1999_rueckert/fig_07f_difference_nonrigid.png)
 
 
 
@@ -304,17 +306,17 @@ Fig. 7. Example of different transformations on the registration for the patient
 
 To assess the registration quality in the patient datasets, we asked two clinical radiologists to assess the images visually and to rank them according to their quality (where the lowest rank corresponds to the best quality). We compared no registration as well as the following three registration techniques: 1) rigid, 2) affine, and 3) the proposed nonrigid registration technique. For the nonrigid registration technique we used a control point spacing of 10 mm, since this has provided the best results in the volunteer experiments. The radiologists were presented with the pre-contrast images, the postcontrast images, and the corresponding difference images in a blinded fashion. The results of the ranking and significance tests for all pairwise multiple comparison procedures are summarized in Table II. In 94% of the cases, both radiologists ranked the nonrigid registration technique as the best technique. In the remaining 6% of the cases, there was very little motion between the pre- and postcontrast images so that all registration techniques ranked equally well. The table also shows that there is little difference in the ranking between the rigid and affine registration techniques. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/c28a0c2d11a0097fb271c8548d2c4dbdca441adec6010ec878661862df7eb075.jpg)
+![image](image/1999_rueckert/fig_08a_mip_no_registration.png)
 
 
 
 (a)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/451810b0755323ee8f96be9b4728f052c492a808d812b6cb4718ac3d26ed34c6.jpg)
+![image](image/1999_rueckert/fig_08b_mip_rigid.png)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/49e9e218629b32a379cdadb6acbb4e9865ea1249bf69aa12918803253da24420.jpg)
+![image](image/1999_rueckert/fig_08c_mip_affine.png)
 
 
 
@@ -325,7 +327,7 @@ To assess the registration quality in the patient datasets, we asked two clinica
 (b)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/0a83b855-1f54-49db-ad56-f10d14e111b8/42fa16da243231d088963306724c8241bddbf560b25761f0747f5808ff3cef7c.jpg)
+![image](image/1999_rueckert/fig_08d_mip_nonrigid.png)
 
 
 
@@ -341,8 +343,10 @@ TABLE I
 
 
 
+
 COMPARISON OF THE AVERAGE REGISTRATION ERROR OF THE VOLUNTEER STUDIES IN TERMS OF SQUARED SUM OF INTENSITY DIFFERENCES (SSD) AND CORRELATION COEFFICIENT (CC) FOR DIFFERENT TYPES OF TRANSFORMATION. THE SPLINE-BASED FFD HAS BEEN EVALUATED AT A CONTROL POINT SPACING OF 20, 15, AND 10 mm
 
+![table](image/1999_rueckert/table_01_02_registration_error_and_radiologist_ranking.png)
 
 <table><tr><td>Registration</td><td>SSD (mean)</td><td>SSD (variance)</td><td>CC</td></tr><tr><td>No registration</td><td>38.52</td><td>53.90</td><td>0.8978</td></tr><tr><td>Rigid</td><td>23.63</td><td>33.38</td><td>0.9604</td></tr><tr><td>Affine</td><td>21.38</td><td>29.84</td><td>0.9689</td></tr><tr><td>Affine + FFD (20mm)</td><td>14.35</td><td>23.43</td><td>0.9877</td></tr><tr><td>Affine + FFD (15mm)</td><td>13.28</td><td>20.91</td><td>0.9895</td></tr><tr><td>Affine + FFD (10mm)</td><td>12.53</td><td>19.25</td><td>0.9905</td></tr></table>
 
@@ -355,8 +359,7 @@ TABLE II
 
 VISUAL ASSESSMENT AND RANKING OF THE REGISTRATION QUALITY IN THE PATIENT DATASETS BY TWO RADIOLOGISTS (WHERE THE LOWEST RANK CORRESPONDS TO THE BEST QUALITY)
 
-
-<table><tr><td colspan="2">Registration</td><td colspan="3">Ranking</td></tr><tr><td>A</td><td>B</td><td><eq>\mathrm{A} &lt; \mathrm{B}</eq></td><td><eq>\mathrm{A} = \mathrm{B}</eq></td><td><eq>\mathrm{A} &gt;\mathrm{B}</eq></td></tr><tr><td>Rigid</td><td>No registration</td><td>78 %</td><td>22 %</td><td>-</td></tr><tr><td>Affine</td><td>No registration</td><td>84 %</td><td>16 %</td><td>-</td></tr><tr><td>Affine + FFD</td><td>No registration</td><td>94 %</td><td>6 %</td><td>-</td></tr><tr><td>Affine</td><td>Rigid</td><td>13 %</td><td>78 %</td><td>9 %</td></tr><tr><td>Affine + FFD</td><td>Rigid</td><td>94 %</td><td>6 %</td><td>-</td></tr><tr><td>Affine + FFD</td><td>Affine</td><td>94 %</td><td>6 %</td><td>-</td></tr></table>
+<table><tr><td colspan="2">Registration</td><td colspan="3">Ranking</td></tr><tr><td>A</td><td>B</td><td>$\mathrm{A} < \mathrm{B}$</td><td>$\mathrm{A} = \mathrm{B}$</td><td>$\mathrm{A} >\mathrm{B}$</td></tr><tr><td>Rigid</td><td>No registration</td><td>78 %</td><td>22 %</td><td>-</td></tr><tr><td>Affine</td><td>No registration</td><td>84 %</td><td>16 %</td><td>-</td></tr><tr><td>Affine + FFD</td><td>No registration</td><td>94 %</td><td>6 %</td><td>-</td></tr><tr><td>Affine</td><td>Rigid</td><td>13 %</td><td>78 %</td><td>9 %</td></tr><tr><td>Affine + FFD</td><td>Rigid</td><td>94 %</td><td>6 %</td><td>-</td></tr><tr><td>Affine + FFD</td><td>Affine</td><td>94 %</td><td>6 %</td><td>-</td></tr></table>
 
 shows a MIP reconstruction, viewed from the positive direction, without registration. The misregistration artifacts make a interpretation of the reconstruction very difficult. In the MIP reconstruction after rigid and affine registration in Fig. 8(b) and (c), the tumor conspicuity is improved but there is still a significant amount of misregistration artifacts visible, due to motion of the chest wall and skin. Finally, the MIP reconstruction after nonrigid registration in Fig. 8(d) shows a much improved definition of the tumor and a significant reduction of the misregistration artifacts. This confirms that the proposed nonrigid registration algorithm can eliminate misregistration artifacts while preserving enhancing regions. 
 

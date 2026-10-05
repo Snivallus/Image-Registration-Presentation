@@ -72,7 +72,7 @@ The purpose of this section is to motivate our choice of (cubic) B-splines [42] 
 
 It is highly desirable to have as few basis functions as possible to contribute to each particular point, while keeping the approximation quality. First, short basis functions have small overlap. This reduces the interdependency between the coefficients (parameters) and consequently makes the minimization problem easier to solve. Small overlap also makes the Hessian (the matrix of second partial derivatives, needed for some optimizers) more sparse and therefore potentially faster to invert. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/7a5257225e874c5445c8761e4728d2fa830d1d3f8d908340367347cb5277da44.jpg)
+![image](image/2003_kybic/fig_01_basis_functions_at_one_point.jpg)
 
 
 
@@ -123,7 +123,7 @@ As the behavior of all optimizers is comparable at the beginning of the optimiza
 
 <sup>5</sup>We used $\mu _ { f } = 1 0$ and $\mu _ { f } ^ { \prime } = 1 5$ 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/969ceefcf2654064ad3d2355521035b817443f9728d1661ca335d90df60ddfca.jpg)
+![image](image/2003_kybic/fig_02_ssd_evolution_lena.jpg)
 
 
 
@@ -133,12 +133,14 @@ Fig. 2. Evolution of the SSD criterion during first 18 iterations when registeri
 ## TABLE I
 
 
+
 RELATIVE TIMES TO EVALUATE THE CRITERION E, ITS GRADIENT $\nabla E ,$ AND HESSIAN $\nabla ^ { 2 } E$ , FOR A VOLUME OF 64 - 64 - 17 VOXELS APPROXIMATED BY CUBIC SPLINES, AS A FUNCTION OF THE SPLINE DEGREE $n _ { m }$ USED TO MODEL THE DEFORMATION AND THE SIZE OF THE PARAMETER GRID $n _ { c } .$ (THE ABSOLUTE TIME TO EVALUATE E WAS ABOUT 1 s)
 
+![table](image/2003_kybic/table_01_relative_times_criterion_gradient_hessian.png)
 
-<table><tr><td><eq>n_m</eq></td><td>2</td><td>3</td><td>3</td></tr><tr><td><eq>n_c</eq></td><td><eq>3 \times 6 \times 6 \times 6</eq></td><td><eq>3 \times 4 \times 4 \times 4</eq></td><td><eq>3 \times 6 \times 6 \times 6</eq></td></tr><tr><td>E</td><td>1.0</td><td>1.4</td><td>1.4</td></tr><tr><td>E, <eq>\nabla E</eq></td><td>2.3</td><td>2.9</td><td>2.9</td></tr><tr><td>E, <eq>\nabla E</eq>, <eq>\nabla^2 E</eq></td><td>10.9</td><td>48.7</td><td>48.8</td></tr></table>
+<table><tr><td>$n_m$</td><td>2</td><td>3</td><td>3</td></tr><tr><td>$n_c$</td><td>$3 \times 6 \times 6 \times 6$</td><td>$3 \times 4 \times 4 \times 4$</td><td>$3 \times 6 \times 6 \times 6$</td></tr><tr><td>E</td><td>1.0</td><td>1.4</td><td>1.4</td></tr><tr><td>E, $\nabla E$</td><td>2.3</td><td>2.9</td><td>2.9</td></tr><tr><td>E, $\nabla E$, $\nabla^2 E$</td><td>10.9</td><td>48.7</td><td>48.8</td></tr></table>
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/4462cfb2e851b1ea06052089acd24e7a58c8ac45702ffdbd38a02b94656f07db.jpg)
+![image](image/2003_kybic/fig_03_gd_cg_ml_optimizer_comparison.jpg)
 
 
 
@@ -195,34 +197,34 @@ From (1) defining the SSD criterion, we get $( \partial e _ { \mathrm { i } } ) 
 (a)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/10b5c7c1f3f2b01d53ef6d4acc33a21dac7c872b419e77e63e900666479ab927.jpg)
+![image](image/2003_kybic/fig_04a_atlas_mri_with_labels.jpg)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/690744a5deb30463ec3c8cfbb04c655a00bd5b9851ccdfea4b65a72400c92525.jpg)
+![image](image/2003_kybic/fig_04b_atlas_mri_without_labels.jpg)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/9900d96d4c577a91c0a255927450d5189972f6d45999c022c6cff315719c7cb4.jpg)
+![image](image/2003_kybic/fig_04c_sample_test_slice.jpg)
 
 
 
 (b)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/8cce0d3535a329ee18dd464873aa00a758d7c48294ca635e2ea9982328694671.jpg)
+![image](image/2003_kybic/fig_04d_superposition_before_registration.jpg)
 
 
 
 (d)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/229861945a454fcf010c7819a2880d85d01043e6a67cffe623e9d31d74c6b9e9.jpg)
+![image](image/2003_kybic/fig_04e_superposition_after_registration.jpg)
 
 
 
 (e)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/20fa5977fb6ac679507a9889ba68d914c5d50f0ba778c61d096639483c7b7e39.jpg)
+![image](image/2003_kybic/fig_04f_recovered_deformation_field.jpg)
 
 
 
@@ -241,7 +243,7 @@ Second-order partial derivatives of $f _ { t } ^ { c }$ are obtained in a simila
 
 The Marquardt–Levenberg approximation of the Hessian assumes that the term $( \partial e _ { \mathbf { i } } ) / ( \bar { \partial } f _ { w } ( \mathbf { i } ) )$ is negligibly small or that it sums to zero on average, which justifies omitting this term from $( 7 ) ;$ see [43]. Another simplification is to consider only diagonal terms $\partial ^ { 2 } E / \partial c _ { { \bf j } , m } ^ { 2 }$ . Obviously, this diagonal Hessian approximation only makes sense if the basis functions $\varphi _ { \mathbf { j } }$ do not overlap too much. This is another argument for the B-spline model. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/f11daf6b3ce52b0ad719338d2135a7b63db5a2a97dba1c3dfdb49ff81ce51017.jpg)
+![image](image/2003_kybic/fig_05_landmarks_registration_result.jpg)
 
 
 
@@ -252,7 +254,7 @@ Fig. 5. Reference (a) and test (b) images with superimposed landmarks (in red). 
 
 Similarly to the case of evaluating the deformation , the use of an integer step size leads to computational savings here too. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/ca169db121bb7a9c6c5b5a97a284ff28683d0a7b14d56a1d3e0e68d1e170e6f2.jpg)
+![image](image/2003_kybic/fig_06_mri_true_versus_recovered_deformation.jpg)
 
 
 
@@ -261,16 +263,16 @@ Fig. 6. From top to bottom: The original slice of anatomical MRI brain image, or
 
 The expanded expression for $( \partial E ) / ( \partial c _ { { \bf j } , m } )$ can be transformed into a discrete separable convolution $\lbrace ( \partial E ) / ( \partial c _ { \mathbf { j } } , \ l _ { m } ) \rbrace _ { \mathbf { j } } =$ $\begin{array} { r } { \sum _ { \mathbf { i } } w ( \mathbf { i } ) b ( \mathbf { j } \cdot \mathbf { h } - \mathbf { i } ) = ( w * b ) _ { \perp \mathbf { h } } , } \end{array}$ , where we have substituted for the first two factors in $( \overleftarrow { 6 } ) , b ( \mathbf { q } ) = \beta _ { n _ { m } } ( - \mathbf { q } / \mathbf { h } )$ , and indicates downsampling as defined by the formula, with elementwise multiplication $\mathbf { j } \cdot \mathbf { h } .$ The convolution kernel is separable and the convolution can be calculated as a sequence of unidimensional convolutions $\left( ( w * b _ { 1 } ) _ { \downarrow h _ { 1 } } * \cdot \cdot \cdot b _ { n } \right) _ { \downarrow h _ { N } } .$ Because of the downsampling, calculating one output value at step consists of a scalar product with a filter $b _ { k }$ of length $( n _ { m } + 1 ) h _ { k }$ and shifting this filter by $h _ { k }$ 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/30ed6c9008841246ab5e5094c30d678690fef17671a5c5418b8f0a6e3cef5c34.jpg)
+![image](image/2003_kybic/fig_07a_ssd_versus_iterations.jpg)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/492d9af6c49afbdbfc0147cb480203c079f5ea476f14227476707d345ee40af1.jpg)
+![image](image/2003_kybic/fig_07b_ssd_versus_time.jpg)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/ef7ec666ca404301ead33b680cc17b6b54b515c1ff73703df6697f6a68a3efd1.jpg)
+![image](image/2003_kybic/fig_07c_warping_index_versus_iterations.jpg)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/1f5c31509d326b27d70b270dab5cd3aa871304266e6524fddb94e6f7f2f11b17.jpg)
+![image](image/2003_kybic/fig_07d_warping_index_versus_time.jpg)
 
 
 
@@ -285,21 +287,21 @@ To deploy the multiresolution strategy (see Section IV-B), we need to specify ex
 
 It is essential to take full advantage of the properties of splines. First, specialized routines are used to calculate the values of a B-spline of a specific order using a minimum number of operations. Second, as we are using tensor products of B-splines as our basis functions, many operations can be performed in a separable fashion, reducing the complexity of operations from $\bar { O ( k ^ { N } ) }$ , where is the number of dimensions and the size of the data, to . This is the case for the prefiltering step required to find the B-spline coefficients, and also for the interpolation of values of a function given by its B-spline coefficients. Third, the compact support of B-splines simplifies many of the infinite sums in the expressions given earlier, reducing them to sums over just a small number of elements. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/eed24ceb2be5bccefa57f5b8186ad6d1138fb0fdde90cb6e47b4fcc12910cc71.jpg)
+![image](image/2003_kybic/fig_08_geometric_error_with_contours.jpg)
 
 
 
 Fig. 8. Geometrical error after registration (green) with superposed contours of the original MRI image (red). The maximum (green) intensity corresponds to an error of 1.5 pixels.
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/5aac32d5fd8cc722c274d5696c2122dfcd436ddc214d86918fd533d79b002f76.jpg)
+![image](image/2003_kybic/fig_09_random_fractal_deformations.jpg)
 
 
 
 Fig. 9. Examples of randomly generated fractal-like deformations for various Sobolev exponents r. Observe how the deformation gets smoother with increasing r.
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/3d445a2c582119784baccacadd1d41c4be86b29f6fa491aeb3354fcdeeae7c25.jpg)
+![image](image/2003_kybic/fig_10_recovered_deformation_and_residual.jpg)
 
 
 ## E. Stopping Criterion
@@ -320,21 +322,21 @@ This section presents a series of experiments in a controlled environment to ass
 
 To illustrate the behavior of the algorithm, we show its performance when recovering a known deformation of a two-dimensional (2-D) slice of an anatomical spin-echo MRI volume of the brain.9 We use here artificially deformed images because the knowledge of the ground truth permits us to better judge the performance of the algorithm. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/0603daf50f5aa68e33007fb4a40bdf5d41d5d4ca5f134733a6a6b55ce51538bb.jpg)
+![image](image/2003_kybic/fig_11_ideal_versus_attained_warping_index.jpg)
 
 
 
 Fig. 11. Ideal (best achievable) versus attained warping index when recovering the randomly generated hierarchical deformation (r = 2) applied on a MRI image (see Fig. 10) as a function of the search space.
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/95144069779d4765fb70a6d8b87f462c2172c19f6b73352c38c91dabba391c07.jpg)
+![image](image/2003_kybic/fig_12_error_versus_smoothness.jpg)
 
 
 
 Fig. 12. Final geometric error as a function of the smoothness (regularity) of the deformation (high r corresponds to smoother functions) and the spline degree of the deformation model. The “ideal” warping index corresponds to the projection into the cubic spline space. The values shown are arithmetic means of 60 experiments. The standard deviation of the warping index $ is about 0.25 pixels.
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/e73bbe54b1d220776f2bdd79646c7cc67f6997d90a7dc636580def842ee08510.jpg)
+![image](image/2003_kybic/fig_13_error_versus_grid_spacing.jpg)
 
 
 
@@ -343,24 +345,24 @@ Fig. 13. Final geometric error as a function of the grid spacing h (crate) in pi
 
 The original image of size 256 256 pixels is shown in Fig. 6, top left. We use a cubic spline control grid with one knot for every 32 pixels. We warp the image with a deformation belonging to the warp space and consisting of displacements up to 15 pixels (1 pixel corresponds to approximately 0.9 mm). The warped image is superimposed on the original in Fig. 6, top right. Then the automatic registration algorithm is run. The stopping threshold is set to 0.5 pixels for all levels except the last, where we set it to 0.1 pixels. The recovered deformation was used to warp again the original image. Its warped version is shown superimposed on the image warped with the true deformation in Fig. 6, bottom right. We note that the deformation was well recovered with no perceptible difference. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/3825c0387e63b5e95620522c889e728b7a41b809e01a292fdaa901a0b7e934d0.jpg)
+![image](image/2003_kybic/fig_14_error_versus_snr.jpg)
 
 
 
 Fig. 14. Final geometric error as a function of the SNR. The values shown are arithmetic means of 60 experiments. Error bars indicate one standard deviation.
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/71857df55573e35e87e3308c209627eac525ebc802f0ab48beba8844b0db6568.jpg)
+![image](image/2003_kybic/fig_15a_warping_index_initial_guess.jpg)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/05ff9d55920826c4d085e038fc7f2803fe2bda051db6490c2d4adc639ffef519.jpg)
+![image](image/2003_kybic/fig_15b_warping_index_recovered.jpg)
 
 
 
 Fig. 15. Warping index of the deformation used as a starting point (top) and of the recovered deformation (bottom). The initial guess (starting point) varies from identity ( = 0) to the true deformation $( \alpha = 1 . 0 )$
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/87639f173ef5a4059e030316f25c4f0ae820ab3e561e09d9f3359b9abea87f6a.jpg)
+![image](image/2003_kybic/fig_16_scatter_original_versus_final.jpg)
 
 
 
@@ -369,21 +371,21 @@ Fig. 16. Scatter plot of the dependence between the original and final warping i
 
 The spatial distribution of the resulting geometrical error is shown in Fig. 8. The maximum error is about 1.5 pixels, while the mean geometric error (warping index ) over the total of the brain is about 0.4 pixels. We generally observe that the error is concentrated in areas with little detail in the image. Other, high-contrast regions such us edges are resolved much more precisely than indicated by the value of $\varpi ,$ , often with subpixel accuracy. On the other hand the agreement in the zones with low-contrast will be worse and often only coincidental, since there is little or no information to guide the algorithm. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/0cf870d00154fce30310e0eb06a56cadbbb1bb9ff74548b4aaf6452ae774f492.jpg)
+![image](image/2003_kybic/fig_17a_mri_superposition_before.jpg)
 
 
 
 (a)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/b8eb483d621b5ebb628c74bd6bd97a57bb5aea445085ec91e97b728e47105bbe.jpg)
+![image](image/2003_kybic/fig_17b_mri_superposition_after.jpg)
 
 
 
 (b)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/8cf65aa2e3762d453673ccb9b38de505ea26c86d04a15f3d6ca79aa640f4f34c.jpg)
+![image](image/2003_kybic/fig_17c_deformation_field_grid.jpg)
 
 
 
@@ -428,28 +430,28 @@ We added various levels of noise to the test images (i.e., after the warping has
 
 The following experiment evaluates the robustness of the algorithm with respect to the starting point. Here, we tried to recover the deformation from Section VII-A (MRI images) optimizing only at the finest level. We linearly varied the starting point of the optimizer between identity and the true deformation and observed the attained warping index for a stopping threshold of $\varepsilon = 0 . 0 1$ pixels. Fig. 15 shows the warping index of the deformation used as a starting point and the warping index of the recovered deformation. We observe that although the final result does depend on the starting point, it is most likely only the influence of the stopping criterion. The algorithm therefore proves to be very robust, even without the help of a multiresolution: it converged in all cases to the desired solution. On the other hand, the elapsed time and the number of iterations differed significantly, from 2 iterations when starting from the true solution, to several hundreds when starting from identity. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/179508e50dbde3168739b6aa3346a55f3d6ba4f2fd47e37c65f5401188521059.jpg)
+![image](image/2003_kybic/fig_18a_heart_mri_reference_contours.jpg)
 
 
 
 (a)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/7152c7b203aa30911c84e891bb4d2703e47a10056b6d2bfa0534854036c93bc6.jpg)
+![image](image/2003_kybic/fig_18b_heart_test_before_registration.jpg)
 
 
 
 (b)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/2447c0db9e84dd60ce84c69395d1fc6f2b334a69435f7fc3a845c50b932d2f74.jpg)
+![image](image/2003_kybic/fig_18c_heart_test_after_registration.jpg)
 
 
 
 (c)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/de6d367bc00a6793e7325fcc4fbc3f77aea65201b852126872c343bc099b61e8.jpg)
+![image](image/2003_kybic/fig_18d_heart_deformation_field.jpg)
 
 
 
@@ -460,7 +462,7 @@ The following experiment evaluates the robustness of the algorithm with respect 
 Fig. 18. Reference MRI image from a heart sequence with superimposed contours (a). The same contours over another image (the test image) from the same sequence before the registration (b) and after (c). The deformation field (d). Quadratic splines were used with knot spacing of $h = 6 4$ , image size was 256 - 256 pixels.
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/a383cfc0cbeffc3e67781970fdb0d1c7afe745c342acd5f5f4b5414f5c8bb1b6.jpg)
+![image](image/2003_kybic/fig_19_perfusion_sequence_difference_grid.jpg)
 
 
 
@@ -481,14 +483,14 @@ Another technique for assessing cardiac performance is myocardial perfusion by M
 
 Let us end with a 3-D example: the registration of two computer tomography (CT) head volumes.15 Due to the large size of the original volumes $( 5 1 2 \times 5 1 2 \times 4 5$ voxels), it was impractical to perform the registration directly. We chose instead to perform the registration on reduced volumes $( 1 2 8 \times 1 2 8 \times$ 45) which took about 10 min to complete16 with the control knots placed every $8 \times 8 \times 8$ voxels and stopping threshold of pixels. We then interpolated this deformation to the original volume size.17 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/d9b1d688e0f5196085523f69d75728ff99efab383d1ee7345db58d26ea884bcc.jpg)
+![image](image/2003_kybic/fig_20_ct_brain_volumes_before_alignment.jpg)
 
 
 
 Fig. 20. Axial, sagital, and coronal views of the two CT brain volumes (one in red, second one in green) after the registration.
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/020f5d52-645a-487d-9ec6-4091e9f65e63/ee5925071c281d3af553a3590eae7dac1b6a500e84f223e2b7246827fda22152.jpg)
+![image](image/2003_kybic/fig_21_ct_brain_volumes_after_alignment.jpg)
 
 
 

@@ -40,7 +40,7 @@ $$
 
 where each $\mathbf { T } _ { l o c a l } ^ { h } ( x , y , z )$ is computed with respect to the B-spline of that level h. To avoid the overhead of recalculating previously recovered local deformations up to level h 1, these can be efficiently pre-computed for the deformation of level h. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/5d9b3ec7-af93-46d1-8e23-69ae4f9a8c79/7cae8ecb271e5b10112ddf725cae7b2970af9356f20bbf041e49105f00fe7689.jpg)
+![image](image/2001_schnabel/fig_01_single_vs_multi_resolution_ffd.jpg)
 
 
 
@@ -53,7 +53,7 @@ Fig. 1 shows 2D slices through 3D single- and multi-resolution FFDs for the regi
 
 Non-uniform control point spacing for FFDs is a well known concept from computer graphics. For example, Non-Uniform Rational B-Splines (NURBS) [7] have been used for FFDs to represent and interactively manipulate object shapes. We propose to simulate this concept by extending the multi-resolution registration presented in section 2.1, while avoiding the more complex lattice traversal and control point manipulation of NURBS. We introduce a control point status  associated with each control point at each level in the multi-resolution mesh hierarchy, marking it as either active or passive. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/5d9b3ec7-af93-46d1-8e23-69ae4f9a8c79/11b19fd7d48cfa3f1a5899b7e68abad69c170623424546e42f76e33851498320.jpg)
+![image](image/2001_schnabel/fig_02_active_passive_control_points.jpg)
 
 
 
@@ -78,21 +78,21 @@ In the following, we present example results for the new framework for intra- an
 
 Intra-subject intra-modality registration: 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/5d9b3ec7-af93-46d1-8e23-69ae4f9a8c79/4d0ce8908cc189f64e4a8d79fcf0f985e117b6c8a271132b168ef538ee93dd07.jpg)
+![image](image/2001_schnabel/fig_03a_brain_subtraction_rigid.jpg)
 
 
 
 (a)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/5d9b3ec7-af93-46d1-8e23-69ae4f9a8c79/a3571731eaaf7ba12919fb14a1906a92daf6f413ffdc6f6d266bdbb59cebdb47.jpg)
+![image](image/2001_schnabel/fig_03b_brain_subtraction_nonrigid_15mm.jpg)
 
 
 
 (b)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/5d9b3ec7-af93-46d1-8e23-69ae4f9a8c79/83a0a274ae5144cb895b87c7a21a51fe14530b8c1731431b1913a83c58950ce9.jpg)
+![image](image/2001_schnabel/fig_03c_brain_subtraction_15mm_to_7.5mm.jpg)
 
 
 
@@ -107,14 +107,14 @@ Fig. 3 shows an example slice through subtraction images after rigid and non-rig
 
 Fig. 4 shows an example for registration of liver MRI between exhale and inhale positions for a volunteer. To correct for the rigid, mostly translational movement of the liver, and the additional deformation within the liver tissue, we have segmented the liver in the reference image (at exhale) prior to registration to exclude all external structure from the registration process. Non-rigid registration was performed using a mesh resolution of 23.12mm, chosen as a multiple of the in-plane voxel size. Note the improved alignment of the surface and vessels within the liver after non-rigid registration, shown as contour overlays. The non-uniform control point spacing has reduced the computing time by around 94%. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/5d9b3ec7-af93-46d1-8e23-69ae4f9a8c79/b9a41efaddfdf72406ba109cecf2cbf7dcd19e622bbed7dc74020be727890343.jpg)
+![image](image/2001_schnabel/fig_04a_liver_inhale_overlay_rigid.jpg)
 
 
 
 (a)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/5d9b3ec7-af93-46d1-8e23-69ae4f9a8c79/c1ed0b3fcd6be492faea52cee46bec10344fc5bfd3a243800710e86fcccafc32.jpg)
+![image](image/2001_schnabel/fig_04b_liver_inhale_overlay_nonrigid.jpg)
 
 
 
@@ -127,21 +127,21 @@ Fig. 4. Intra-subject registration of liver MRI. Inhale contour overlays onto ex
 
 ## Intra-subject inter-modality registration:
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/5d9b3ec7-af93-46d1-8e23-69ae4f9a8c79/af6d9ec4cc46280cc04ec2f01929ab0ce717152bd71aebcc107109a20f29db7b.jpg)
+![image](image/2001_schnabel/fig_05a_post_implant_ct_electrodes.jpg)
 
 
 
 (a)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/5d9b3ec7-af93-46d1-8e23-69ae4f9a8c79/789bcdce4e801ffea59af0fbe35c7ae68c61da5f57bd23827c64520721f63fda.jpg)
+![image](image/2001_schnabel/fig_05b_ct_contours_on_mr_rigid.jpg)
 
 
 
 (b)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/5d9b3ec7-af93-46d1-8e23-69ae4f9a8c79/baa3ee94e2b55e0a21404e9ba2c4e486dd14e0bc37a8f215c915aea0892c342c.jpg)
+![image](image/2001_schnabel/fig_05c_ct_contours_on_mr_nonrigid.jpg)
 
 
 
@@ -154,42 +154,42 @@ Fig. 5. Intra-subject registration of pre-operative brain MRI to CT with electro
 
 Fig. 5 shows an example for inter-modality registration for a pre-operative MR brain scan to a post-operative CT scan of a patient with epilepsy after an electrode grid implantation to map electrical activity. Similar to the liver registration task, we have performed a segmentation prior to registration. The reason for this is that the high intensity values of the electrode grid would otherwise be mapped to the dura in the MR scan. Adapting the mesh with respect to setting only the control points within the intra-cranial cavity to active reduced the non-rigid registration time by 85%, and, more importantly, the shift of the brain surface caused by the grid implantation was recovered without deforming the dura. Another example for intra-subject inter-modality registration, which is not shown in this paper, is the registration of pre-contrast to contrastenhanced MR mammographic images. In [1], B-spline subdivision was proposed to perform a coarse-to-fine deformation compensation for that application, which alternatively can be achieved using the multi-resolution scheme presented in this work. Inter-subject intra-modality registration: 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/5d9b3ec7-af93-46d1-8e23-69ae4f9a8c79/730563660568cc1d38e686294e6c109eee25ab99f1dad33ba7cd48aa1379882b.jpg)
+![image](image/2001_schnabel/fig_06a_reference_subject_roi.jpg)
 
 
 
 (a)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/5d9b3ec7-af93-46d1-8e23-69ae4f9a8c79/7fc0b9d6ff0111b41cd0a8092aea4f7d8254496c09da7072b3e6c96e379eb3dd.jpg)
+![image](image/2001_schnabel/fig_06b_affine_average_roi.jpg)
 
 
 
 (b)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/5d9b3ec7-af93-46d1-8e23-69ae4f9a8c79/e5510a315bfc908787b745c67c53861851cd76c9a28a0e9803f7cf81e174d9aa.jpg)
+![image](image/2001_schnabel/fig_06c_uniform_nonrigid_20mm_roi.jpg)
 
 
 
 (c)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/5d9b3ec7-af93-46d1-8e23-69ae4f9a8c79/439a613e8640b8b6d25e89d387d71dc09bd91141f705ced16768ccb174e75ac2.jpg)
+![image](image/2001_schnabel/fig_06d_uniform_nonrigid_10_5mm_roi.jpg)
 
 
 
 (d)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/5d9b3ec7-af93-46d1-8e23-69ae4f9a8c79/bb0c9d783224eea67ffc3153deae0ecf2602887f06f53fae51fde3f5e5a429fa.jpg)
+![image](image/2001_schnabel/fig_06e_nonuniform_entropy_roi.jpg)
 
 
 
 (e)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/5d9b3ec7-af93-46d1-8e23-69ae4f9a8c79/4c7818bef975f4edd98d40a2ec14f0c7c76a1788d26f07af740460cb1c65b7fe.jpg)
+![image](image/2001_schnabel/fig_06f_nonuniform_variance_roi.jpg)
 
 
 

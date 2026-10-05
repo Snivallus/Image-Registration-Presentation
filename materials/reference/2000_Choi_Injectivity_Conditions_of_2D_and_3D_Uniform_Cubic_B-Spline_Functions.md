@@ -26,31 +26,31 @@ In this paper, we consider the injectivity conditions of 2D and 3D uniform cubic
 
 The remainder of this paper is organized as follows. In Section 2, we review the mathematical preliminaries. Sections 3 and 4 consider the injectivity conditions of 2D and 3D B-spline functions, respectively. Section 5 concludes this paper with future work descriptions. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/9a82245b-b6aa-4d4d-984a-59f177af59d2/fca75f7ce8f2a8ed2750f361950788df82fa9359ff87ad6fc28bf5aec281738d.jpg)
+![image](image/2000_choi/fig_01_2d_bspline_image_warping.jpg)
 
 
 
 FIG. 1. 2D B-spline functions for image warping.
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/9a82245b-b6aa-4d4d-984a-59f177af59d2/f87410b10169e2a9367e7f018bbc573ca753c73af248fbd25b445f46db7242de.jpg)
+![image](image/2000_choi/fig_02_3d_bspline_deformation.jpg)
 
 
 
 FIG. 2. 3D B-spline functions for deformation.
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/9a82245b-b6aa-4d4d-984a-59f177af59d2/9a1f1e20b26fb7ba7c9b311d7a0e5af2934b93fa0e621e89c688c30174472661.jpg)
+![image](image/2000_choi/fig_09c_bph_isometric_view.jpg)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/9a82245b-b6aa-4d4d-984a-59f177af59d2/8d8c85d857941f55a9cafa33254686b7de7f1f8a45b9a3c1bb93d74de5f9a12b.jpg)
+![image](image/2000_choi/fig_03_s2_regions_schematic.jpg)
 
 
 
 FIG. 9. Region BPH(O, 1) from different viewpoints.
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/9a82245b-b6aa-4d4d-984a-59f177af59d2/b975d281df40aa12c764d85407acf49e9d3a976e9cb026484461d08f01bf8c9a.jpg)
+![image](image/2000_choi/fig_04a_region_bs_o_delta.jpg)
 
 
 ## 2. MATHEMATICAL PRELIMINARIES
@@ -143,7 +143,7 @@ where $\mathbf { c } = ( c _ { x } , c _ { y } ) , | \delta _ { i j } | \leq \de
 
 Let $\delta _ { x } = \operatorname* { m a x } \{ | \Delta x _ { i j } | \}$ and $\delta _ { y } = \operatorname* { m a x } \{ | \Delta y _ { i j } | \}$ . Then, for any $( u , v )$ in $\Omega _ { 2 } , \mathbf { r } _ { 1 }$ and $\mathbf { r } _ { 2 }$ are contained in $S _ { 2 } ( \mathbf { e } _ { 1 } , \delta _ { x } )$ and $S _ { 2 } ( \mathbf { e } _ { 2 } , \delta _ { \mathfrak { v } } )$ , respectively. Suppose that no line simultaneously intersects the origin, $S _ { 2 } ( \mathbf { e } _ { 1 } , \delta _ { x } )$ , and $S _ { 2 } ( \mathbf { e } _ { 2 } , \delta _ { \mathfrak { v } } )$ as shown in Fig. 3. In this case, for each $( u , v )$ in $\Omega _ { 2 }$ , no line can simultaneously passes through the origin, $\mathbf { r } _ { 1 }$ , and $\mathbf { r } _ { 2 }$ and hence function $f _ { 2 }$ is locally injective. The following lemma summarizes the relationship of $S _ { 2 } ( \mathbf { e } _ { 1 } , \delta _ { x } )$ and $S _ { 2 } ( \mathbf { e } _ { 2 } , \delta _ { y } )$ with the local injectivity of function $f _ { 2 }$ 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/9a82245b-b6aa-4d4d-984a-59f177af59d2/bbb01ce1941e46c47526e16cbcce3bacfc72afaf560aa200546c53b4e9ded952.jpg)
+![image](image/2000_choi/fig_04b_region_bd_o_delta.jpg)
 
 
 
@@ -174,14 +174,14 @@ $$
 
 Similarly, we can show that $| y | \leq \frac 3 2 \delta$ 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/9a82245b-b6aa-4d4d-984a-59f177af59d2/dc8fac96850a4b2eb06eea2ab76352d9c9187120275b5d4ddee356a72f5435b1.jpg)
+![image](image/2000_choi/fig_05a_region_bp_o_delta.jpg)
 
 
 
 (a) BS(O, δ)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/9a82245b-b6aa-4d4d-984a-59f177af59d2/ce49aa7089fb4ea4cb253f2aecaf28adcc9c61f266e266eda007af341fc94640.jpg)
+![image](image/2000_choi/fig_05b_region_bc_o_delta.jpg)
 
 
 
@@ -240,10 +240,10 @@ $$
 K _ {2} = \max _ {0 \leq u, v \leq 1} \left\{\sum_ {i = 0} ^ {3} \sum_ {j = 0} ^ {3} \left| D _ {i j} ^ {u} (u, v) - D _ {i j} ^ {v} (u, v) \right| \right\},
 $$
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/9a82245b-b6aa-4d4d-984a-59f177af59d2/50b4bf45d595d672a82eb5d26de4cbe29c96af720f11c1290d3898f32463db99.jpg)
+![image](image/2000_choi/fig_06_bp_e1_e2_configuration.jpg)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/9a82245b-b6aa-4d4d-984a-59f177af59d2/9c8c67ffe25961d18c0633663c5e3031889dcb95cc734ac70d20d72da122f71c.jpg)
+![image](image/2000_choi/fig_07_bc_e1_e2_line_through_origin.jpg)
 
 
 
@@ -290,7 +290,7 @@ LEMMA 5. $S _ { 2 } ( \mathbf { c } , \delta ) \subset B C ( \mathbf { c } , \de
 
 With the geometric interpretation presented in Section 3.1 and the bounding regions obtained in Section 3.2, we can derive sufficient conditions for the local injectivity of a 2D uniform cubic B-spline function. Let $f _ { 2 }$ be the function defined by Eq. (1) and $\Delta \phi _ { i j } = \phi _ { i j } - \phi _ { i j } ^ { 0 } = ( \Delta x _ { i j } , \Delta y _ { i j } )$ for $i , j = 0 , 1 , 2 , 3$ . Let $\delta _ { x } = \operatorname* { m a x } \{ | \Delta x _ { i j } | \}$ and $\delta _ { y } =$ max $\{ | \Delta y _ { i j } | \}$ 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/9a82245b-b6aa-4d4d-984a-59f177af59d2/296d982b54d12c4a3479156243011cbd5ca2a7d6a89a8aca97a96eab2de2c286.jpg)
+![image](image/2000_choi/fig_08_s3_regions_schematic.jpg)
 
 
 
@@ -307,7 +307,7 @@ LEMMA 6. If there is a line that simultaneously passes through the origin, $B C 
 
 Proof. Let l be a line that passes through the origin, which is represented by $a x + b y =$ 0. Let $d _ { 1 }$ and $d _ { 2 }$ be the distances of $\mathbf { e } _ { 1 }$ and $\mathbf { e } _ { 2 }$ from line l, respectively. Then we have $d _ { 1 } = | a | / \sqrt { a ^ { 2 } + b ^ { 2 } }$ and $d _ { 2 } = | b | / \sqrt { a ^ { 2 } + b ^ { 2 } }$ , which gives $d _ { 1 } ^ { 2 } + d _ { 2 } ^ { 2 } = 1$ . Suppose that line l simultaneously intersects $B C ( \mathbf { e } _ { 1 } , \delta _ { x } )$ and $B C ( \mathbf { e } _ { 2 } , \delta _ { y } )$ . Figure 7 shows an example of such a configuration. Then we have $d _ { 1 } \leq A _ { 2 } \delta _ { x }$ and $d _ { 2 } \leq A _ { 2 } \delta _ { y }$ . This implies that $1 = d _ { 1 } ^ { 2 } + d _ { 2 } ^ { 2 } \leq$ $A _ { 2 } ^ { 2 } ( \delta _ { x } ^ { 2 } + \delta _ { y } ^ { 2 } )$ ). ■ 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/9a82245b-b6aa-4d4d-984a-59f177af59d2/97782d4e8162b19c716c66ba9c608b7d8aaf5e01d32e6fc56589b2582bc36d29.jpg)
+![image](image/2000_choi/fig_09a_bph_from_x_axis.jpg)
 
 
 
@@ -362,7 +362,7 @@ Let $\delta _ { x } = \operatorname* { m a x } \{ | \Delta x _ { i j k } | \} , 
 
 LEMMA 7. Function $f _ { 3 }$ is locally injective all over the domain ifnoplane simultaneously passes through the origin, $S _ { 3 } ( \mathbf { e } _ { 1 } , \delta _ { x } ) , S _ { 3 } ( \mathbf { e } _ { 2 } , \delta _ { y } )$ , and $S _ { 3 } ( \mathbf { e } _ { 3 } , \delta _ { z } )$ 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/9a82245b-b6aa-4d4d-984a-59f177af59d2/712324eaf23fb3c426c18b2175f0f32e370f3c4a9f621750df07c8397a1e09dd.jpg)
+![image](image/2000_choi/fig_09b_bph_from_line_y_eq_x.jpg)
 
 
 

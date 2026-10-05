@@ -52,7 +52,7 @@ The difference between the two schemes is in the difficulty of the interpolation
 
 The rest of the section is organized by following coarsely and extending the classification of deformation models given by Holden [14]. More emphasis is put on aspects that were not covered by that review. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/41108bf2-41de-4b78-b5a2-883a95e73ab5/4338b53240936ff3b6d9fcbb8b70d34cd52b288b75f52e59668ad3f023ffba9d.jpg)
+![image](image/2013_paragios/fig_01_deformation_models_classification.jpg)
 
 
 
@@ -375,7 +375,7 @@ On the other hand, iconic methods, often referred to as either voxel-based or in
 
 Hybrid methods combine both types of information in an effort to get the best of both worlds. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/41108bf2-41de-4b78-b5a2-883a95e73ab5/8927d4e41c2266fc7d681191a45a35cfc390fcbbf718e8399d39c82a167010db.jpg)
+![image](image/2013_paragios/fig_02_matching_criteria_classification.jpg)
 
 
 
@@ -626,7 +626,7 @@ Commonly used methods include (see also Fig. 3): 1) gradient descent (GD), 2) co
 
 Gradient descent has been used to solve various registration problems. In the LDDMM framework, usually posed in a variational setting, gradient descent is often used to solve the problem [67], [72], [80]. Johnson and Christensen’s consistent registration approach [379] as well as Rueckert et al.’s FFD registration algorithm [135] were also based on a gradient descent optimization scheme. Without trying to give a full account of all registration methods that employ gradient descent, let us also cite two more variational approaches [26], [307]. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/41108bf2-41de-4b78-b5a2-883a95e73ab5/0132f9ca03b93bb84b7ac3fdca022e023b8aa91db932f3a8503e5eb19ee5ac9e.jpg)
+![image](image/2013_paragios/fig_03_optimization_methods_classification.jpg)
 
 
 

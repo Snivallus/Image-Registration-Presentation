@@ -94,21 +94,21 @@ For all registration algorithms we have additionally computed the percentage of 
 
 In this paper we have proposed two registration methods for generating diffeomorphic FFDs. The first method is based on a penalty term which prevents the determinant of the Jacobian falling below a pre-defined threshold. The second method is based on a composition of FFDs. Each FFD within the composition is guaranteed to be diffeomorphic by limiting the maximum amount of control point displacement within an individual FFD. Our results have shown that the latter technique is able to achieve high registration accuracy (compared to exisiting FFD registration techniques) while generating diffeomorphic transformations. Our results have also shown that the first method generates diffeomorphic transformations, however at the expense of registration accuracy. 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/2b2b15a7-7276-4ed1-bd4f-ce1332429ea4/e1f139a185217fada5b6b6b8e36d52904ffecbf07c4dd299668d70273e406717.jpg)
+![image](image/2006_rueckert/fig_01a_method_a_isolines.jpg)
 
 
 
 (a)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/2b2b15a7-7276-4ed1-bd4f-ce1332429ea4/4d55ff6f935d15d9b1d9bcbb48ae9bc7740ba5b1b98ec05a85cbcb10cdc714fb.jpg)
+![image](image/2006_rueckert/fig_01b_method_b_isolines.jpg)
 
 
 
 (b)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/2b2b15a7-7276-4ed1-bd4f-ce1332429ea4/6fd77e588351084a9e31e341d3541b0f18cad06b81b11a632a394967194c4e92.jpg)
+![image](image/2006_rueckert/fig_01c_method_c_isolines.jpg)
 
 
 
@@ -119,21 +119,21 @@ In this paper we have proposed two registration methods for generating diffeomor
 Fig. 1. This figure shows an example slice of a volumetric inter-subject registration: (a) after nonrigid registration using method A, (b) after non-rigid registration using method B and (c) after non-rigid registration using method C. The image shown is the reference image and the isolines shown are obtained from the transformed image.
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/2b2b15a7-7276-4ed1-bd4f-ce1332429ea4/e75dfae841a71fcf190ec620f2534e81caca2d2f1df43a2d10ceadd892b944e8.jpg)
+![image](image/2006_rueckert/fig_02a_deformation_method_a_folding.jpg)
 
 
 
 (a)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/2b2b15a7-7276-4ed1-bd4f-ce1332429ea4/5ca0bb008daa2d9eac06fb488267728a3d9382e8e6a34d713d41c8d8847a1ba3.jpg)
+![image](image/2006_rueckert/fig_02b_deformation_method_b.jpg)
 
 
 
 (b)
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/2b2b15a7-7276-4ed1-bd4f-ce1332429ea4/f0cd18ece3aa13a106ad7916f0ac1945246268b282c2d8d7711fa44b00a5cf81.jpg)
+![image](image/2006_rueckert/fig_02c_deformation_method_c.jpg)
 
 
 
@@ -144,7 +144,7 @@ Fig. 1. This figure shows an example slice of a volumetric inter-subject registr
 Fig. 2. This figure shows an example slice of the volumetric deformation produced by intersubject registration: (a) after non-rigid registration using method A, (b) after non-rigid registration using method B and (c) after non-rigid registration using method C. The folding is clearly visible in (a). There is no folding in (b) and (c), however (b) is better capable of modelling large deformations.
 
 
-![image](https://cdn-mineru.openxlab.org.cn/result/2026-10-04/2b2b15a7-7276-4ed1-bd4f-ce1332429ea4/49f09db8bd955a3e308d664dd39953e94471e6d5bb176a17c2b619a5a089bcdc.jpg)
+![image](image/2006_rueckert/fig_03_similarity_index_chart.jpg)
 
 
 
