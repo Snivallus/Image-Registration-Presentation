@@ -18,7 +18,7 @@ import sys
 import numpy as np
 
 from ffd_registration import (
-    PAD,
+    RING,
     bending_energy,
     cubic_bspline_weights,
     displacement_field,
@@ -64,6 +64,20 @@ def test_identity_lattice_gives_zero_field():
           float(np.abs(jacobian(d) - 1).max()) < 1e-12)
 
 
+def test_lattice_is_exactly_the_parameter_set():
+    """new_lattice(n) must be I_Phi: n+3 anchors per axis, with nothing spare.
+
+    A spare cell would have to be excluded from every finite difference, and a
+    ring pinned to zero would make the border decay; notation_guide.md 1.4 rules
+    out both. The interior -- the n+1 cell corners -- is the slice [RING:-RING].
+    """
+    lat = new_lattice(8)
+    check("lattice shape is (n+3, n+3, 2)", lat.shape == (11, 11, 2), f"{lat.shape}")
+    check("interior slice [RING:-RING] holds n+1 anchors",
+          lat[RING:-RING, RING:-RING].shape == (9, 9, 2),
+          f"{lat[RING:-RING, RING:-RING].shape}")
+
+
 def test_single_control_point_is_local():
     """Moving one control point must not affect the far side of the image.
 
@@ -71,7 +85,7 @@ def test_single_control_point_is_local():
     """
     size, n = 128, 8
     lat = new_lattice(n)
-    lat[PAD + 4, PAD + 4] = [5.0, 0.0]
+    lat[RING + 4, RING + 4] = [5.0, 0.0]
     d = displacement_field(lat, (size, size))
     cell = size / n
 
@@ -93,17 +107,25 @@ def test_ssd_zero_and_positive():
 def test_bending_energy_ignores_translation():
     """Bending energy penalises curvature, not displacement magnitude.
 
-    A pure translation is a rigid mapping and must cost zero -- otherwise the
-    regulariser would fight the data term for no reason.
+    A pure translation is the same displacement at *every* control point, the
+    ring included, because the ring is a free parameter (notation_guide.md 1.4).
+    Only that costs zero. Filling the interior while leaving the ring at zero
+    describes a boundary-decaying field, which really is curved -- a nonzero cost
+    there is correct, not a bug.
     """
     lat = new_lattice(6)
-    lat[PAD:-PAD, PAD:-PAD] = [7.0, -3.0]          # constant displacement
-    check("constant displacement -> bending 0", bending_energy(lat) == 0.0,
+    lat[:] = [7.0, -3.0]                           # constant over all of I_Phi
+    check("constant lattice -> bending 0", bending_energy(lat) == 0.0,
           f"= {bending_energy(lat)}")
+
+    pinned = new_lattice(6)
+    pinned[RING:-RING, RING:-RING] = [7.0, -3.0]    # ring left at zero
+    check("constant interior with a zero ring -> bending > 0",
+          bending_energy(pinned) > 0.0, f"= {bending_energy(pinned):.1f}")
 
     curved = new_lattice(6)
     for j in range(6):
-        curved[PAD + 2, PAD + j] = [0.0, (-1) ** j * 5.0]
+        curved[RING + 2, RING + j] = [0.0, (-1) ** j * 5.0]
     check("curved lattice -> bending > 0", bending_energy(curved) > 0,
           f"= {bending_energy(curved):.1f}")
 
@@ -126,7 +148,7 @@ def test_folding_detection_fires():
         for i in range(n):
             for j in range(n):
                 s = 1 if (i + j) % 2 == 0 else -1
-                lat[PAD + i, PAD + j] = [s * amp, s * amp]
+                lat[RING + i, RING + j] = [s * amp, s * amp]
         d = displacement_field(lat, (size, size))
         ratios[amp_cells] = folding_ratio(d)
 
@@ -143,7 +165,7 @@ def test_folding_detection_fires():
     for i in range(n):
         for j in range(n):
             s = 1 if (i + j) % 2 == 0 else -1
-            lat[PAD + i, PAD + j] = [s * amp, s * amp]
+            lat[RING + i, RING + j] = [s * amp, s * amp]
     J = jacobian(displacement_field(lat, (size, size)))
     check("3.0 cells: min(J) < 0", J.min() < 0, f"min(J) = {J.min():.3f}")
     check("3.0 cells: folded fraction > 5%", ratios[3.0] > 0.05,
@@ -182,6 +204,7 @@ def main() -> int:
     groups = [
         ("B-spline basis", [test_basis_partition_of_unity,
                             test_identity_lattice_gives_zero_field,
+                            test_lattice_is_exactly_the_parameter_set,
                             test_single_control_point_is_local]),
         ("metrics", [test_ssd_zero_and_positive,
                      test_bending_energy_ignores_translation]),
