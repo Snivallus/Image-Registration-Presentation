@@ -19,6 +19,7 @@
 
 - 图像域 $\Omega\subset\mathbb R^d$ 是连续区域; 采样格点集合记 $\Omega_{\mathbb Z}\subset\mathbb Z^d$, 其元素为格点索引 $\mathbf i$.
 - 坐标用粗体 $\mathbf x=(x_1,\dots,x_d)\in\Omega$, 恒为连续量; 格点索引用 $\mathbf i,\mathbf j,\mathbf k$ 等, 恒为整数. 两者不混用.
+- 二维时记 $\mathbf x=(x,y)$: $x$ 沿列索引方向 (向右), $y$ 沿行索引的**反**方向 (向上), 原点取在图像左下角; 细节与理由见 $1.5$ 节. 故 $x_1=x,\ x_2=y$, 与各篇论文的分量顺序一致.
 - 索引一律从 $0$ 开始 (zero-indexed), 与 numpy 一致.
 
 - 控制网格锚点 $\phi_{\mathbf i}$ 由一个固定的规则格点给出:
@@ -94,23 +95,31 @@ $$
 
 
 
-### 1.5 数组布局与通道约定
+### 1.5 空间帧、数组布局与通道约定
 
-本文件含代码实现约定. 数组一律 numpy 布局, 索引 $0$ 基.
+**空间帧.** 一句话记住: $x$ 沿列索引方向 (向右), $y$ 沿行索引的**反**方向 (向上), 原点取在图像左下角, 像素 $(\text{row},\text{col})$ 的位置取它所在单位方格的**左上角**:
+$$
+(x,y) = (\text{col},\ H-\text{row}), \qquad H = \text{图像行数}
+$$
+于是图像落在第一象限 (方格并集为 $[0,W]\times[0,H]$, 像素位置为 $x\in[0,W-1]$, $y\in[1,H]$), $(x,y)$ 是右手系, **$\theta>0$ 在图上就是逆时针**, 教科书上的旋转/缩放/平移矩阵原样可用 —— 既不用转置, 也不用换轴. "行索引向下"这条显示习惯只体现在 $y=H-\text{row}$ 一个式子里: 行号加一, $y$ 减一.
+
+**数组布局.** 数组一律 numpy 布局, 索引 $0$ 基; 从磁盘读进来的数组**不翻转**, 与文件一致. $(x,y)\leftrightarrow[\text{row},\text{col}]$ 的兑换只发生在采样函数内部.
 
 | 数学量 | 数组形式 | 约定 |
 |---|---|---|
-| $I_{\mathrm{f}},I_{\mathrm{m}}$ | `image[row, col]` | 轴 $0$ 是 $y$ ($x_2$), 轴 $1$ 是 $x$ ($x_1$) |
-| $T,\mathbf u$ | `disp[row, col, ch]` | `ch = 0` 对应 $x_1$ ($x$), `ch = 1` 对应 $x_2$ ($y$) |
-| 采样点坐标数组 | `coords[row, col, ch]` | 与 `disp` 同序 (`ch = 0` 是 $x$); $(x,y)\to$ `[row, col]` 的兑换只发生在采样函数内部 |
-| $\phi_{\mathbf i},\mathbf c_{\mathbf i}$ | `lattice[row, col, ch]` | 轴 $0$ 是锚点的 $y$ 索引, 轴 $1$ 是锚点的 $x$ 索引; `ch` 同上 |
+| $I_{\mathrm{f}},I_{\mathrm{m}}$ | `image[row, col]` | 轴 $0$ 是行 (沿 $-y$), 轴 $1$ 是列 (沿 $+x$) |
+| $T,\mathbf u$ | `disp[row, col, ch]` | `ch = 0` 是 $u_1$ ($x$ 分量), `ch = 1` 是 $u_2$ ($y$ 分量, **向上为正**) |
+| 采样点坐标数组 | `coords[row, col, ch]` | 与 `disp` 同序; 采样函数内部按 $[\text{row}]=\lfloor H-y\rfloor$、$[\text{col}]=\lfloor x\rfloor$ 落到下标 |
+| $\phi_{\mathbf i},\mathbf c_{\mathbf i}$ | `lattice[row, col, ch]` | 轴 $0$ 是锚点 $y$ 索引 $i_y$ (沿 $+y$ 递增), 轴 $1$ 是 $x$ 索引 $i_x$; `ch` 同上; 锚点位置 $\phi_{\mathbf i}=(i_x h_x,\ i_y h_y)$ |
 
-**三条命名规范.**
+**四条命名规范.**
 
-1. 数组的两个空间轴顺序与锚点索引 $\mathbf i$ 的分量顺序相反: $\mathbf i=(i_x,i_y)$ 落在 `lattice[RING + i_y, RING + i_x]`, 其中 `RING` 是外圈锚点数 ($1$).
-2. 变量名必须让轴可读: 索引用 `row`/`col` 或 `iy`/`ix`, 位移分量用 `dx`/`dy`. 不要用 `i, j` 单独承担 "哪个轴" 的含义, 也不要用 `delta_y, delta_x` 这类可能与实际内容相反的槽位名.
-3. **键与值的轴序相反**是最容易踩的坑, 实测确认: 旧脚本 `materials/notes/homework/FFD/ffd_backward.py` 的 `shift_dict[(i, j)]` 里键是 $(i_x,i_y)$ (x 在前), 而值的槽位是 $(\delta_y,\delta_x)$ (y 在前); 它内部的 `interpolate()` 还把槽位 $0$ (实为 $y$) 叫作 `x`. 重写后的 `materials/notes/homework/` 已统一为键与值都 x 在前, 坐标数组通道 $0$ 是 $x$; 与 `lectures/ffd_registration.py` 的几何输出差 $2.6\times10^{-12}$ (舍入级, 同一形变).
+1. 锚点索引 $\mathbf i=(i_x,i_y)$ 落在 `lattice[RING + i_y, RING + i_x]`: 数组两个空间轴的顺序与索引元组的分量顺序**相反**. 这是 numpy 行优先布局的结果, 与内容无关; `RING` 是外圈锚点数 ($1$).
+2. 变量名必须让轴可读: 索引用 `row`/`col` 或 `iy`/`ix`, 位移分量用 `dx`/`dy`. 在 $1.5$ 的帧里 `dx` 就是 $u_1$、`dy` 就是 $u_2$ (向上为正), 名字与内容一致; 不要用 `i, j` 单独承担 "哪个轴" 的含义.
+3. **$u_2$ 向上为正**, 与 "行号向下" 相反: 向下运动对应 $u_2<0$. 这是全文唯一一处方向与显示习惯相反的地方, 换来的是右手系与免转置的矩阵. 实测: `materials/notes/homework/FFD/ffd_backward.py` 与 `lectures/ffd_registration.py` 在同一形变下的几何输出差 $7.3\times10^{-12}$ (舍入级, 无一个像素差超过 $10^{-9}$); 而把 $u_2$ 当作"行位移 (向下为正)"的旧版实现, 在同一用例下输出与本约定上下镜像.
 4. `lattice` 的每个空间轴必须**恰好**放下 $I_\Phi$: 每维 $n_r+3$ 个锚点, 即内部 $n_r+1$ 个单元角点加两侧各 $1$ 个外圈锚点. 不要为寻址方便多留余量格 —— 一旦多留, "哪些格参与弯曲能" 就重新变成一个需要解释的问题. 参考实现 `lectures/ffd_registration.py` 与本节一致 (`RING = 1`, 数组形状 $(n+3,n+3,2)$).
+
+**一个边角情形.** 像素位置取在格子左上角, 最上一行 ($\text{row}=0$) 的 $y$ 恰好落在 $y=H$, 即定义域上边界: 它的第 $4$ 个三次 B 样条基权重恒为 $0$. 实现里把索引夹到 $I_\Phi$ 内即可, 数值一字不变, 也不需要为此把上侧外圈加深 —— 这正是 $1.4$ 节 "外圈只加深 $1$" 仍然成立的原因.
 
 
 
