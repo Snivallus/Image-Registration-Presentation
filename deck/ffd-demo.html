@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<title>FFD 交互演示（符号体系 §1.5 的空间帧）</title>
+<style>
+  :root { color-scheme: light; }
+  body { font: 14px/1.7 system-ui, "Segoe UI", "Microsoft YaHei", sans-serif;
+         max-width: 62rem; margin: 2.5rem auto; padding: 0 1.25rem; color: #1c1e21; }
+  h1 { font-size: 1.3rem; margin-bottom: .4rem; }
+  h2 { font-size: 1rem; margin: 1.6rem 0 .4rem; }
+  #status { padding: .7rem 1rem; border-radius: 8px; background: #eef4ff;
+            border: 1px solid #c7d8f5; margin: .8rem 0 1rem; }
+  #status.ok  { background: #eefbf0; border-color: #b7e0c0; }
+  #status.bad { background: #fff3f3; border-color: #e8bdbd; }
+  .panes { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: flex-start; }
+  figure { margin: 0; }
+  canvas { width: 320px; height: 320px; image-rendering: pixelated;
+           border: 1px solid #dfe3e8; border-radius: 6px; background: #fff; }
+  figcaption { font-size: .85rem; color: #555; margin-top: .35rem; }
+  .ctl { margin: .9rem 0; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  input[type=range] { width: 18rem; }
+  code { background: #f2f4f6; padding: .1rem .3rem; border-radius: 4px; }
+  pre { background: #f6f8fa; border: 1px solid #e2e6ea; border-radius: 8px;
+        padding: .8rem 1rem; overflow-x: auto; }
+  .note { color: #555; font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<h1>FFD 交互演示</h1>
+<p>空间帧按 <code>materials/notation_guide.md</code> §1.5: <b>x</b> 沿列索引方向（向右），
+   <b>y = H − row</b>（向上），原点在图像左下角，像素位置取格子的左上角。因此
+   <b>θ &gt; 0 在图上呈逆时针</b>，教科书矩阵原样可用；位移数组的通道 0 是 x 分量、通道 1 是 y 分量
+   （<b>向上为正</b>，向下运动是负值）。画布上方即 +y 方向。</p>
+<p class="note">这一页<b>不复制</b>内核公式：它在运行时取 <code>../lectures/ffd_registration.py</code> 原样执行，
+   所以演示与内核永远同一套约定。</p>
+
+<div id="status">正在加载本地 Pyodide…</div>
+
+<div class="ctl">
+  <label for="amp">控制点位移幅度</label>
+  <input id="amp" type="range" min="0" max="14" step="1" value="6" />
+  <span><b id="ampv">6</b> px</span>
+  <span class="note">（±amp 的棋盘式控制点，形成可见的褶动）</span>
+</div>
+
+<div class="panes">
+  <figure>
+    <canvas id="src" width="160" height="160"></canvas>
+    <figcaption>原始图像（合成图；画布上方 = +y）</figcaption>
+  </figure>
+  <figure>
+    <canvas id="dst" width="160" height="160"></canvas>
+    <figcaption>FFD 形变后（<code>displacement_field</code> + <code>warp</code>）</figcaption>
+  </figure>
+</div>
+
+<pre id="out">—</pre>
+
+<script src="vendor/pyodide/pyodide.js"></script>
+<script>
+const statusEl = document.getElementById('status');
+const outEl = document.getElementById('out');
+const ampEl = document.getElementById('amp');
+const ampvEl = document.getElementById('ampv');
+
+// 内核只有一份, 页面运行时把它取进来执行 (见上文说明).
+const KERNEL_URL = '../lectures/ffd_registration.py';
+
+const DRIVER = `
+import base64, json
+import numpy as np
+import ffd_registration as K
+
+H = W = 160
+_yy, _xx = np.meshgrid(np.arange(H), np.arange(W), indexing="ij")
+
+# 一张合成图: 网格 + 矩形 + 圆斑, 便于看清形变方向
+img = np.zeros((H, W))
+img[::16, :] = 110.0
+img[:, ::16] = 110.0
+img[46:118, 62:98] = 190.0
+img[(_yy - 80.0) ** 2 + (_xx - 80.0) ** 2 < 26.0 ** 2] = 255.0
+
+N_CELLS = 4
+R = K.RING
+
+def _lattice(amp):
+    lat = K.new_lattice(N_CELLS)
+    lat[R + 1, R + 1] = [0.0,  amp]
+    lat[R + 1, R + 3] = [0.0, -amp]
+    lat[R + 3, R + 1] = [0.0, -amp]
+    lat[R + 3, R + 3] = [0.0,  amp]
+    return lat
+
+def _b64(a):
+    return base64.b64encode(np.clip(a, 0, 255).astype(np.uint8).tobytes()).decode("ascii")
+
+def dims():
+    return json.dumps({"w": W, "h": H})
+
+def src_b64():
+    return _b64(img)
+
+def run_demo(amp):
+    d = K.displacement_field(_lattice(float(amp)), (H, W))
+    return json.dumps({"dst": _b64(K.warp(img, d))})
+
+def sign_check():
+    """常值 lattice = 纯平移: 位移 (0, +3) 必须把内容整体下移 3 行."""
+    lat = K.new_lattice(N_CELLS)
+    lat[:] = [0.0, 3.0]
+    w = K.warp(img, K.displacement_field(lat, (H, W)))
+    inner = np.s_[6:-6, 6:-6]
+    return float(np.abs(w[inner] - np.roll(img, 3, axis=0)[inner]).max())
+`;
+
+let pyodide = null;
+let runDemo = null;
+let timer = null;
+let signCheck = null;
+let WH = { w: 160, h: 160 };
+
+function fail(msg) {
+  statusEl.className = 'bad';
+  statusEl.textContent = '失败：' + msg;
+  console.error(msg);
+}
+
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function draw(id, bytes) {
+  const cv = document.getElementById(id);
+  const ctx = cv.getContext('2d');
+  const im = ctx.createImageData(WH.w, WH.h);
+  for (let i = 0; i < bytes.length; i++) {
+    const v = bytes[i];
+    im.data[4 * i] = v; im.data[4 * i + 1] = v; im.data[4 * i + 2] = v; im.data[4 * i + 3] = 255;
+  }
+  ctx.putImageData(im, 0, 0);
+}
+
+function update() {
+  if (!runDemo) return;
+  const amp = Number(ampEl.value);
+  ampvEl.textContent = String(amp);
+  const t0 = performance.now();
+  const r = JSON.parse(runDemo(amp));
+  draw('dst', b64ToBytes(r.dst));
+  const ms = performance.now() - t0;
+  outEl.textContent =
+    '帧: x = col(向右), y = H - row(向上), 原点在左下角; 通道 0 = u1(x), 通道 1 = u2(y, 向上为正)\n' +
+    '控制网格: (4+3)x(4+3) = 49 个锚点, 数组形状 ' + '(' + (4 + 3) + ', ' + (4 + 3) + ', 2)\n' +
+    '本次重算: ' + ms.toFixed(0) + ' ms (含 pyodide 与 JS 之间的序列化)\n' +
+    '符号自检: 常值 lattice + (0, 3) 与 np.roll(img, +3, axis=0) 的最大差 = ' +
+    signCheck.toExponential(2) + '\n' +
+    '   (y 向上, 所以正的 u2 让内容下移; 这条断言与 lectures/test_ffd.py 的第二条重采样检查同义)';
+}
+
+async function main() {
+  pyodide = await loadPyodide({ indexURL: 'vendor/pyodide/' });
+  statusEl.textContent = 'Pyodide 已加载（本地），正在取内核并 import numpy…';
+  await pyodide.loadPackage(['numpy']);
+
+  let src = null;
+  try {
+    const resp = await fetch(KERNEL_URL);
+    if (resp.ok) src = await resp.text();
+  } catch (e) { /* 下面统一报错 */ }
+  if (!src || src.indexOf('def warp') < 0) {
+    fail('取不到 ' + KERNEL_URL + ' —— 请把静态服务器的根目录设在仓库根 (例如在仓库根跑 `python -m http.server`), ' +
+         '这样 ../lectures/ffd_registration.py 才可见。');
+    return;
+  }
+  pyodide.FS.writeFile('ffd_registration.py', src);
+  pyodide.runPython(DRIVER);
+
+  WH = JSON.parse(pyodide.globals.get('dims')());
+  document.getElementById('src').width = WH.w;
+  document.getElementById('src').height = WH.h;
+  document.getElementById('dst').width = WH.w;
+  document.getElementById('dst').height = WH.h;
+
+  draw('src', b64ToBytes(pyodide.globals.get('src_b64')()));
+  runDemo = pyodide.globals.get('run_demo');
+  signCheck = pyodide.globals.get('sign_check')();
+
+  statusEl.className = 'ok';
+  statusEl.textContent = '就绪：拖动滑块即可实时重算（内核是 lectures/ffd_registration.py 本身）。';
+  update();
+
+  ampEl.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(update, 60);
+  });
+}
+
+main().catch(e => fail(e.message || String(e)));
+</script>
+
+</body>
+</html>

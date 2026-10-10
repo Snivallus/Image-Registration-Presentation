@@ -68,10 +68,15 @@ def beta(u):
 t = np.linspace(0, 1, 5)
 basis_sum_err = float(np.abs(beta(t).sum(axis=0) - 1).max())
 
-# a small warp via scipy, to confirm the compiled extension works
-img = np.zeros((64, 64)); img[20:44, 28:36] = 1.0
-yy, xx = np.meshgrid(np.arange(64), np.arange(64), indexing='ij')
-warped = map_coordinates(img, [yy + 2.0, xx + 1.5], order=1, mode='nearest')
+# A small warp via scipy, to confirm the compiled extension works.
+# Frame (notation_guide.md 1.5): pixel (row, col) sits at (x, y) = (col, H - row),
+# y upwards, so a positive dy lowers the source row.
+H = W = 64
+img = np.zeros((H, W)); img[20:44, 28:36] = 1.0
+yy, xx = np.meshgrid(np.arange(H), np.arange(W), indexing='ij')
+row_src = (H - yy) - 2.0        # dy = +2 in the y-up frame
+col_src = xx + 1.5              # dx = +1.5
+warped = map_coordinates(img, [row_src, col_src], order=1, mode='nearest')
 
 import json
 json.dumps({
