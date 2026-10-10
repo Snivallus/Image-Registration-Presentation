@@ -10,6 +10,14 @@ Convention (matching materials/notes/homework/FFD/ffd_backward.py, i.e. this
 course's own convention): BACKWARD mapping. For each target pixel we work out
 where to sample in the source image.
 
+Frame (notation_guide.md 1.5): pixel (row, col) sits at (x, y) = (col, h - row),
+i.e. x runs right along the column index and y runs up against the row index, so
+the image occupies the first quadrant, a positive angle is counterclockwise in
+the plot, and the textbook rotation matrix applies unchanged. Arrays carry x in
+channel 0 and y -- up-positive, so a downward motion is negative -- in channel 1.
+Images are read from disk as they are; the index <-> coordinate conversion lives
+in warp() alone.
+
 The control lattice is stored with one extra ring of control points on every
 side, so border pixels receive their full 4x4 support (I_Phi = {-1, ..., n+1}
 per axis; see notation_guide.md 1.4). The ring holds free parameters like every
@@ -67,24 +75,29 @@ def displacement_field(lattice: np.ndarray, shape: tuple[int, int]) -> np.ndarra
     """Control lattice -> dense displacement field.
 
     lattice : (n+3, n+3, 2) displacements in pixels, indexed by anchor: entry
-              [RING + iy, RING + ix] is the control point at anchor (ix, iy).
+              [RING + iy, RING + ix] is the control point at anchor (ix, iy),
+              which sits at (ix*hx, iy*hy) -- axis 0 runs with +y, i.e. from the
+              bottom of the image upwards (notation_guide.md 1.5).
     shape   : (h, w) of the target image.
 
-    Returns (h, w, 2).
+    Returns (h, w, 2): channel 0 is the x displacement, channel 1 the y
+    displacement (up-positive).
 
     The basis is evaluated once per distinct fractional offset per axis -- only
     `n` of them, since cells are equal width -- and the lattice is then gathered.
     Doing it per pixel instead is what makes the naive version unusable
-    interactively: measured against the course's own ffd_backward.py (400x400
-    image, 20x20 lattice) the per-pixel loop takes 23.3 s against 0.31 s for this
-    module end to end, a 75x difference. See the project README.
+    interactively: measured against materials/notes/homework/FFD/ffd_backward.py
+    (400x400 image, 20x20 lattice) the per-pixel loop takes 8.3 s against 0.35 s
+    for this module end to end, a 24x difference. (The version of that script
+    that kept the lattice in a sparse dict rather than a dense array took
+    23.3 s.) See the project README.
     """
     h, w = shape
     n = lattice.shape[0] - 1 - 2 * RING        # cells per axis
     lx, ly = w / n, h / n
 
     xs = np.arange(w) / lx
-    ys = np.arange(h) / ly
+    ys = (h - np.arange(h)) / ly                 # 像素 (row) 的位置是 y = h - row
     cx = np.floor(xs).astype(np.int64)
     cy = np.floor(ys).astype(np.int64)
     bx = cubic_bspline_weights(xs - cx)          # (4, w)
@@ -92,36 +105,50 @@ def displacement_field(lattice: np.ndarray, shape: tuple[int, int]) -> np.ndarra
     cx = cx - 1 + RING         # cell index -> anchor index -> array index
     cy = cy - 1 + RING
 
+    # The top row sits exactly on y = h, which is one anchor past I_Phi: its
+    # fourth cubic weight is identically zero there, so clipping the gathered
+    # index -- rather than deepening the ring -- changes no value. The x side
+    # never needs it (col <= w-1 keeps the index inside the array).
+    size = lattice.shape[0]
     disp = np.zeros((h, w, 2))
     for l in range(4):
         for k in range(4):
             wgt = by[k][:, None] * bx[l][None, :]        # (h, w) outer product
-            disp += wgt[..., None] * lattice[np.ix_(cy + k, cx + l)]
+            disp += wgt[..., None] * lattice[np.ix_(np.clip(cy + k, 0, size - 1),
+                                                    np.clip(cx + l, 0, size - 1))]
     return disp
 
 
 def warp(image: np.ndarray, disp: np.ndarray) -> np.ndarray:
-    """Backward-resample `image` at (x + dx, y + dy), bilinear.
+    """Backward-resample `image` at (x + u1, y + u2), bilinear.
 
-    `disp` is added to the source coordinate, so a positive dx samples from the
-    right and shifts the image LEFT. (Consistent with ffd_backward.py.)
+    `disp` is added to the source coordinate, so a positive u1 samples from the
+    right and shifts the image LEFT, while a positive u2 (y up) samples from
+    above and shifts the image DOWN. (Consistent with ffd_backward.py.)
+
+    The array indices are recovered here and nowhere else: pixel (row, col) sits
+    at (x, y) = (col, h - row), so the two samples bracketing a source point y are
+    row = h - floor(y) (weight 1 - frac(y), the one at or below y) and row - 1
+    (weight frac(y), the one above it, since larger y means a smaller row).
     """
     h, w = image.shape
     yy, xx = np.meshgrid(np.arange(h), np.arange(w), indexing="ij")
     sx = xx + disp[..., 0]
-    sy = yy + disp[..., 1]
+    sy = (h - yy) + disp[..., 1]
 
-    x0 = np.floor(sx).astype(np.int64)
-    y0 = np.floor(sy).astype(np.int64)
-    fx = sx - x0
-    fy = sy - y0
-    x0c = np.clip(x0, 0, w - 1); x1c = np.clip(x0 + 1, 0, w - 1)
-    y0c = np.clip(y0, 0, h - 1); y1c = np.clip(y0 + 1, 0, h - 1)
+    fy = sy - np.floor(sy)
+    fx = sx - np.floor(sx)
+    c0 = np.floor(sx).astype(np.int64)
+    r0 = h - np.floor(sy).astype(np.int64)
+    c1 = c0 + 1
+    r1 = r0 - 1
+    c0c = np.clip(c0, 0, w - 1); c1c = np.clip(c1, 0, w - 1)
+    r0c = np.clip(r0, 0, h - 1); r1c = np.clip(r1, 0, h - 1)
 
-    return (image[y0c, x0c] * (1 - fx) * (1 - fy) +
-            image[y0c, x1c] * fx * (1 - fy) +
-            image[y1c, x0c] * (1 - fx) * fy +
-            image[y1c, x1c] * fx * fy)
+    return (image[r0c, c0c] * (1 - fx) * (1 - fy) +
+            image[r0c, c1c] * fx * (1 - fy) +
+            image[r1c, c0c] * (1 - fx) * fy +
+            image[r1c, c1c] * fx * fy)
 
 
 def ssd(fixed: np.ndarray, warped: np.ndarray) -> float:
@@ -150,18 +177,24 @@ def bending_energy(lattice: np.ndarray) -> float:
 def jacobian(disp: np.ndarray) -> np.ndarray:
     """Per-pixel Jacobian determinant of the backward map.
 
-        J = (1 + du_x/dx)(1 + du_y/dy) - (du_x/dy)(du_y/dx)
+        J = (1 + du1/dx)(1 + du2/dy) - (du1/dy)(du2/dx)
+
+    Channel 0 is u1 (the x component) and channel 1 is u2 (the y component); y
+    increases upwards while the array's axis 0 runs downwards, so d/dy is minus
+    the derivative along axis 0 (notation_guide.md 1.5). The determinant itself
+    is frame-independent: reading the same deformation through the y-up frame
+    and through the old row-down frame gives the same J.
 
     J > 0 everywhere implies the mapping is locally one-to-one (inverse function
     theorem); the converse does not hold, because a locally injective map may
     still be degenerate at isolated points. J <= 0 at a point means the
     deformation folded there.
     """
-    dydy = np.gradient(disp[..., 1], axis=0)
-    dxdx = np.gradient(disp[..., 0], axis=1)
-    dydx = np.gradient(disp[..., 1], axis=1)
-    dxdy = np.gradient(disp[..., 0], axis=0)
-    return (1 + dxdx) * (1 + dydy) - dxdy * dydx
+    d1d1 = np.gradient(disp[..., 0], axis=1)
+    d2d2 = -np.gradient(disp[..., 1], axis=0)
+    d1d2 = -np.gradient(disp[..., 0], axis=0)
+    d2d1 = np.gradient(disp[..., 1], axis=1)
+    return (1 + d1d1) * (1 + d2d2) - d1d2 * d2d1
 
 
 def folding_ratio(disp: np.ndarray) -> float:

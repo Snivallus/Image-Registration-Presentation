@@ -198,6 +198,28 @@ def test_warp_integer_shift_matches_roll():
           float(np.abs(out[inner] - expect[inner]).max()) < 1e-12)
 
 
+def test_warp_integer_shift_upwards():
+    """The y axis points up, so a positive y displacement moves content DOWN.
+
+    This is the sign that notation_guide.md 1.5 fixes and that the old row-down
+    frame got backwards: there, channel 1 was the row displacement.
+    """
+    img = np.random.default_rng(3).random((64, 64))
+    d = np.zeros((64, 64, 2))
+    d[..., 1] = 3.0        # sample at y + 3, i.e. from above
+    out = warp(img, d)
+    expect = np.roll(img, 3, axis=0)
+    inner = np.s_[5:-5, :]
+    check("positive dy samples from above and shifts content down",
+          float(np.abs(out[inner] - expect[inner]).max()) < 1e-12)
+
+    d[..., 1] = -3.0       # downward motion
+    out = warp(img, d)
+    expect = np.roll(img, -3, axis=0)
+    check("negative dy shifts content up",
+          float(np.abs(out[inner] - expect[inner]).max()) < 1e-12)
+
+
 # ---------------------------------------------------------------- run
 
 def main() -> int:
@@ -210,7 +232,8 @@ def main() -> int:
                      test_bending_energy_ignores_translation]),
         ("folding / injectivity", [test_folding_detection_fires]),
         ("resampling", [test_warp_identity_is_exact,
-                        test_warp_integer_shift_matches_roll]),
+                        test_warp_integer_shift_matches_roll,
+                        test_warp_integer_shift_upwards]),
     ]
     for title, tests in groups:
         print(f"\n=== {title} ===")

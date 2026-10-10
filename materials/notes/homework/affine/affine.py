@@ -4,6 +4,10 @@ def apply_affine_transformation(transformation_type, params=None):
     """
     Calculate an affine transformation of a specific type and coefficients
 
+    矩阵作用在齐次坐标 (x, y, 1) 上. 空间帧见 notation_guide.md 1.5:
+    x = 列索引方向 (向右), y = H - row (向上), 原点在图像左下角; 因此 theta > 0
+    在图上呈逆时针. 参数名 cx/cy 是 x/y 方向的缩放因子, tx/ty 是 x/y 方向的平移.
+
     Parameters:
     - transformation_type: Type of transformation ('scaling', 'rotation', 'translation', 'shear_vertical', 'shear_horizontal').
     - params: Additional parameters required for specific transformations:

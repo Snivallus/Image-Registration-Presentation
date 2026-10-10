@@ -78,8 +78,10 @@ def interpolate(image, indices, method="bilinear"):
     Interpolation function to calculate grayscale values at given indices in the image.
 
     Parameters:
-        image (np.ndarray): Input image as a 2D array.
-        indices (np.ndarray): Image-like 3D array where each element is the original (x, y) index.
+        image (np.ndarray): Input image as a 2D array, indexed [row, col].
+        indices (np.ndarray): Image-like 3D array of coordinates,
+            indices[..., 0] = x (column direction, rightwards),
+            indices[..., 1] = y (upwards; see notation_guide.md 1.5).
         method (str): Interpolation method ("nearest", "bilinear", or "bicubic").
 
     Returns:
@@ -87,33 +89,35 @@ def interpolate(image, indices, method="bilinear"):
     """
     original_height, original_width = image.shape
 
-    # Extract x and y coordinates from the indices array
+    # 坐标通道 0 是 x (列), 通道 1 是 y (向上); 把 y 换回行坐标 H - y 之后再采样;
+    # 见 notation_guide.md 1.5
     x, y = indices[..., 0].ravel(), indices[..., 1].ravel()
+    y = original_height - y
 
     if method == "nearest":
-        x_nearest = np.clip(np.round(x).astype(int), 0, original_height - 1)
-        y_nearest = np.clip(np.round(y).astype(int), 0, original_width - 1)
-        result = image[x_nearest, y_nearest]
+        y_nearest = np.clip(np.round(y).astype(int), 0, original_height - 1)
+        x_nearest = np.clip(np.round(x).astype(int), 0, original_width - 1)
+        result = image[y_nearest, x_nearest]
 
     elif method == "bilinear":
-        x0 = np.clip(np.floor(x).astype(int), 0, original_height - 1)
-        y0 = np.clip(np.floor(y).astype(int), 0, original_width - 1)
-        x1 = np.clip(x0 + 1, 0, original_height - 1)
-        y1 = np.clip(y0 + 1, 0, original_width - 1)
+        y0 = np.clip(np.floor(y).astype(int), 0, original_height - 1)
+        x0 = np.clip(np.floor(x).astype(int), 0, original_width - 1)
+        y1 = np.clip(y0 + 1, 0, original_height - 1)
+        x1 = np.clip(x0 + 1, 0, original_width - 1)
 
-        dx = x - x0
-        dy = y - y0
+        fy = y - y0
+        fx = x - x0
 
-        I11 = image[x0, y0]
-        I12 = image[x0, y1]
-        I21 = image[x1, y0]
-        I22 = image[x1, y1]
+        I11 = image[y0, x0]
+        I12 = image[y0, x1]
+        I21 = image[y1, x0]
+        I22 = image[y1, x1]
 
         result = (
-            I11 * (1 - dx) * (1 - dy) +
-            I12 * (1 - dx) * dy +
-            I21 * dx * (1 - dy) +
-            I22 * dx * dy
+            I11 * (1 - fx) * (1 - fy) +
+            I12 * fx * (1 - fy) +
+            I21 * (1 - fx) * fy +
+            I22 * fx * fy
         )
 
     elif method == "bicubic":
@@ -129,16 +133,16 @@ def interpolate(image, indices, method="bilinear"):
                 )
             )
 
-        x0 = np.floor(x).astype(int)
         y0 = np.floor(y).astype(int)
+        x0 = np.floor(x).astype(int)
 
         result = np.zeros(len(x))
         for m in range(-1, 3):
             for n in range(-1, 3):
-                x_idx = np.clip(x0 + m, 0, original_height - 1)
-                y_idx = np.clip(y0 + n, 0, original_width - 1)
-                weights = cubic_weight(x - (x0 + m)) * cubic_weight(y - (y0 + n))
-                result += image[x_idx, y_idx] * weights
+                y_idx = np.clip(y0 + m, 0, original_height - 1)
+                x_idx = np.clip(x0 + n, 0, original_width - 1)
+                weights = cubic_weight(y - (y0 + m)) * cubic_weight(x - (x0 + n))
+                result += image[y_idx, x_idx] * weights
 
         result = np.clip(result, 0, 255)
 
@@ -149,29 +153,53 @@ def interpolate(image, indices, method="bilinear"):
     return result.reshape(indices.shape[:2])
 
 def inversely_transform_image_local(image, region, transformation, output_shape=None, p=1.5, interpolation_method="bilinear"):
+    """
+    Region-wise (local) affine warp, 方向约定是 BACKWARD 映射 (gather).
+
+    对 `region` 内的每个目标格点, 用 A 的逆映射回源坐标取灰度; `region` 之外的
+    格点按"到四条边 + 到 region"的距离做 1/d^p 加权外插, 让局部形变平滑过渡到
+    不动的边界. 见 notation_guide.md 1.3 (方向) 与 1.5 (空间帧与通道顺序).
+
+    空间帧 (notation_guide.md 1.5): x = 列索引方向 (向右), y = H - row (向上),
+    原点在图像左下角; A 作用在教科书的 (x, y) 上, 所以 theta > 0 在图上呈逆时针.
+
+    Parameters:
+        image (np.ndarray): 源图像, [row, col].
+        region: [x 区间, y 区间] = [[x_min, x_max], [y_min, y_max]].
+        transformation: 作用在齐次 (x, y, 1) 上的仿射矩阵 A.
+        output_shape (tuple): (height, width); 默认与输入同形.
+        p (float): 距离权重的幂次.
+        interpolation_method (str): 传给 `interpolate`.
+
+    Returns:
+        np.ndarray: 变换后的图像, 形状同 output_shape.
+    """
 
     if output_shape is None:
         output_shape = image.shape
 
     height, width = output_shape
-    # the boundary of image
+    # 四条边固定不动: 通道顺序是 (x, y), 像素 (row) 的位置是 y = height - row
     source_coords = np.zeros((height, width, 2))
-    for y in range(height):
-        source_coords[y, 0, :] = [y, 0]
-        source_coords[y, width-1, :] = [y, width-1]
-    for x in range(width):
-        source_coords[0, x, :] = [0, x]
-        source_coords[height-1, x, :] = [height-1, x]
+    for row in range(height):
+        source_coords[row, 0, :] = [0, height - row]
+        source_coords[row, width - 1, :] = [width - 1, height - row]
+    for col in range(width):
+        source_coords[0, col, :] = [col, height]
+        source_coords[height - 1, col, :] = [col, 1]
 
     A_inv = np.linalg.inv(transformation)
-    y, x = np.meshgrid(np.arange(1, height-1), np.arange(1, width-1), indexing="ij")
-    region_coords = np.stack((y.ravel(), x.ravel(), np.ones_like(x.ravel())), axis=-1)
+    row, col = np.meshgrid(np.arange(1, height-1), np.arange(1, width-1), indexing="ij")
+    x = col.ravel().astype(np.float64)
+    y = (height - row).ravel().astype(np.float64)
+    region_coords = np.stack((x, y, np.ones_like(x)), axis=-1)
     region_coords = region_coords @ A_inv.T
     region_coords = region_coords[..., :2]
     region_coords = region_coords.reshape((height-2, width-2, 2))
 
-    y_min, y_max = region[0]
-    x_min, x_max = region[1]
+    # region = [x 区间, y 区间], 与坐标通道顺序一致
+    x_min, x_max = region[0]
+    y_min, y_max = region[1]
     mask = (
         (region_coords[..., 0] >= x_min) & (region_coords[..., 0] <= x_max) &
         (region_coords[..., 1] >= y_min) & (region_coords[..., 1] <= y_max)
@@ -186,20 +214,24 @@ def inversely_transform_image_local(image, region, transformation, output_shape=
         i, j = idx
         i = i + 1
         j = j + 1
+        x_pixel = float(j)                 # 该像素自己的位置 (x, y)
+        y_pixel = float(height - i)
         top_distance = i
         bottom_distance = height - 1 - i
         left_distance = j
         right_distance = width - 1 - j
-        x_project = np.clip(j, x_min + 1, x_max + 1)
-        y_project = np.clip(i, y_min + 1, y_max + 1)
+        # 投影到 region 盒子上: x 侧留 +1 的余量, y 侧留 -1 —— 因为 y 向上,
+        # 而旧实现里的 "+1" 是加在行索引那一侧的 (同一个物理侧).
+        x_project = np.clip(x_pixel, x_min + 1, x_max + 1)
+        y_project = np.clip(y_pixel, y_min - 1, y_max - 1)
         region_distance = np.linalg.norm(np.array([
-            np.maximum(1, abs(y_project - i)),
-            np.maximum(1, abs(x_project - j))
+            np.maximum(1, abs(y_project - y_pixel)),
+            np.maximum(1, abs(x_project - x_pixel))
         ]))
         distance = np.array([top_distance, bottom_distance, left_distance, right_distance, region_distance])
         weight = 1 / (distance ** p)
         weight = weight / np.sum(weight)
-        source_coords[i, j] = (weight[0] + weight[1] + weight[2] + weight[3]) * np.array([i, j]
+        source_coords[i, j] = (weight[0] + weight[1] + weight[2] + weight[3]) * np.array([x_pixel, y_pixel]
                               ) + weight[4] * region_coords[i-1, j-1]
 
     # Interpolate pixel values from the source image
@@ -223,13 +255,16 @@ if __name__ == "__main__":
         #     {'sh': 0.5}               # for shear_horizontal
         # ]
     height, width = image.shape
+    # 常数按新空间帧给 (notation_guide.md 1.5): 原点搬到图像中心, 中心在
+    # x = 0.5*width, y = 0.5*height; theta = 30 即图上逆时针 30 度
     transformation_types = ['translation', 'rotation', 'translation']
-    params = [{'tx': 0.5 * height, 'ty': 0.5 * width}, 
-              {'theta': 30}, 
-              {'tx': -0.5 * height, 'ty': -0.5 * width}]
+    params = [{'tx': 0.5 * width, 'ty': 0.5 * height},
+              {'theta': 30},
+              {'tx': -0.5 * width, 'ty': -0.5 * height}]
     # Get the combined affine transformation matrix
     A = apply_affine_transformation(transformation_types, params)
-    region = [[358, 665], [358, 665]]
+    # [x 区间, y 区间]: 行 358..665 在 y 向上帧里是 y = height - row = 359..666
+    region = [[358, 665], [359, 666]]
     interpolation_method = "bicubic"
 
     # Output shape is the same as the input image
