@@ -31,7 +31,7 @@
 ├── lectures/              # edtrace "Python as slides": 讲代码
 │   ├── ffd_registration.py                  # FFD 内核 (纯 numpy; HTML demo 也用它)
 │   ├── test_ffd.py                          # FFD 内核的正确性检查
-│   ├── lecture_02/10/17.py                  # CS336 范例 (模板，非本汇报内容)
+│   ├── template/                            # CS336 范例讲义 + 其图片 (模板，非本汇报内容)
 │   ├── run_lecture.py                       # 运行包装
 │   ├── var/traces/                          # 生成的 trace
 │   └── index.html / viewer.html             # edtrace 查看器外壳
@@ -149,10 +149,13 @@ edtrace 的查看器把 React Router 的 `basename` 编译成了 `/lectures` 且
 
 ```powershell
 cd lectures
-uv run python run_lecture.py <name>       # 写入 var/traces/<name>.json
+uv run python run_lecture.py template.lecture_17   # 写入 var/traces/lecture_17.json
 ```
 
-> 必须用 `run_lecture.py`，不要用 `python -m edtrace.execute`:   
+> <name> 可以是带点的模块路径 (如 	emplate.lecture_17);
+> trace 仍按模块名的最后一段命名，所以搬动源码目录不会改变查看器 URL.
+> 
+> 必须用 un_lecture.py，不要用 python -m edtrace.execute:   
 > 在中文 Windows 上后者会因为 cp936 编码崩溃 (源码含 `⇒ → ≈ ∂` 或中文时必崩).   
 > `run_lecture.py` 修了三处: 编码 (打印与读取两侧)、trace 里的反斜杠路径、arXiv 编号正则. 
 

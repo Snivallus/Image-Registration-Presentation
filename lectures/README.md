@@ -14,18 +14,23 @@ This folder is the scaffold for a talk on **medical image registration**; the th
 
 | Path | What it is |
 |---|---|
-| `lecture_02.py` | Template A — **math + code**: tensors, `@inspect` on arrays, unit checks |
-| `lecture_10.py` | Template B — **formulas**: SymPy symbols and shape algebra in slide text |
-| `lecture_17.py` | Template C — **shortest complete lecture**: good skeleton to copy |
-| `lecture_util.py` | `article_link` / `post_link` / `video_link` helpers |
-| `gpu_util.py`, `facts.py` | `cuda_if_available` (falls back to CPU), H100 constants |
-| `references.py` | Trimmed citation table (9 entries, was 111) |
-| `run_lecture.py` | **Wrapper that applies three Windows fixes — use this to run** |
+| `template/lecture_02.py` | Template A — **math + code**: tensors, `@inspect` on arrays, unit checks |
+| `template/lecture_10.py` | Template B — **formulas**: SymPy symbols and shape algebra in slide text |
+| `template/lecture_17.py` | Template C — **shortest complete lecture**: good skeleton to copy |
+| `template/lecture_util.py` | `article_link` / `post_link` / `video_link` helpers |
+| `template/gpu_util.py`, `template/facts.py` | `cuda_if_available` (falls back to CPU), H100 constants |
+| `template/references.py` | Trimmed citation table (9 entries, was 111) |
+| `run_lecture.py` | **Wrapper that applies the Windows fixes — use this to run** |
+| `ffd_registration.py`, `test_ffd.py` | **Ours**: the FFD kernel the talk explains, plus its correctness checks |
 | `assets/` | Prebuilt viewer bundle (`index-*.js` / `.css`) |
-| `images/` | Local images referenced by the lectures |
+| `template/images/` | Local images referenced by the template lectures |
 | `var/traces/` | Output: the generated `*.json` traces (**committed** — the viewer loads these) |
 | `var/files/` | Download cache for remote images / arXiv pages (**git-ignored**, auto-populated) |
 | `viewer.html` | Redirect stub, so an old `/viewer.html` bookmark still lands on the viewer |
+
+`template/` holds the Stanford CS336 example lectures we imitate; nothing in it is part of
+the talk. Everything else here is either ours (`ffd_registration.py`, `test_ffd.py`) or the
+viewer infrastructure.
 
 ### Why this directory is named `lectures`
 
@@ -53,8 +58,9 @@ duplicate copies, no patched third-party code:
 2026 秋/医学影像分析与应用/
 ├── lectures/               # this directory: author, run, and serve
 │   ├── index.html          # viewer app shell (absolute /lectures/assets/... paths)
-│   ├── lecture_*.py        # the slide sources
-│   ├── assets/  var/  images/
+│   ├── ffd_registration.py # our FFD kernel: the code the talk explains
+│   ├── template/           # CS336 example lectures + their images (imitate, not shipped)
+│   ├── assets/  var/
 │   └── ...
 └── materials/              # course papers and notes
 ```
@@ -69,7 +75,7 @@ it is ignored. To rebuild it from scratch, delete its contents and re-run the le
 
 ```powershell
 Remove-Item var\files\* -Recurse -Force
-uv run python run_lecture.py lecture_17 lecture_02 lecture_10
+uv run python run_lecture.py template.lecture_17 template.lecture_02 template.lecture_10
 ```
 
 A clean rebuild from the three kept lectures produces ~43 files / ~3.4 MB. Re-running
@@ -140,12 +146,12 @@ uv add scipy simpleitk matplotlib
 
 ```powershell
 cd lectures
-uv run python run_lecture.py lecture_17
+uv run python run_lecture.py template.lecture_17
 ```
 
-This writes `var/traces/lecture_17.json`. No environment variables need to be set.
+This writes `var/traces/lecture_17.json` — the trace is named after the last component of the module name, so the URL does not change when sources move into a package. No environment variables need to be set.
 
-**Do not use bare `python -m edtrace.execute -m lecture_17` on Windows.** It fails, for
+**Do not use bare `python -m edtrace.execute -m template.lecture_17` on Windows.** It fails, for
 three reasons that `run_lecture.py` works around:
 
 1. **Encoding.** `edtrace/execute.py` prints the current source line at every traced
@@ -232,7 +238,7 @@ from edtrace import text, image, link, plot, note, video, system_text
 |---|---|
 | `text("## Heading")` | a markdown slide body (Headings, **bold**, lists, `$math$`) |
 | `text("...", verbatim=True)` | monospace block, one rendering per line |
-| `image("images/foo.png", width=600)` | local file, or a remote URL (auto-cached) |
+| `image("template/images/foo.png", width=600)` | local file, path relative to the working directory (`lectures/`), or a remote URL (auto-cached) |
 | `link(Reference)` / `link("https://…")` / `link(some_function)` | citation / URL / jump to code |
 | `plot(vega_lite_spec)` | a Vega-Lite figure |
 | `note("...")` | speaker note, hidden unless `N` is toggled |
@@ -262,7 +268,7 @@ def main():
 def motivation():
     text("Why registration matters:")
     text("- ...")
-    image("images/example.png", width=600)
+    image("template/images/example.png", width=600)
 ```
 
 ### Two hard-won rules
@@ -295,7 +301,7 @@ meta = ImageMeta(...)  # @inspect meta
 ## 6. Where this came from
 
 The surrounding folder was a full copy of the CS336 lecture repository. It has been
-pruned to: the three `lecture_*.py` above, the helper modules they import, the viewer
-assets, and the images. The other eight lectures (`lecture_01` … `lecture_16`, kept as
+pruned to: the three example lectures under `template/`, the helper modules they import, their
+images, and the viewer assets. The other eight lectures (`lecture_01` … `lecture_16`, kept as
 PDFs) and `modal_execute.py` were removed — they are GPU/cluster-oriented and
 irrelevant to registration. The originals remain in git history.

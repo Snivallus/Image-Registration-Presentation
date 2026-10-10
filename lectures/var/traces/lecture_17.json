@@ -1,21 +1,21 @@
 {
   "files": {
-    "lecture_17.py": "from edtrace import text, image, link\nfrom lecture_util import article_link, post_link\n\ndef main():\n    text(\"## Lecture 17: multimodal models\")\n    text(\"So far: language models\")\n    text(\"> text \u21d2 text\")\n    text(\"The world is multimodal:\")\n    image(\"images/multimodality.png\", width=600)\n\n    text(\"Ultimate goal: **omni model**\")\n    text(\"- Input any combination of modalities (understanding)\")\n    text(\"- Output any combination of modalities (generation)\")\n\n    text(\"Where we are today:\")\n    text(\"- Transformers work really well. So we gotta use them.\")\n    text(\"- Transformers speak tokens (discrete or continuous), where a token represents some ~semantic unit of information.\")\n    text(\"- Therefore, we must convert everything into tokens.\")\n    text(\"- Note: we had to do this with text (recall the tokenization lecture).\")\n    text(\"- For non-text modalities, this is more challenging...\")\n\n    text(\"Questions:\")\n    text(\"1. How do we input non-text data (e.g., understand images)?\")\n    text(\"2. How do we output non-text data (e.g., generate audio)?\")\n\n    # Encoding images\n    clip()\n    siglip()\n\n    # Injecting image encodings into LLMs\n    llava()\n    llava_onevision()\n    qwen_vl()\n    qwen2_vl()\n    qwen3_vl()\n\n    # Towards Omni models\n    chameleon()\n\n    text(\"Summary:\")\n    text(\"- Frontier models are expected to be multimodal (natively multimodal, omni)\")\n    text(\"- Fundamental challenge: how to encode non-text modalities?\")\n    text(\"- Comprehension and generation might demand different things (semantics versus finer-grained details)\")\n    text(\"- Balance images + video (lower information density) and text for training stability\")\n    text(\"- Continuous encoders + Transformer + diffusion models for generation\")\n\n\ndef clip():\n    text(\"CLIP (Contrastive Language-Image Pretraining) \"), link(\"https://arxiv.org/abs/2103.00020\")\n\n    text(\"Context:\")\n    text(\"- Computer vision models were trained on annotated images.\")\n    text(\"- Question: is it possible to leverage the much larger amount of (image, caption) pairs?\")\n    image(\"images/clip.png\", width=800)\n\n    text(\"Method:\")\n    text(\"- Get a batch of (image, text) examples (e.g., 32768)\")\n    text(\"- Encode each image and each text\")\n    text(\"- For each image, prefer its aligned text over other texts\")\n    text(\"- For each text, prefer its aligned image over other images\")\n    image(\"images/clip-code.png\", width=400)\n\n    text(\"Data:\")\n    text(\"- Searched for 500K queries, get ~20K (image, text) pairs per query\")\n    text(\"- Trained on 400M image-text pairs\")\n    text(\"- Didn't release the dataset\")\n    text(\"- Reproduced in OpenCLIP (using LAION-5B dataset, which used CLIP for filtering) \"), link(\"https://arxiv.org/abs/2212.07143\")\n\n    text(\"Data processing \"), link(title=\"code\", url=\"https://github.com/openai/CLIP/blob/main/clip/clip.py#L79\")\n    text(\"- Images come in all resolutions (arbitrary W x H)\")\n    text(\"- Resize using bicubic interpolation so shorter side is 336 pixels\")\n    text(\"- Center crop (cuts off borders to get 336 x 336)\")\n    \n    text(\"Vision encoder:\")\n    text(\"- Experimented with ResNet-50 and Vision Transformers \"), link(\"https://arxiv.org/pdf/2010.11929\")\n    image(\"images/vit.png\", width=600)\n    text(\"- Attention pooling: do QKV with query = global average of activations\")\n    text(\"- Best model: ViT-L/14@336px (L = large, 14x14 patches, 3 channels, trained on 336x336 resolution images)\")\n\n    text(\"Text encoder:\")\n    text(\"- GPT-2 Transformer (63M parameters, 12 layers)\")\n    text(\"- Encode [BOS] ... [EOS], return [EOS] activation at highest layer\")\n\n    text(\"Headline result:\")\n    text(\"- On ImageNet, zero-shot CLIP outperformed ResNet-50 trained on 1.2M ImageNet images\")\n\n    text(\"Ablation:\")\n    text(\"- Alternative: predict text from images directly\")\n    text(\"- Much less compute efficient compared to CLIP-style ranking\")\n    image(\"images/clip-efficiency.png\", width=400)\n\n    text(\"Summary:\")\n    text(\"- Encoding of images captures semantics given by (noisy) text\")\n    text(\"- Design decisions chosen based on image classification (not very fine-grained)\")\n    text(\"- Technical: requires large batch sizes, softmax operation over full batch\")\n\n\ndef siglip():\n    text(\"SigLIP (Sigmoid Loss for Language Image Pre-Training) \"), link(\"https://arxiv.org/abs/2303.15343\")\n\n    text(\"Objective:\")\n    text(\"- CLIP: multiclass classification for (text, image) versus (text, image') for all image'\")\n    text(\"- SigLIP: binary classification for (text, image) - aligned or not?\")\n    image(\"images/siglip-code.png\", width=500)\n\n    text(\"Data:\")\n    text(\"- WebLI dataset: O(billion) (image, text) pairs \"), link(\"https://arxiv.org/pdf/2209.06794\")\n    text(\"- Scraped from the Internet\")\n    text(\"- Used automatic OCR to extract text from images\")\n    text(\"- Keep 10% highest quality\")\n    text(\"- Supports 100 languages\")\n\n    text(\"Efficiency:\")\n    text(\"- CLIP: 10 days on 256 TPUv3\")\n    text(\"- SigLIP: 5 days on 32 TPUv4 (lower FLOP/s than TPUv3) - much faster!\")\n    image(\"images/siglip-parallelism.png\", width=800)\n\n    text(\"Batch size:\")\n    text(\"- Decouple batch size from loss\")\n    text(\"- Better than CLIP for <16K batch sizes\")\n    text(\"- Go up to 1M batch size, but 32K is enough\")\n\n\ndef llava():\n    text(\"LLaVA (Large Language and Vision Assistant) \"), link(\"https://arxiv.org/abs/2304.08485\")\n\n    text(\"Vision encoder: CLIP\")\n    text(\"Text decoder: Vicuna (LLaMA fine-tuned on ShareGPT conversations) \"), post_link(\"https://www.lmsys.org/blog/2023-03-30-vicuna/\")\n\n    text(\"Data:\")\n    text(\"- MS COCO has images annotated with bounding boxes and Mechanical Turk captions\")\n    text(\"- Prompt GPT-4 with captions or detected objects and generate questions or conversations\")\n    text(\"- Pair generations with original images\")\n    text(\"- 158K examples\")\n    image(\"images/llava-gen.png\", width=600)\n\n    text(\"Model:\")\n    text(\"- Encode images with CLIP (ViT-L/14)\")\n    text(\"- Linear projection (W) into embedding space (Flamingo and Q-former are more complex)\")\n    image(\"images/llava-architecture.png\", width=600)\n\n    text(\"Training:\")\n    text(\"- Stage 1 (alignment): freeze vision encoder and language model, only train W\")\n    text(\"- Stage 2 (fine-tuning): freeze vision encoder and train W and language model\")\n    image(\"images/llava-example.png\", width=600)\n\n\ndef llava_onevision():\n    text(\"LLaVA OneVision \"), link(\"https://arxiv.org/pdf/2408.03326\")\n    text(\"- Latest version in the LLaVA series (after LLaVA 1.5, LLaVA-Next)\")\n    text(\"- Handle multiple images, video\")\n\n    image(\"images/llava-onevision.png\", width=600)\n    text(\"- Vision encoder: SigLIP (use grid features before and after last Transformer layer)\")\n    text(\"- Text decoder: Qwen-2 72B\")\n    text(\"- Projector: 2-layer MLP\")\n\n    text(\"Data processing:\")\n    text(\"- Preserving high resolution is important (e.g., for OCR)\")\n    text(\"- CLIP resizes and crops to 336x336, which loses information\")\n    text(\"- Solution: AnyRes, introduced in LLaVA 1.5 \"), link(title=\"paper\", url=\"https://static.hliu.cc/files/llava/improved_llava.pdf\")\n    text(\"- Break up image into a x b pieces (matching resolution of vision encoder), encode, concatenate\")\n    text(\"- If too many tokens (original image is too high resolution), then use bilinear interpolation\")\n    image(\"images/llava-onevision-anyres.png\", width=600)\n    text(\"Handle 3 types of input (single image, multiple images, video):\")\n    text(\"- Goal: make all of the modalities produce roughly the same length\")\n    image(\"images/llava-onevision-modalities.png\", width=600)\n    text(\"- Single image: use higher resolution\")\n    text(\"- Multiple images: use base resolution for each image\")\n    text(\"- Video: use lower resolution for each frame\")\n\n    text(\"Data:\")\n    text(\"- Philosophy: quality over quantity\")\n    image(\"images/llava-onevision-data-1.png\", width=700)\n    image(\"images/llava-onevision-data-2.png\", width=700)\n\n    text(\"Training:\")\n    text(\"- Philosophy: easier to harder\")\n    image(\"images/llava-onevision-training.png\", width=700)\n\n    text(\"Transfer between modalities:\")\n    text(\"- Single image data for diagrams and charts, but generalize to multi-image\")\n    image(\"images/llava-onevision-transfer-s1.png\", width=600)\n    text(\"- OCR on single image data, relational reasoning from multi-image data, generalize to GUI-based agents\")\n    image(\"images/llava-onevision-transfer-s2.png\", width=600)\n    text(\"- Visual prompting (circle) in single images, generalize to videos\")\n    image(\"images/llava-onevision-transfer-s8.png\", width=600)\n\n    text(\"Summary:\")\n    text(\"- Standard VLM template: vision encoder + projector + LM\")\n    text(\"- Most work goes into data curation (heavy on synthesized, task-specific data)\")\n    text(\"- Open-source (released model weights and data)\")\n\n\ndef qwen_vl():\n    text(\"Qwen-VL \"), link(\"https://arxiv.org/abs/2308.12966\")\n\n    text(\"Architecture:\")\n    text(\"- Vision encoder: OpenCLIP's ViT-bigC (14x14 patches) \"), link(\"https://arxiv.org/abs/2212.07143\")\n    text(\"- Adaptor: one layer cross-attention, incorporate 2D positional encodings, maps to fixed length of 256\")\n    text(\"- Special tokens: <img>, <box>, <ref>\")\n\n    text(\"Training:\")\n    image(\"images/qwen-vl-stages.png\", width=700)\n    text(\"- Stage 1: large-scale low quality data; freeze LM, train vision encoder + adaptor\")\n    image(\"images/qwen-vl-stage1.png\", width=400)\n    text(\"- Stage 2: higher quality task-specific data, increase resolution; train all parameters\")\n    image(\"images/qwen-vl-stage2.png\", width=400)\n    text(\"- Stage 3: instruction tuning data; freeze visual encoder, train adaptor + LM\")\n\n    image(\"images/qwen-vl-examples.png\", width=600)\n\n\ndef qwen2_vl():\n    text(\"Qwen2-VL \"), link(\"https://arxiv.org/abs/2409.12191\")\n\n    text(\"Visual encoder: larger ViT (675M)\")\n    image(\"images/qwen2-vl-architecture.png\", width=700)\n    text(\"- Key: dynamic resolution to handle varying resolutions\")\n    text(\"- Each 224 x 224 patch encoded with ViT/14, compress every 2x2 => 66 tokens\")\n    text(\"- Video: sample 2 frames/sec, max 16384 tokens\")\n\n    text(\"Multimodal Rotary Position Embedding (MRoPE):\")\n    image(\"images/qwen2-vl-mrope.png\", width=600)\n    \n    text(\"Initialize LM with Qwen2 and vision encoder from DFN \"), link(\"https://arxiv.org/abs/2309.17425\")\n    text(\"Training (similar to Qwen-VL):\")\n    text(\"- Stage 1: train only visual encoder\")\n    text(\"- Stage 2: train all parameters\")\n    text(\"- Stage 3: train language model on instruction following datasets\")\n\n    text(\"Many capabilities:\")\n    image(\"images/qwen2-vl-capabilities.png\", width=700)\n\n\ndef qwen3_vl():\n    text(\"Qwen3-VL \"), link(\"https://arxiv.org/abs/2511.21631\")\n    image(\"images/qwen3-vl.png\", width=700)\n\n    text(\"Language model:\")\n    text(\"- Qwen-3 models (dense and MoE models up to 235B-A22B)\")\n    text(\"- Long context understanding (256K)\")\n\n    text(\"Vision encoder:\")\n    text(\"- SigLIP-2 (same architecture as SigLIP) \"), link(\"https://arxiv.org/pdf/2502.14786\")\n    text(\"- Interleaved MRoPE: distribute all axes (temporal, width, height) to low- and high-frequency bands\")\n    text(\"... [t w h t w h t w h t w h] rather than [t t t t w w w w h h h h]\")\n    text(\"- Add explicit video timestamps (as separate tokens rather in positional embeddings)\")\n    text(\"- Square-root-normalized per-token loss: balance text and multimodal data (video examples are long, don't want to dominate)\")\n\n    text(\"Adapter:\")\n    text(\"- DeepStack: cross-layer fusion to inject visual information into multiple layers \"), link(\"https://arxiv.org/abs/2406.04334\")\n\n    text(\"Training:\")\n    text(\"- Pre-training has 4 stages (train adapter, train all parameters on 8K, 32K, 256K lengths)\")\n    image(\"images/qwen3-vl-pretraining.png\", width=600)\n    text(\"- Post-training: SFT on long CoT data, knowledge distillation, RL\")\n\n    image(\"images/qwen3-vl-results.png\", width=600)\n\n    text(\"Summary:\")\n    text(\"- SOTA performance\")\n    text(\"- Lots of data work, but not many details\")\n    text(\"- Minor but potentially important architectural improvements\")\n    text(\"- Scale up\")\n\n\ndef chameleon():\n    text(\"Chameleon \"), link(\"https://arxiv.org/pdf/2405.09818\")\n\n    text(\"So far: VLMs encode images (via CLIP or SigLIP), inject into LM\")\n    text(\"Disadvantage: can't generate images (need diffusion)\")\n\n    text(\"Chameleon: map everything into discrete tokens\")\n    text(\"Advantage: can analyze and generate images in a uniform way\")\n    image(\"images/chameleon.png\", width=600)\n    image(\"images/chameleon-example.png\", width=600)\n\n    text(\"Vision encoder \"), link(\"https://arxiv.org/pdf/2203.13131\")\n    text(\"- Key difference: encoder needs to map to discrete tokens (so we can generate them)\")\n    text(\"- VQ-VAE (Vector Quantized Variational Autoencoder) \"), link(\"https://arxiv.org/pdf/1711.00937\")\n    text(\"- Idea: map image to a discrete codebook, decode back to image and minimize reconstruction loss\")\n    image(\"images/vq-vae.png\", width=600)\n    text(\"- Encodes 512 x 512 image into 1024 tokens (codebook of size 8192)\")\n    text(\"- Train a new BPE tokenizer\")\n\n    text(\"Training:\")\n    text(\"- Stage 1 (80%): large-scale, unsupervised (2.9T text tokens, 1.5T text/image tokens, 400B text/image interleaved tokens)\")\n    text(\"- Stage 2 (20%): 50% of stage 1 data, 50% of high quality data\")\n    \n    text(\"Training stability\")\n    text(\"- Text tokens have low entropy, image tokens have high entropy, leads to norm growth, logit drift problem\")\n    text(\"- Fixes: QK norm, z-loss regularization\")\n\n    text(\"Summary:\")\n    text(\"- Elegant (just autoregressive modeling of discrete tokens)\")\n    text(\"- Not as performant (discretization loses information - think OCR)\")\n    text(\"- Training with multiple modalities is tricky\")\n    \n\nif __name__ == \"__main__\":\n    main()\n"
+    "template/lecture_17.py": "from edtrace import text, image, link\nfrom .lecture_util import article_link, post_link\n\ndef main():\n    text(\"## Lecture 17: multimodal models\")\n    text(\"So far: language models\")\n    text(\"> text \u21d2 text\")\n    text(\"The world is multimodal:\")\n    image(\"template/images/multimodality.png\", width=600)\n\n    text(\"Ultimate goal: **omni model**\")\n    text(\"- Input any combination of modalities (understanding)\")\n    text(\"- Output any combination of modalities (generation)\")\n\n    text(\"Where we are today:\")\n    text(\"- Transformers work really well. So we gotta use them.\")\n    text(\"- Transformers speak tokens (discrete or continuous), where a token represents some ~semantic unit of information.\")\n    text(\"- Therefore, we must convert everything into tokens.\")\n    text(\"- Note: we had to do this with text (recall the tokenization lecture).\")\n    text(\"- For non-text modalities, this is more challenging...\")\n\n    text(\"Questions:\")\n    text(\"1. How do we input non-text data (e.g., understand images)?\")\n    text(\"2. How do we output non-text data (e.g., generate audio)?\")\n\n    # Encoding images\n    clip()\n    siglip()\n\n    # Injecting image encodings into LLMs\n    llava()\n    llava_onevision()\n    qwen_vl()\n    qwen2_vl()\n    qwen3_vl()\n\n    # Towards Omni models\n    chameleon()\n\n    text(\"Summary:\")\n    text(\"- Frontier models are expected to be multimodal (natively multimodal, omni)\")\n    text(\"- Fundamental challenge: how to encode non-text modalities?\")\n    text(\"- Comprehension and generation might demand different things (semantics versus finer-grained details)\")\n    text(\"- Balance images + video (lower information density) and text for training stability\")\n    text(\"- Continuous encoders + Transformer + diffusion models for generation\")\n\n\ndef clip():\n    text(\"CLIP (Contrastive Language-Image Pretraining) \"), link(\"https://arxiv.org/abs/2103.00020\")\n\n    text(\"Context:\")\n    text(\"- Computer vision models were trained on annotated images.\")\n    text(\"- Question: is it possible to leverage the much larger amount of (image, caption) pairs?\")\n    image(\"template/images/clip.png\", width=800)\n\n    text(\"Method:\")\n    text(\"- Get a batch of (image, text) examples (e.g., 32768)\")\n    text(\"- Encode each image and each text\")\n    text(\"- For each image, prefer its aligned text over other texts\")\n    text(\"- For each text, prefer its aligned image over other images\")\n    image(\"template/images/clip-code.png\", width=400)\n\n    text(\"Data:\")\n    text(\"- Searched for 500K queries, get ~20K (image, text) pairs per query\")\n    text(\"- Trained on 400M image-text pairs\")\n    text(\"- Didn't release the dataset\")\n    text(\"- Reproduced in OpenCLIP (using LAION-5B dataset, which used CLIP for filtering) \"), link(\"https://arxiv.org/abs/2212.07143\")\n\n    text(\"Data processing \"), link(title=\"code\", url=\"https://github.com/openai/CLIP/blob/main/clip/clip.py#L79\")\n    text(\"- Images come in all resolutions (arbitrary W x H)\")\n    text(\"- Resize using bicubic interpolation so shorter side is 336 pixels\")\n    text(\"- Center crop (cuts off borders to get 336 x 336)\")\n    \n    text(\"Vision encoder:\")\n    text(\"- Experimented with ResNet-50 and Vision Transformers \"), link(\"https://arxiv.org/pdf/2010.11929\")\n    image(\"template/images/vit.png\", width=600)\n    text(\"- Attention pooling: do QKV with query = global average of activations\")\n    text(\"- Best model: ViT-L/14@336px (L = large, 14x14 patches, 3 channels, trained on 336x336 resolution images)\")\n\n    text(\"Text encoder:\")\n    text(\"- GPT-2 Transformer (63M parameters, 12 layers)\")\n    text(\"- Encode [BOS] ... [EOS], return [EOS] activation at highest layer\")\n\n    text(\"Headline result:\")\n    text(\"- On ImageNet, zero-shot CLIP outperformed ResNet-50 trained on 1.2M ImageNet images\")\n\n    text(\"Ablation:\")\n    text(\"- Alternative: predict text from images directly\")\n    text(\"- Much less compute efficient compared to CLIP-style ranking\")\n    image(\"template/images/clip-efficiency.png\", width=400)\n\n    text(\"Summary:\")\n    text(\"- Encoding of images captures semantics given by (noisy) text\")\n    text(\"- Design decisions chosen based on image classification (not very fine-grained)\")\n    text(\"- Technical: requires large batch sizes, softmax operation over full batch\")\n\n\ndef siglip():\n    text(\"SigLIP (Sigmoid Loss for Language Image Pre-Training) \"), link(\"https://arxiv.org/abs/2303.15343\")\n\n    text(\"Objective:\")\n    text(\"- CLIP: multiclass classification for (text, image) versus (text, image') for all image'\")\n    text(\"- SigLIP: binary classification for (text, image) - aligned or not?\")\n    image(\"template/images/siglip-code.png\", width=500)\n\n    text(\"Data:\")\n    text(\"- WebLI dataset: O(billion) (image, text) pairs \"), link(\"https://arxiv.org/pdf/2209.06794\")\n    text(\"- Scraped from the Internet\")\n    text(\"- Used automatic OCR to extract text from images\")\n    text(\"- Keep 10% highest quality\")\n    text(\"- Supports 100 languages\")\n\n    text(\"Efficiency:\")\n    text(\"- CLIP: 10 days on 256 TPUv3\")\n    text(\"- SigLIP: 5 days on 32 TPUv4 (lower FLOP/s than TPUv3) - much faster!\")\n    image(\"template/images/siglip-parallelism.png\", width=800)\n\n    text(\"Batch size:\")\n    text(\"- Decouple batch size from loss\")\n    text(\"- Better than CLIP for <16K batch sizes\")\n    text(\"- Go up to 1M batch size, but 32K is enough\")\n\n\ndef llava():\n    text(\"LLaVA (Large Language and Vision Assistant) \"), link(\"https://arxiv.org/abs/2304.08485\")\n\n    text(\"Vision encoder: CLIP\")\n    text(\"Text decoder: Vicuna (LLaMA fine-tuned on ShareGPT conversations) \"), post_link(\"https://www.lmsys.org/blog/2023-03-30-vicuna/\")\n\n    text(\"Data:\")\n    text(\"- MS COCO has images annotated with bounding boxes and Mechanical Turk captions\")\n    text(\"- Prompt GPT-4 with captions or detected objects and generate questions or conversations\")\n    text(\"- Pair generations with original images\")\n    text(\"- 158K examples\")\n    image(\"template/images/llava-gen.png\", width=600)\n\n    text(\"Model:\")\n    text(\"- Encode images with CLIP (ViT-L/14)\")\n    text(\"- Linear projection (W) into embedding space (Flamingo and Q-former are more complex)\")\n    image(\"template/images/llava-architecture.png\", width=600)\n\n    text(\"Training:\")\n    text(\"- Stage 1 (alignment): freeze vision encoder and language model, only train W\")\n    text(\"- Stage 2 (fine-tuning): freeze vision encoder and train W and language model\")\n    image(\"template/images/llava-example.png\", width=600)\n\n\ndef llava_onevision():\n    text(\"LLaVA OneVision \"), link(\"https://arxiv.org/pdf/2408.03326\")\n    text(\"- Latest version in the LLaVA series (after LLaVA 1.5, LLaVA-Next)\")\n    text(\"- Handle multiple images, video\")\n\n    image(\"template/images/llava-onevision.png\", width=600)\n    text(\"- Vision encoder: SigLIP (use grid features before and after last Transformer layer)\")\n    text(\"- Text decoder: Qwen-2 72B\")\n    text(\"- Projector: 2-layer MLP\")\n\n    text(\"Data processing:\")\n    text(\"- Preserving high resolution is important (e.g., for OCR)\")\n    text(\"- CLIP resizes and crops to 336x336, which loses information\")\n    text(\"- Solution: AnyRes, introduced in LLaVA 1.5 \"), link(title=\"paper\", url=\"https://static.hliu.cc/files/llava/improved_llava.pdf\")\n    text(\"- Break up image into a x b pieces (matching resolution of vision encoder), encode, concatenate\")\n    text(\"- If too many tokens (original image is too high resolution), then use bilinear interpolation\")\n    image(\"template/images/llava-onevision-anyres.png\", width=600)\n    text(\"Handle 3 types of input (single image, multiple images, video):\")\n    text(\"- Goal: make all of the modalities produce roughly the same length\")\n    image(\"template/images/llava-onevision-modalities.png\", width=600)\n    text(\"- Single image: use higher resolution\")\n    text(\"- Multiple images: use base resolution for each image\")\n    text(\"- Video: use lower resolution for each frame\")\n\n    text(\"Data:\")\n    text(\"- Philosophy: quality over quantity\")\n    image(\"template/images/llava-onevision-data-1.png\", width=700)\n    image(\"template/images/llava-onevision-data-2.png\", width=700)\n\n    text(\"Training:\")\n    text(\"- Philosophy: easier to harder\")\n    image(\"template/images/llava-onevision-training.png\", width=700)\n\n    text(\"Transfer between modalities:\")\n    text(\"- Single image data for diagrams and charts, but generalize to multi-image\")\n    image(\"template/images/llava-onevision-transfer-s1.png\", width=600)\n    text(\"- OCR on single image data, relational reasoning from multi-image data, generalize to GUI-based agents\")\n    image(\"template/images/llava-onevision-transfer-s2.png\", width=600)\n    text(\"- Visual prompting (circle) in single images, generalize to videos\")\n    image(\"template/images/llava-onevision-transfer-s8.png\", width=600)\n\n    text(\"Summary:\")\n    text(\"- Standard VLM template: vision encoder + projector + LM\")\n    text(\"- Most work goes into data curation (heavy on synthesized, task-specific data)\")\n    text(\"- Open-source (released model weights and data)\")\n\n\ndef qwen_vl():\n    text(\"Qwen-VL \"), link(\"https://arxiv.org/abs/2308.12966\")\n\n    text(\"Architecture:\")\n    text(\"- Vision encoder: OpenCLIP's ViT-bigC (14x14 patches) \"), link(\"https://arxiv.org/abs/2212.07143\")\n    text(\"- Adaptor: one layer cross-attention, incorporate 2D positional encodings, maps to fixed length of 256\")\n    text(\"- Special tokens: <img>, <box>, <ref>\")\n\n    text(\"Training:\")\n    image(\"template/images/qwen-vl-stages.png\", width=700)\n    text(\"- Stage 1: large-scale low quality data; freeze LM, train vision encoder + adaptor\")\n    image(\"template/images/qwen-vl-stage1.png\", width=400)\n    text(\"- Stage 2: higher quality task-specific data, increase resolution; train all parameters\")\n    image(\"template/images/qwen-vl-stage2.png\", width=400)\n    text(\"- Stage 3: instruction tuning data; freeze visual encoder, train adaptor + LM\")\n\n    image(\"template/images/qwen-vl-examples.png\", width=600)\n\n\ndef qwen2_vl():\n    text(\"Qwen2-VL \"), link(\"https://arxiv.org/abs/2409.12191\")\n\n    text(\"Visual encoder: larger ViT (675M)\")\n    image(\"template/images/qwen2-vl-architecture.png\", width=700)\n    text(\"- Key: dynamic resolution to handle varying resolutions\")\n    text(\"- Each 224 x 224 patch encoded with ViT/14, compress every 2x2 => 66 tokens\")\n    text(\"- Video: sample 2 frames/sec, max 16384 tokens\")\n\n    text(\"Multimodal Rotary Position Embedding (MRoPE):\")\n    image(\"template/images/qwen2-vl-mrope.png\", width=600)\n    \n    text(\"Initialize LM with Qwen2 and vision encoder from DFN \"), link(\"https://arxiv.org/abs/2309.17425\")\n    text(\"Training (similar to Qwen-VL):\")\n    text(\"- Stage 1: train only visual encoder\")\n    text(\"- Stage 2: train all parameters\")\n    text(\"- Stage 3: train language model on instruction following datasets\")\n\n    text(\"Many capabilities:\")\n    image(\"template/images/qwen2-vl-capabilities.png\", width=700)\n\n\ndef qwen3_vl():\n    text(\"Qwen3-VL \"), link(\"https://arxiv.org/abs/2511.21631\")\n    image(\"template/images/qwen3-vl.png\", width=700)\n\n    text(\"Language model:\")\n    text(\"- Qwen-3 models (dense and MoE models up to 235B-A22B)\")\n    text(\"- Long context understanding (256K)\")\n\n    text(\"Vision encoder:\")\n    text(\"- SigLIP-2 (same architecture as SigLIP) \"), link(\"https://arxiv.org/pdf/2502.14786\")\n    text(\"- Interleaved MRoPE: distribute all axes (temporal, width, height) to low- and high-frequency bands\")\n    text(\"... [t w h t w h t w h t w h] rather than [t t t t w w w w h h h h]\")\n    text(\"- Add explicit video timestamps (as separate tokens rather in positional embeddings)\")\n    text(\"- Square-root-normalized per-token loss: balance text and multimodal data (video examples are long, don't want to dominate)\")\n\n    text(\"Adapter:\")\n    text(\"- DeepStack: cross-layer fusion to inject visual information into multiple layers \"), link(\"https://arxiv.org/abs/2406.04334\")\n\n    text(\"Training:\")\n    text(\"- Pre-training has 4 stages (train adapter, train all parameters on 8K, 32K, 256K lengths)\")\n    image(\"template/images/qwen3-vl-pretraining.png\", width=600)\n    text(\"- Post-training: SFT on long CoT data, knowledge distillation, RL\")\n\n    image(\"template/images/qwen3-vl-results.png\", width=600)\n\n    text(\"Summary:\")\n    text(\"- SOTA performance\")\n    text(\"- Lots of data work, but not many details\")\n    text(\"- Minor but potentially important architectural improvements\")\n    text(\"- Scale up\")\n\n\ndef chameleon():\n    text(\"Chameleon \"), link(\"https://arxiv.org/pdf/2405.09818\")\n\n    text(\"So far: VLMs encode images (via CLIP or SigLIP), inject into LM\")\n    text(\"Disadvantage: can't generate images (need diffusion)\")\n\n    text(\"Chameleon: map everything into discrete tokens\")\n    text(\"Advantage: can analyze and generate images in a uniform way\")\n    image(\"template/images/chameleon.png\", width=600)\n    image(\"template/images/chameleon-example.png\", width=600)\n\n    text(\"Vision encoder \"), link(\"https://arxiv.org/pdf/2203.13131\")\n    text(\"- Key difference: encoder needs to map to discrete tokens (so we can generate them)\")\n    text(\"- VQ-VAE (Vector Quantized Variational Autoencoder) \"), link(\"https://arxiv.org/pdf/1711.00937\")\n    text(\"- Idea: map image to a discrete codebook, decode back to image and minimize reconstruction loss\")\n    image(\"template/images/vq-vae.png\", width=600)\n    text(\"- Encodes 512 x 512 image into 1024 tokens (codebook of size 8192)\")\n    text(\"- Train a new BPE tokenizer\")\n\n    text(\"Training:\")\n    text(\"- Stage 1 (80%): large-scale, unsupervised (2.9T text tokens, 1.5T text/image tokens, 400B text/image interleaved tokens)\")\n    text(\"- Stage 2 (20%): 50% of stage 1 data, 50% of high quality data\")\n    \n    text(\"Training stability\")\n    text(\"- Text tokens have low entropy, image tokens have high entropy, leads to norm growth, logit drift problem\")\n    text(\"- Fixes: QK norm, z-loss regularization\")\n\n    text(\"Summary:\")\n    text(\"- Elegant (just autoregressive modeling of discrete tokens)\")\n    text(\"- Not as performant (discretization loses information - think OCR)\")\n    text(\"- Training with multiple modalities is tricky\")\n    \n\nif __name__ == \"__main__\":\n    main()\n"
   },
   "hidden_line_numbers": {
-    "lecture_17.py": []
+    "template/lecture_17.py": []
   },
   "steps": [
     {
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 4,
           "function_name": "main",
           "code": "def main():"
@@ -28,12 +28,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 5,
           "function_name": "main",
           "code": "text(\"## Lecture 17: multimodal models\")"
@@ -54,12 +54,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 6,
           "function_name": "main",
           "code": "text(\"So far: language models\")"
@@ -80,12 +80,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 7,
           "function_name": "main",
           "code": "text(\"> text \u21d2 text\")"
@@ -106,12 +106,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 8,
           "function_name": "main",
           "code": "text(\"The world is multimodal:\")"
@@ -132,22 +132,22 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 9,
           "function_name": "main",
-          "code": "image(\"images/multimodality.png\", width=600)"
+          "code": "image(\"template/images/multimodality.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/multimodality.png",
+          "data": "template/images/multimodality.png",
           "style": {
             "width": 600
           },
@@ -160,12 +160,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 11,
           "function_name": "main",
           "code": "text(\"Ultimate goal: **omni model**\")"
@@ -186,12 +186,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 12,
           "function_name": "main",
           "code": "text(\"- Input any combination of modalities (understanding)\")"
@@ -212,12 +212,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 13,
           "function_name": "main",
           "code": "text(\"- Output any combination of modalities (generation)\")"
@@ -238,12 +238,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 15,
           "function_name": "main",
           "code": "text(\"Where we are today:\")"
@@ -264,12 +264,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 16,
           "function_name": "main",
           "code": "text(\"- Transformers work really well. So we gotta use them.\")"
@@ -290,12 +290,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 17,
           "function_name": "main",
           "code": "text(\"- Transformers speak tokens (discrete or continuous), where a token represents some ~semantic unit of information.\")"
@@ -316,12 +316,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 18,
           "function_name": "main",
           "code": "text(\"- Therefore, we must convert everything into tokens.\")"
@@ -342,12 +342,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 19,
           "function_name": "main",
           "code": "text(\"- Note: we had to do this with text (recall the tokenization lecture).\")"
@@ -368,12 +368,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 20,
           "function_name": "main",
           "code": "text(\"- For non-text modalities, this is more challenging...\")"
@@ -394,12 +394,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 22,
           "function_name": "main",
           "code": "text(\"Questions:\")"
@@ -420,12 +420,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 23,
           "function_name": "main",
           "code": "text(\"1. How do we input non-text data (e.g., understand images)?\")"
@@ -446,12 +446,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 24,
           "function_name": "main",
           "code": "text(\"2. How do we output non-text data (e.g., generate audio)?\")"
@@ -472,12 +472,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
@@ -490,18 +490,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 48,
           "function_name": "clip",
           "code": "def clip():"
@@ -514,18 +514,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 49,
           "function_name": "clip",
           "code": "text(\"CLIP (Contrastive Language-Image Pretraining) \"), link(\"https://arxiv.org/abs/2103.00020\")"
@@ -574,18 +574,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 51,
           "function_name": "clip",
           "code": "text(\"Context:\")"
@@ -606,18 +606,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 52,
           "function_name": "clip",
           "code": "text(\"- Computer vision models were trained on annotated images.\")"
@@ -638,18 +638,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 53,
           "function_name": "clip",
           "code": "text(\"- Question: is it possible to leverage the much larger amount of (image, caption) pairs?\")"
@@ -670,28 +670,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 54,
           "function_name": "clip",
-          "code": "image(\"images/clip.png\", width=800)"
+          "code": "image(\"template/images/clip.png\", width=800)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/clip.png",
+          "data": "template/images/clip.png",
           "style": {
             "width": 800
           },
@@ -704,18 +704,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 56,
           "function_name": "clip",
           "code": "text(\"Method:\")"
@@ -736,18 +736,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 57,
           "function_name": "clip",
           "code": "text(\"- Get a batch of (image, text) examples (e.g., 32768)\")"
@@ -768,18 +768,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 58,
           "function_name": "clip",
           "code": "text(\"- Encode each image and each text\")"
@@ -800,18 +800,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 59,
           "function_name": "clip",
           "code": "text(\"- For each image, prefer its aligned text over other texts\")"
@@ -832,18 +832,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 60,
           "function_name": "clip",
           "code": "text(\"- For each text, prefer its aligned image over other images\")"
@@ -864,28 +864,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 61,
           "function_name": "clip",
-          "code": "image(\"images/clip-code.png\", width=400)"
+          "code": "image(\"template/images/clip-code.png\", width=400)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/clip-code.png",
+          "data": "template/images/clip-code.png",
           "style": {
             "width": 400
           },
@@ -898,18 +898,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 63,
           "function_name": "clip",
           "code": "text(\"Data:\")"
@@ -930,18 +930,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 64,
           "function_name": "clip",
           "code": "text(\"- Searched for 500K queries, get ~20K (image, text) pairs per query\")"
@@ -962,18 +962,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 65,
           "function_name": "clip",
           "code": "text(\"- Trained on 400M image-text pairs\")"
@@ -994,18 +994,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 66,
           "function_name": "clip",
           "code": "text(\"- Didn't release the dataset\")"
@@ -1026,18 +1026,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 67,
           "function_name": "clip",
           "code": "text(\"- Reproduced in OpenCLIP (using LAION-5B dataset, which used CLIP for filtering) \"), link(\"https://arxiv.org/abs/2212.07143\")"
@@ -1083,18 +1083,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 69,
           "function_name": "clip",
           "code": "text(\"Data processing \"), link(title=\"code\", url=\"https://github.com/openai/CLIP/blob/main/clip/clip.py#L79\")"
@@ -1130,18 +1130,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 70,
           "function_name": "clip",
           "code": "text(\"- Images come in all resolutions (arbitrary W x H)\")"
@@ -1162,18 +1162,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 71,
           "function_name": "clip",
           "code": "text(\"- Resize using bicubic interpolation so shorter side is 336 pixels\")"
@@ -1194,18 +1194,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 72,
           "function_name": "clip",
           "code": "text(\"- Center crop (cuts off borders to get 336 x 336)\")"
@@ -1226,18 +1226,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 74,
           "function_name": "clip",
           "code": "text(\"Vision encoder:\")"
@@ -1258,18 +1258,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 75,
           "function_name": "clip",
           "code": "text(\"- Experimented with ResNet-50 and Vision Transformers \"), link(\"https://arxiv.org/pdf/2010.11929\")"
@@ -1318,28 +1318,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 76,
           "function_name": "clip",
-          "code": "image(\"images/vit.png\", width=600)"
+          "code": "image(\"template/images/vit.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/vit.png",
+          "data": "template/images/vit.png",
           "style": {
             "width": 600
           },
@@ -1352,18 +1352,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 77,
           "function_name": "clip",
           "code": "text(\"- Attention pooling: do QKV with query = global average of activations\")"
@@ -1384,18 +1384,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 78,
           "function_name": "clip",
           "code": "text(\"- Best model: ViT-L/14@336px (L = large, 14x14 patches, 3 channels, trained on 336x336 resolution images)\")"
@@ -1416,18 +1416,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 80,
           "function_name": "clip",
           "code": "text(\"Text encoder:\")"
@@ -1448,18 +1448,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 81,
           "function_name": "clip",
           "code": "text(\"- GPT-2 Transformer (63M parameters, 12 layers)\")"
@@ -1480,18 +1480,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 82,
           "function_name": "clip",
           "code": "text(\"- Encode [BOS] ... [EOS], return [EOS] activation at highest layer\")"
@@ -1512,18 +1512,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 84,
           "function_name": "clip",
           "code": "text(\"Headline result:\")"
@@ -1544,18 +1544,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 85,
           "function_name": "clip",
           "code": "text(\"- On ImageNet, zero-shot CLIP outperformed ResNet-50 trained on 1.2M ImageNet images\")"
@@ -1576,18 +1576,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 87,
           "function_name": "clip",
           "code": "text(\"Ablation:\")"
@@ -1608,18 +1608,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 88,
           "function_name": "clip",
           "code": "text(\"- Alternative: predict text from images directly\")"
@@ -1640,18 +1640,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 89,
           "function_name": "clip",
           "code": "text(\"- Much less compute efficient compared to CLIP-style ranking\")"
@@ -1672,28 +1672,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 90,
           "function_name": "clip",
-          "code": "image(\"images/clip-efficiency.png\", width=400)"
+          "code": "image(\"template/images/clip-efficiency.png\", width=400)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/clip-efficiency.png",
+          "data": "template/images/clip-efficiency.png",
           "style": {
             "width": 400
           },
@@ -1706,18 +1706,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 92,
           "function_name": "clip",
           "code": "text(\"Summary:\")"
@@ -1738,18 +1738,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 93,
           "function_name": "clip",
           "code": "text(\"- Encoding of images captures semantics given by (noisy) text\")"
@@ -1770,18 +1770,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 94,
           "function_name": "clip",
           "code": "text(\"- Design decisions chosen based on image classification (not very fine-grained)\")"
@@ -1802,18 +1802,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 95,
           "function_name": "clip",
           "code": "text(\"- Technical: requires large batch sizes, softmax operation over full batch\")"
@@ -1834,12 +1834,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 27,
           "function_name": "main",
           "code": "clip()"
@@ -1852,12 +1852,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
@@ -1870,18 +1870,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 98,
           "function_name": "siglip",
           "code": "def siglip():"
@@ -1894,18 +1894,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 99,
           "function_name": "siglip",
           "code": "text(\"SigLIP (Sigmoid Loss for Language Image Pre-Training) \"), link(\"https://arxiv.org/abs/2303.15343\")"
@@ -1946,18 +1946,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 101,
           "function_name": "siglip",
           "code": "text(\"Objective:\")"
@@ -1978,18 +1978,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 102,
           "function_name": "siglip",
           "code": "text(\"- CLIP: multiclass classification for (text, image) versus (text, image') for all image'\")"
@@ -2010,18 +2010,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 103,
           "function_name": "siglip",
           "code": "text(\"- SigLIP: binary classification for (text, image) - aligned or not?\")"
@@ -2042,28 +2042,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 104,
           "function_name": "siglip",
-          "code": "image(\"images/siglip-code.png\", width=500)"
+          "code": "image(\"template/images/siglip-code.png\", width=500)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/siglip-code.png",
+          "data": "template/images/siglip-code.png",
           "style": {
             "width": 500
           },
@@ -2076,18 +2076,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 106,
           "function_name": "siglip",
           "code": "text(\"Data:\")"
@@ -2108,18 +2108,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 107,
           "function_name": "siglip",
           "code": "text(\"- WebLI dataset: O(billion) (image, text) pairs \"), link(\"https://arxiv.org/pdf/2209.06794\")"
@@ -2185,18 +2185,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 108,
           "function_name": "siglip",
           "code": "text(\"- Scraped from the Internet\")"
@@ -2217,18 +2217,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 109,
           "function_name": "siglip",
           "code": "text(\"- Used automatic OCR to extract text from images\")"
@@ -2249,18 +2249,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 110,
           "function_name": "siglip",
           "code": "text(\"- Keep 10% highest quality\")"
@@ -2281,18 +2281,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 111,
           "function_name": "siglip",
           "code": "text(\"- Supports 100 languages\")"
@@ -2313,18 +2313,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 113,
           "function_name": "siglip",
           "code": "text(\"Efficiency:\")"
@@ -2345,18 +2345,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 114,
           "function_name": "siglip",
           "code": "text(\"- CLIP: 10 days on 256 TPUv3\")"
@@ -2377,18 +2377,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 115,
           "function_name": "siglip",
           "code": "text(\"- SigLIP: 5 days on 32 TPUv4 (lower FLOP/s than TPUv3) - much faster!\")"
@@ -2409,28 +2409,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 116,
           "function_name": "siglip",
-          "code": "image(\"images/siglip-parallelism.png\", width=800)"
+          "code": "image(\"template/images/siglip-parallelism.png\", width=800)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/siglip-parallelism.png",
+          "data": "template/images/siglip-parallelism.png",
           "style": {
             "width": 800
           },
@@ -2443,18 +2443,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 118,
           "function_name": "siglip",
           "code": "text(\"Batch size:\")"
@@ -2475,18 +2475,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 119,
           "function_name": "siglip",
           "code": "text(\"- Decouple batch size from loss\")"
@@ -2507,18 +2507,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 120,
           "function_name": "siglip",
           "code": "text(\"- Better than CLIP for <16K batch sizes\")"
@@ -2539,18 +2539,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 121,
           "function_name": "siglip",
           "code": "text(\"- Go up to 1M batch size, but 32K is enough\")"
@@ -2571,12 +2571,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 28,
           "function_name": "main",
           "code": "siglip()"
@@ -2589,12 +2589,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
@@ -2607,18 +2607,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 124,
           "function_name": "llava",
           "code": "def llava():"
@@ -2631,18 +2631,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 125,
           "function_name": "llava",
           "code": "text(\"LLaVA (Large Language and Vision Assistant) \"), link(\"https://arxiv.org/abs/2304.08485\")"
@@ -2683,18 +2683,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 127,
           "function_name": "llava",
           "code": "text(\"Vision encoder: CLIP\")"
@@ -2715,18 +2715,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 128,
           "function_name": "llava",
           "code": "text(\"Text decoder: Vicuna (LLaMA fine-tuned on ShareGPT conversations) \"), post_link(\"https://www.lmsys.org/blog/2023-03-30-vicuna/\")"
@@ -2762,18 +2762,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 130,
           "function_name": "llava",
           "code": "text(\"Data:\")"
@@ -2794,18 +2794,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 131,
           "function_name": "llava",
           "code": "text(\"- MS COCO has images annotated with bounding boxes and Mechanical Turk captions\")"
@@ -2826,18 +2826,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 132,
           "function_name": "llava",
           "code": "text(\"- Prompt GPT-4 with captions or detected objects and generate questions or conversations\")"
@@ -2858,18 +2858,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 133,
           "function_name": "llava",
           "code": "text(\"- Pair generations with original images\")"
@@ -2890,18 +2890,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 134,
           "function_name": "llava",
           "code": "text(\"- 158K examples\")"
@@ -2922,28 +2922,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 135,
           "function_name": "llava",
-          "code": "image(\"images/llava-gen.png\", width=600)"
+          "code": "image(\"template/images/llava-gen.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/llava-gen.png",
+          "data": "template/images/llava-gen.png",
           "style": {
             "width": 600
           },
@@ -2956,18 +2956,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 137,
           "function_name": "llava",
           "code": "text(\"Model:\")"
@@ -2988,18 +2988,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 138,
           "function_name": "llava",
           "code": "text(\"- Encode images with CLIP (ViT-L/14)\")"
@@ -3020,18 +3020,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 139,
           "function_name": "llava",
           "code": "text(\"- Linear projection (W) into embedding space (Flamingo and Q-former are more complex)\")"
@@ -3052,28 +3052,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 140,
           "function_name": "llava",
-          "code": "image(\"images/llava-architecture.png\", width=600)"
+          "code": "image(\"template/images/llava-architecture.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/llava-architecture.png",
+          "data": "template/images/llava-architecture.png",
           "style": {
             "width": 600
           },
@@ -3086,18 +3086,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 142,
           "function_name": "llava",
           "code": "text(\"Training:\")"
@@ -3118,18 +3118,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 143,
           "function_name": "llava",
           "code": "text(\"- Stage 1 (alignment): freeze vision encoder and language model, only train W\")"
@@ -3150,18 +3150,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 144,
           "function_name": "llava",
           "code": "text(\"- Stage 2 (fine-tuning): freeze vision encoder and train W and language model\")"
@@ -3182,28 +3182,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 145,
           "function_name": "llava",
-          "code": "image(\"images/llava-example.png\", width=600)"
+          "code": "image(\"template/images/llava-example.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/llava-example.png",
+          "data": "template/images/llava-example.png",
           "style": {
             "width": 600
           },
@@ -3216,12 +3216,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 31,
           "function_name": "main",
           "code": "llava()"
@@ -3234,12 +3234,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
@@ -3252,18 +3252,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 148,
           "function_name": "llava_onevision",
           "code": "def llava_onevision():"
@@ -3276,18 +3276,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 149,
           "function_name": "llava_onevision",
           "code": "text(\"LLaVA OneVision \"), link(\"https://arxiv.org/pdf/2408.03326\")"
@@ -3335,18 +3335,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 150,
           "function_name": "llava_onevision",
           "code": "text(\"- Latest version in the LLaVA series (after LLaVA 1.5, LLaVA-Next)\")"
@@ -3367,18 +3367,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 151,
           "function_name": "llava_onevision",
           "code": "text(\"- Handle multiple images, video\")"
@@ -3399,28 +3399,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 153,
           "function_name": "llava_onevision",
-          "code": "image(\"images/llava-onevision.png\", width=600)"
+          "code": "image(\"template/images/llava-onevision.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/llava-onevision.png",
+          "data": "template/images/llava-onevision.png",
           "style": {
             "width": 600
           },
@@ -3433,18 +3433,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 154,
           "function_name": "llava_onevision",
           "code": "text(\"- Vision encoder: SigLIP (use grid features before and after last Transformer layer)\")"
@@ -3465,18 +3465,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 155,
           "function_name": "llava_onevision",
           "code": "text(\"- Text decoder: Qwen-2 72B\")"
@@ -3497,18 +3497,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 156,
           "function_name": "llava_onevision",
           "code": "text(\"- Projector: 2-layer MLP\")"
@@ -3529,18 +3529,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 158,
           "function_name": "llava_onevision",
           "code": "text(\"Data processing:\")"
@@ -3561,18 +3561,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 159,
           "function_name": "llava_onevision",
           "code": "text(\"- Preserving high resolution is important (e.g., for OCR)\")"
@@ -3593,18 +3593,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 160,
           "function_name": "llava_onevision",
           "code": "text(\"- CLIP resizes and crops to 336x336, which loses information\")"
@@ -3625,18 +3625,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 161,
           "function_name": "llava_onevision",
           "code": "text(\"- Solution: AnyRes, introduced in LLaVA 1.5 \"), link(title=\"paper\", url=\"https://static.hliu.cc/files/llava/improved_llava.pdf\")"
@@ -3672,18 +3672,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 162,
           "function_name": "llava_onevision",
           "code": "text(\"- Break up image into a x b pieces (matching resolution of vision encoder), encode, concatenate\")"
@@ -3704,18 +3704,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 163,
           "function_name": "llava_onevision",
           "code": "text(\"- If too many tokens (original image is too high resolution), then use bilinear interpolation\")"
@@ -3736,28 +3736,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 164,
           "function_name": "llava_onevision",
-          "code": "image(\"images/llava-onevision-anyres.png\", width=600)"
+          "code": "image(\"template/images/llava-onevision-anyres.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/llava-onevision-anyres.png",
+          "data": "template/images/llava-onevision-anyres.png",
           "style": {
             "width": 600
           },
@@ -3770,18 +3770,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 165,
           "function_name": "llava_onevision",
           "code": "text(\"Handle 3 types of input (single image, multiple images, video):\")"
@@ -3802,18 +3802,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 166,
           "function_name": "llava_onevision",
           "code": "text(\"- Goal: make all of the modalities produce roughly the same length\")"
@@ -3834,28 +3834,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 167,
           "function_name": "llava_onevision",
-          "code": "image(\"images/llava-onevision-modalities.png\", width=600)"
+          "code": "image(\"template/images/llava-onevision-modalities.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/llava-onevision-modalities.png",
+          "data": "template/images/llava-onevision-modalities.png",
           "style": {
             "width": 600
           },
@@ -3868,18 +3868,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 168,
           "function_name": "llava_onevision",
           "code": "text(\"- Single image: use higher resolution\")"
@@ -3900,18 +3900,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 169,
           "function_name": "llava_onevision",
           "code": "text(\"- Multiple images: use base resolution for each image\")"
@@ -3932,18 +3932,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 170,
           "function_name": "llava_onevision",
           "code": "text(\"- Video: use lower resolution for each frame\")"
@@ -3964,18 +3964,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 172,
           "function_name": "llava_onevision",
           "code": "text(\"Data:\")"
@@ -3996,18 +3996,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 173,
           "function_name": "llava_onevision",
           "code": "text(\"- Philosophy: quality over quantity\")"
@@ -4028,28 +4028,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 174,
           "function_name": "llava_onevision",
-          "code": "image(\"images/llava-onevision-data-1.png\", width=700)"
+          "code": "image(\"template/images/llava-onevision-data-1.png\", width=700)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/llava-onevision-data-1.png",
+          "data": "template/images/llava-onevision-data-1.png",
           "style": {
             "width": 700
           },
@@ -4062,28 +4062,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 175,
           "function_name": "llava_onevision",
-          "code": "image(\"images/llava-onevision-data-2.png\", width=700)"
+          "code": "image(\"template/images/llava-onevision-data-2.png\", width=700)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/llava-onevision-data-2.png",
+          "data": "template/images/llava-onevision-data-2.png",
           "style": {
             "width": 700
           },
@@ -4096,18 +4096,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 177,
           "function_name": "llava_onevision",
           "code": "text(\"Training:\")"
@@ -4128,18 +4128,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 178,
           "function_name": "llava_onevision",
           "code": "text(\"- Philosophy: easier to harder\")"
@@ -4160,28 +4160,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 179,
           "function_name": "llava_onevision",
-          "code": "image(\"images/llava-onevision-training.png\", width=700)"
+          "code": "image(\"template/images/llava-onevision-training.png\", width=700)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/llava-onevision-training.png",
+          "data": "template/images/llava-onevision-training.png",
           "style": {
             "width": 700
           },
@@ -4194,18 +4194,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 181,
           "function_name": "llava_onevision",
           "code": "text(\"Transfer between modalities:\")"
@@ -4226,18 +4226,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 182,
           "function_name": "llava_onevision",
           "code": "text(\"- Single image data for diagrams and charts, but generalize to multi-image\")"
@@ -4258,28 +4258,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 183,
           "function_name": "llava_onevision",
-          "code": "image(\"images/llava-onevision-transfer-s1.png\", width=600)"
+          "code": "image(\"template/images/llava-onevision-transfer-s1.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/llava-onevision-transfer-s1.png",
+          "data": "template/images/llava-onevision-transfer-s1.png",
           "style": {
             "width": 600
           },
@@ -4292,18 +4292,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 184,
           "function_name": "llava_onevision",
           "code": "text(\"- OCR on single image data, relational reasoning from multi-image data, generalize to GUI-based agents\")"
@@ -4324,28 +4324,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 185,
           "function_name": "llava_onevision",
-          "code": "image(\"images/llava-onevision-transfer-s2.png\", width=600)"
+          "code": "image(\"template/images/llava-onevision-transfer-s2.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/llava-onevision-transfer-s2.png",
+          "data": "template/images/llava-onevision-transfer-s2.png",
           "style": {
             "width": 600
           },
@@ -4358,18 +4358,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 186,
           "function_name": "llava_onevision",
           "code": "text(\"- Visual prompting (circle) in single images, generalize to videos\")"
@@ -4390,28 +4390,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 187,
           "function_name": "llava_onevision",
-          "code": "image(\"images/llava-onevision-transfer-s8.png\", width=600)"
+          "code": "image(\"template/images/llava-onevision-transfer-s8.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/llava-onevision-transfer-s8.png",
+          "data": "template/images/llava-onevision-transfer-s8.png",
           "style": {
             "width": 600
           },
@@ -4424,18 +4424,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 189,
           "function_name": "llava_onevision",
           "code": "text(\"Summary:\")"
@@ -4456,18 +4456,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 190,
           "function_name": "llava_onevision",
           "code": "text(\"- Standard VLM template: vision encoder + projector + LM\")"
@@ -4488,18 +4488,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 191,
           "function_name": "llava_onevision",
           "code": "text(\"- Most work goes into data curation (heavy on synthesized, task-specific data)\")"
@@ -4520,18 +4520,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 192,
           "function_name": "llava_onevision",
           "code": "text(\"- Open-source (released model weights and data)\")"
@@ -4552,12 +4552,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 32,
           "function_name": "main",
           "code": "llava_onevision()"
@@ -4570,12 +4570,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 33,
           "function_name": "main",
           "code": "qwen_vl()"
@@ -4588,18 +4588,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 33,
           "function_name": "main",
           "code": "qwen_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 195,
           "function_name": "qwen_vl",
           "code": "def qwen_vl():"
@@ -4612,18 +4612,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 33,
           "function_name": "main",
           "code": "qwen_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 196,
           "function_name": "qwen_vl",
           "code": "text(\"Qwen-VL \"), link(\"https://arxiv.org/abs/2308.12966\")"
@@ -4669,18 +4669,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 33,
           "function_name": "main",
           "code": "qwen_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 198,
           "function_name": "qwen_vl",
           "code": "text(\"Architecture:\")"
@@ -4701,18 +4701,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 33,
           "function_name": "main",
           "code": "qwen_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 199,
           "function_name": "qwen_vl",
           "code": "text(\"- Vision encoder: OpenCLIP's ViT-bigC (14x14 patches) \"), link(\"https://arxiv.org/abs/2212.07143\")"
@@ -4758,18 +4758,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 33,
           "function_name": "main",
           "code": "qwen_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 200,
           "function_name": "qwen_vl",
           "code": "text(\"- Adaptor: one layer cross-attention, incorporate 2D positional encodings, maps to fixed length of 256\")"
@@ -4790,18 +4790,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 33,
           "function_name": "main",
           "code": "qwen_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 201,
           "function_name": "qwen_vl",
           "code": "text(\"- Special tokens: <img>, <box>, <ref>\")"
@@ -4822,18 +4822,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 33,
           "function_name": "main",
           "code": "qwen_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 203,
           "function_name": "qwen_vl",
           "code": "text(\"Training:\")"
@@ -4854,28 +4854,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 33,
           "function_name": "main",
           "code": "qwen_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 204,
           "function_name": "qwen_vl",
-          "code": "image(\"images/qwen-vl-stages.png\", width=700)"
+          "code": "image(\"template/images/qwen-vl-stages.png\", width=700)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/qwen-vl-stages.png",
+          "data": "template/images/qwen-vl-stages.png",
           "style": {
             "width": 700
           },
@@ -4888,18 +4888,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 33,
           "function_name": "main",
           "code": "qwen_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 205,
           "function_name": "qwen_vl",
           "code": "text(\"- Stage 1: large-scale low quality data; freeze LM, train vision encoder + adaptor\")"
@@ -4920,28 +4920,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 33,
           "function_name": "main",
           "code": "qwen_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 206,
           "function_name": "qwen_vl",
-          "code": "image(\"images/qwen-vl-stage1.png\", width=400)"
+          "code": "image(\"template/images/qwen-vl-stage1.png\", width=400)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/qwen-vl-stage1.png",
+          "data": "template/images/qwen-vl-stage1.png",
           "style": {
             "width": 400
           },
@@ -4954,18 +4954,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 33,
           "function_name": "main",
           "code": "qwen_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 207,
           "function_name": "qwen_vl",
           "code": "text(\"- Stage 2: higher quality task-specific data, increase resolution; train all parameters\")"
@@ -4986,28 +4986,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 33,
           "function_name": "main",
           "code": "qwen_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 208,
           "function_name": "qwen_vl",
-          "code": "image(\"images/qwen-vl-stage2.png\", width=400)"
+          "code": "image(\"template/images/qwen-vl-stage2.png\", width=400)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/qwen-vl-stage2.png",
+          "data": "template/images/qwen-vl-stage2.png",
           "style": {
             "width": 400
           },
@@ -5020,18 +5020,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 33,
           "function_name": "main",
           "code": "qwen_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 209,
           "function_name": "qwen_vl",
           "code": "text(\"- Stage 3: instruction tuning data; freeze visual encoder, train adaptor + LM\")"
@@ -5052,28 +5052,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 33,
           "function_name": "main",
           "code": "qwen_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 211,
           "function_name": "qwen_vl",
-          "code": "image(\"images/qwen-vl-examples.png\", width=600)"
+          "code": "image(\"template/images/qwen-vl-examples.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/qwen-vl-examples.png",
+          "data": "template/images/qwen-vl-examples.png",
           "style": {
             "width": 600
           },
@@ -5086,12 +5086,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 33,
           "function_name": "main",
           "code": "qwen_vl()"
@@ -5104,12 +5104,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
@@ -5122,18 +5122,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 214,
           "function_name": "qwen2_vl",
           "code": "def qwen2_vl():"
@@ -5146,18 +5146,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 215,
           "function_name": "qwen2_vl",
           "code": "text(\"Qwen2-VL \"), link(\"https://arxiv.org/abs/2409.12191\")"
@@ -5213,18 +5213,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 217,
           "function_name": "qwen2_vl",
           "code": "text(\"Visual encoder: larger ViT (675M)\")"
@@ -5245,28 +5245,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 218,
           "function_name": "qwen2_vl",
-          "code": "image(\"images/qwen2-vl-architecture.png\", width=700)"
+          "code": "image(\"template/images/qwen2-vl-architecture.png\", width=700)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/qwen2-vl-architecture.png",
+          "data": "template/images/qwen2-vl-architecture.png",
           "style": {
             "width": 700
           },
@@ -5279,18 +5279,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 219,
           "function_name": "qwen2_vl",
           "code": "text(\"- Key: dynamic resolution to handle varying resolutions\")"
@@ -5311,18 +5311,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 220,
           "function_name": "qwen2_vl",
           "code": "text(\"- Each 224 x 224 patch encoded with ViT/14, compress every 2x2 => 66 tokens\")"
@@ -5343,18 +5343,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 221,
           "function_name": "qwen2_vl",
           "code": "text(\"- Video: sample 2 frames/sec, max 16384 tokens\")"
@@ -5375,18 +5375,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 223,
           "function_name": "qwen2_vl",
           "code": "text(\"Multimodal Rotary Position Embedding (MRoPE):\")"
@@ -5407,28 +5407,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 224,
           "function_name": "qwen2_vl",
-          "code": "image(\"images/qwen2-vl-mrope.png\", width=600)"
+          "code": "image(\"template/images/qwen2-vl-mrope.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/qwen2-vl-mrope.png",
+          "data": "template/images/qwen2-vl-mrope.png",
           "style": {
             "width": 600
           },
@@ -5441,18 +5441,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 226,
           "function_name": "qwen2_vl",
           "code": "text(\"Initialize LM with Qwen2 and vision encoder from DFN \"), link(\"https://arxiv.org/abs/2309.17425\")"
@@ -5495,18 +5495,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 227,
           "function_name": "qwen2_vl",
           "code": "text(\"Training (similar to Qwen-VL):\")"
@@ -5527,18 +5527,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 228,
           "function_name": "qwen2_vl",
           "code": "text(\"- Stage 1: train only visual encoder\")"
@@ -5559,18 +5559,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 229,
           "function_name": "qwen2_vl",
           "code": "text(\"- Stage 2: train all parameters\")"
@@ -5591,18 +5591,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 230,
           "function_name": "qwen2_vl",
           "code": "text(\"- Stage 3: train language model on instruction following datasets\")"
@@ -5623,18 +5623,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 232,
           "function_name": "qwen2_vl",
           "code": "text(\"Many capabilities:\")"
@@ -5655,28 +5655,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 233,
           "function_name": "qwen2_vl",
-          "code": "image(\"images/qwen2-vl-capabilities.png\", width=700)"
+          "code": "image(\"template/images/qwen2-vl-capabilities.png\", width=700)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/qwen2-vl-capabilities.png",
+          "data": "template/images/qwen2-vl-capabilities.png",
           "style": {
             "width": 700
           },
@@ -5689,12 +5689,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 34,
           "function_name": "main",
           "code": "qwen2_vl()"
@@ -5707,12 +5707,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
@@ -5725,18 +5725,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 236,
           "function_name": "qwen3_vl",
           "code": "def qwen3_vl():"
@@ -5749,18 +5749,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 237,
           "function_name": "qwen3_vl",
           "code": "text(\"Qwen3-VL \"), link(\"https://arxiv.org/abs/2511.21631\")"
@@ -5861,28 +5861,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 238,
           "function_name": "qwen3_vl",
-          "code": "image(\"images/qwen3-vl.png\", width=700)"
+          "code": "image(\"template/images/qwen3-vl.png\", width=700)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/qwen3-vl.png",
+          "data": "template/images/qwen3-vl.png",
           "style": {
             "width": 700
           },
@@ -5895,18 +5895,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 240,
           "function_name": "qwen3_vl",
           "code": "text(\"Language model:\")"
@@ -5927,18 +5927,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 241,
           "function_name": "qwen3_vl",
           "code": "text(\"- Qwen-3 models (dense and MoE models up to 235B-A22B)\")"
@@ -5959,18 +5959,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 242,
           "function_name": "qwen3_vl",
           "code": "text(\"- Long context understanding (256K)\")"
@@ -5991,18 +5991,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 244,
           "function_name": "qwen3_vl",
           "code": "text(\"Vision encoder:\")"
@@ -6023,18 +6023,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 245,
           "function_name": "qwen3_vl",
           "code": "text(\"- SigLIP-2 (same architecture as SigLIP) \"), link(\"https://arxiv.org/pdf/2502.14786\")"
@@ -6085,18 +6085,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 246,
           "function_name": "qwen3_vl",
           "code": "text(\"- Interleaved MRoPE: distribute all axes (temporal, width, height) to low- and high-frequency bands\")"
@@ -6117,18 +6117,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 247,
           "function_name": "qwen3_vl",
           "code": "text(\"... [t w h t w h t w h t w h] rather than [t t t t w w w w h h h h]\")"
@@ -6149,18 +6149,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 248,
           "function_name": "qwen3_vl",
           "code": "text(\"- Add explicit video timestamps (as separate tokens rather in positional embeddings)\")"
@@ -6181,18 +6181,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 249,
           "function_name": "qwen3_vl",
           "code": "text(\"- Square-root-normalized per-token loss: balance text and multimodal data (video examples are long, don't want to dominate)\")"
@@ -6213,18 +6213,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 251,
           "function_name": "qwen3_vl",
           "code": "text(\"Adapter:\")"
@@ -6245,18 +6245,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 252,
           "function_name": "qwen3_vl",
           "code": "text(\"- DeepStack: cross-layer fusion to inject visual information into multiple layers \"), link(\"https://arxiv.org/abs/2406.04334\")"
@@ -6300,18 +6300,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 254,
           "function_name": "qwen3_vl",
           "code": "text(\"Training:\")"
@@ -6332,18 +6332,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 255,
           "function_name": "qwen3_vl",
           "code": "text(\"- Pre-training has 4 stages (train adapter, train all parameters on 8K, 32K, 256K lengths)\")"
@@ -6364,28 +6364,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 256,
           "function_name": "qwen3_vl",
-          "code": "image(\"images/qwen3-vl-pretraining.png\", width=600)"
+          "code": "image(\"template/images/qwen3-vl-pretraining.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/qwen3-vl-pretraining.png",
+          "data": "template/images/qwen3-vl-pretraining.png",
           "style": {
             "width": 600
           },
@@ -6398,18 +6398,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 257,
           "function_name": "qwen3_vl",
           "code": "text(\"- Post-training: SFT on long CoT data, knowledge distillation, RL\")"
@@ -6430,28 +6430,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 259,
           "function_name": "qwen3_vl",
-          "code": "image(\"images/qwen3-vl-results.png\", width=600)"
+          "code": "image(\"template/images/qwen3-vl-results.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/qwen3-vl-results.png",
+          "data": "template/images/qwen3-vl-results.png",
           "style": {
             "width": 600
           },
@@ -6464,18 +6464,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 261,
           "function_name": "qwen3_vl",
           "code": "text(\"Summary:\")"
@@ -6496,18 +6496,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 262,
           "function_name": "qwen3_vl",
           "code": "text(\"- SOTA performance\")"
@@ -6528,18 +6528,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 263,
           "function_name": "qwen3_vl",
           "code": "text(\"- Lots of data work, but not many details\")"
@@ -6560,18 +6560,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 264,
           "function_name": "qwen3_vl",
           "code": "text(\"- Minor but potentially important architectural improvements\")"
@@ -6592,18 +6592,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 265,
           "function_name": "qwen3_vl",
           "code": "text(\"- Scale up\")"
@@ -6624,12 +6624,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 35,
           "function_name": "main",
           "code": "qwen3_vl()"
@@ -6642,12 +6642,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
@@ -6660,18 +6660,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 268,
           "function_name": "chameleon",
           "code": "def chameleon():"
@@ -6684,18 +6684,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 269,
           "function_name": "chameleon",
           "code": "text(\"Chameleon \"), link(\"https://arxiv.org/pdf/2405.09818\")"
@@ -6733,18 +6733,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 271,
           "function_name": "chameleon",
           "code": "text(\"So far: VLMs encode images (via CLIP or SigLIP), inject into LM\")"
@@ -6765,18 +6765,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 272,
           "function_name": "chameleon",
           "code": "text(\"Disadvantage: can't generate images (need diffusion)\")"
@@ -6797,18 +6797,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 274,
           "function_name": "chameleon",
           "code": "text(\"Chameleon: map everything into discrete tokens\")"
@@ -6829,18 +6829,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 275,
           "function_name": "chameleon",
           "code": "text(\"Advantage: can analyze and generate images in a uniform way\")"
@@ -6861,28 +6861,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 276,
           "function_name": "chameleon",
-          "code": "image(\"images/chameleon.png\", width=600)"
+          "code": "image(\"template/images/chameleon.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/chameleon.png",
+          "data": "template/images/chameleon.png",
           "style": {
             "width": 600
           },
@@ -6895,28 +6895,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 277,
           "function_name": "chameleon",
-          "code": "image(\"images/chameleon-example.png\", width=600)"
+          "code": "image(\"template/images/chameleon-example.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/chameleon-example.png",
+          "data": "template/images/chameleon-example.png",
           "style": {
             "width": 600
           },
@@ -6929,18 +6929,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 279,
           "function_name": "chameleon",
           "code": "text(\"Vision encoder \"), link(\"https://arxiv.org/pdf/2203.13131\")"
@@ -6983,18 +6983,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 280,
           "function_name": "chameleon",
           "code": "text(\"- Key difference: encoder needs to map to discrete tokens (so we can generate them)\")"
@@ -7015,18 +7015,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 281,
           "function_name": "chameleon",
           "code": "text(\"- VQ-VAE (Vector Quantized Variational Autoencoder) \"), link(\"https://arxiv.org/pdf/1711.00937\")"
@@ -7066,18 +7066,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 282,
           "function_name": "chameleon",
           "code": "text(\"- Idea: map image to a discrete codebook, decode back to image and minimize reconstruction loss\")"
@@ -7098,28 +7098,28 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 283,
           "function_name": "chameleon",
-          "code": "image(\"images/vq-vae.png\", width=600)"
+          "code": "image(\"template/images/vq-vae.png\", width=600)"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "image",
-          "data": "images/vq-vae.png",
+          "data": "template/images/vq-vae.png",
           "style": {
             "width": 600
           },
@@ -7132,18 +7132,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 284,
           "function_name": "chameleon",
           "code": "text(\"- Encodes 512 x 512 image into 1024 tokens (codebook of size 8192)\")"
@@ -7164,18 +7164,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 285,
           "function_name": "chameleon",
           "code": "text(\"- Train a new BPE tokenizer\")"
@@ -7196,18 +7196,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 287,
           "function_name": "chameleon",
           "code": "text(\"Training:\")"
@@ -7228,18 +7228,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 288,
           "function_name": "chameleon",
           "code": "text(\"- Stage 1 (80%): large-scale, unsupervised (2.9T text tokens, 1.5T text/image tokens, 400B text/image interleaved tokens)\")"
@@ -7260,18 +7260,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 289,
           "function_name": "chameleon",
           "code": "text(\"- Stage 2 (20%): 50% of stage 1 data, 50% of high quality data\")"
@@ -7292,18 +7292,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 291,
           "function_name": "chameleon",
           "code": "text(\"Training stability\")"
@@ -7324,18 +7324,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 292,
           "function_name": "chameleon",
           "code": "text(\"- Text tokens have low entropy, image tokens have high entropy, leads to norm growth, logit drift problem\")"
@@ -7356,18 +7356,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 293,
           "function_name": "chameleon",
           "code": "text(\"- Fixes: QK norm, z-loss regularization\")"
@@ -7388,18 +7388,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 295,
           "function_name": "chameleon",
           "code": "text(\"Summary:\")"
@@ -7420,18 +7420,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 296,
           "function_name": "chameleon",
           "code": "text(\"- Elegant (just autoregressive modeling of discrete tokens)\")"
@@ -7452,18 +7452,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 297,
           "function_name": "chameleon",
           "code": "text(\"- Not as performant (discretization loses information - think OCR)\")"
@@ -7484,18 +7484,18 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 298,
           "function_name": "chameleon",
           "code": "text(\"- Training with multiple modalities is tricky\")"
@@ -7516,12 +7516,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 38,
           "function_name": "main",
           "code": "chameleon()"
@@ -7534,12 +7534,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 40,
           "function_name": "main",
           "code": "text(\"Summary:\")"
@@ -7560,12 +7560,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 41,
           "function_name": "main",
           "code": "text(\"- Frontier models are expected to be multimodal (natively multimodal, omni)\")"
@@ -7586,12 +7586,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 42,
           "function_name": "main",
           "code": "text(\"- Fundamental challenge: how to encode non-text modalities?\")"
@@ -7612,12 +7612,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 43,
           "function_name": "main",
           "code": "text(\"- Comprehension and generation might demand different things (semantics versus finer-grained details)\")"
@@ -7638,12 +7638,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 44,
           "function_name": "main",
           "code": "text(\"- Balance images + video (lower information density) and text for training stability\")"
@@ -7664,12 +7664,12 @@
       "stack": [
         {
           "path": "run_lecture.py",
-          "line_number": 186,
+          "line_number": 199,
           "function_name": "main",
           "code": "trace = ed_execute.execute(module_name=module,"
         },
         {
-          "path": "lecture_17.py",
+          "path": "template/lecture_17.py",
           "line_number": 45,
           "function_name": "main",
           "code": "text(\"- Continuous encoders + Transformer + diffusion models for generation\")"

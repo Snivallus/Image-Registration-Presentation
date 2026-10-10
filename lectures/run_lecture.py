@@ -2,7 +2,12 @@
 
 Usage (from the lectures directory):
 
-    python run_lecture.py lecture_02
+    python run_lecture.py template.lecture_02
+
+Module names may be dotted. `template.lecture_02` imports lectures/template/ as a
+namespace package, and the trace is still written as var/traces/lecture_02.json
+(the output name is the last component, so the viewer URL does not depend on how
+the sources are laid out on disk).
 
 Why this exists -- bare `python -m edtrace.execute -m lecture_02` breaks on
 Windows/cp936 in two ways:
@@ -139,9 +144,16 @@ def patch_arxiv_id_regex() -> bool:
 
 
 def normalize_paths(obj):
-    """Recursively turn backslashes into forward slashes in path-like strings."""
+    """Recursively turn backslashes into forward slashes in path-like strings.
+
+    Keys are normalized as well as values. `files` and `hidden_line_numbers` are
+    keyed by the lecture's path, while the path the viewer looks up comes from a
+    stack frame (a value, so it was normalized) -- normalizing only values made
+    those two spellings disagree, and the code pane came up empty.
+    """
     if isinstance(obj, dict):
-        return {k: normalize_paths(v) for k, v in obj.items()}
+        return {(k.replace("\\", "/") if isinstance(k, str) else k): normalize_paths(v)
+                for k, v in obj.items()}
     if isinstance(obj, list):
         return [normalize_paths(v) for v in obj]
     if isinstance(obj, str) and "\\" in obj:
@@ -160,7 +172,8 @@ def main() -> int:
                         help="skip the arXiv regex workaround")
     args = parser.parse_args()
 
-    # Must run with HERE on sys.path so `lecture_XX` and `lecture_util` import.
+    # Must run with HERE on sys.path so `lecture_XX` imports, and so that a
+    # `template.lecture_XX` is found as a namespace package under HERE.
     if HERE not in sys.path:
         sys.path.insert(0, HERE)
 
@@ -188,7 +201,8 @@ def main() -> int:
         print(f"    {len(trace.steps)} steps")
 
         data = normalize_paths(asdict(trace))
-        out_path = os.path.join(args.output_dir, f"{module}.json")
+        leaf = module.rsplit(".", 1)[-1]     # template.lecture_02 -> lecture_02
+        out_path = os.path.join(args.output_dir, f"{leaf}.json")
         with open(out_path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
         size_kb = os.path.getsize(out_path) / 1024

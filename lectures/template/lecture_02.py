@@ -7,10 +7,10 @@ from torch import nn
 from einops import rearrange, einsum, reduce
 
 from edtrace import text, image, link
-from lecture_util import article_link
-from gpu_util import cuda_if_available, get_max_memory_usage
-from facts import h100_flop_per_sec, h100_bytes_per_sec
-from references import deepseek_v3_2_2025, adagrad_2011, nemotron_3_super_2026
+from .lecture_util import article_link
+from .gpu_util import cuda_if_available, get_max_memory_usage
+from .facts import h100_flop_per_sec, h100_bytes_per_sec
+from .references import deepseek_v3_2_2025, adagrad_2011, nemotron_3_super_2026
 
 
 def main():
@@ -115,7 +115,7 @@ def tensors_memory():
 
     text("## fp32")
     link(title="Wikipedia", url="https://en.wikipedia.org/wiki/Single-precision_floating-point_format")
-    image("images/fp32.png", width=700)
+    image("template/images/fp32.png", width=700)
     text("The fp32 data type (also known as float32 or single precision) is the default.")
     text("Traditionally, in scientific computing, fp32 is the baseline; you could use double precision (fp64) in some cases.")
     text("In deep learning, you can be a lot sloppier.")
@@ -133,7 +133,7 @@ def tensors_memory():
 
     text("## fp16")
     link(title="Wikipedia", url="https://en.wikipedia.org/wiki/Half-precision_floating-point_format")
-    image("images/fp16.png", width=400)
+    image("template/images/fp16.png", width=400)
     text("The fp16 data type (also known as float16 or half precision) cuts down the memory.")
     x = torch.zeros(4, 8, dtype=torch.float16)  # @inspect x
     assert x.element_size() == 2
@@ -144,7 +144,7 @@ def tensors_memory():
 
     text("## bf16")
     link(title="Wikipedia", url="https://en.wikipedia.org/wiki/Bfloat16_floating-point_format")
-    image("images/bf16.png", width=400)
+    image("template/images/bf16.png", width=400)
     text("Google Brain developed brain floating point (bf16) in 2018 to address this issue.")
     text("bf16 uses the same memory as fp16 but has the same dynamic range as fp32!")
     text("The only catch is that the resolution is worse, but this matters less for deep learning.")
@@ -169,7 +169,7 @@ def tensors_memory():
     text("In 2022, fp8 was standardized, motivated by machine learning workloads [primer](https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/examples/fp8_primer.html).")
     # Vendored locally: the original remote URL
     # (docs.nvidia.com/.../transformer-engine/user-guide/_images/fp8_formats.png) now 404s.
-    image("images/fp8_formats.png", width=600)
+    image("template/images/fp8_formats.png", width=600)
     text("H100s support two variants of FP8: E4M3 (range [-448, 448]) and E5M2 ([-57344, 57344]).")
     text("Reference: "), link("https://arxiv.org/pdf/2209.05433.pdf")
 
@@ -189,7 +189,7 @@ def tensors_on_gpus():
     assert x.device == torch.device("cpu")
 
     text("However, what about GPUs?")
-    image("images/cpu-gpu.png", width=600)
+    image("template/images/cpu-gpu.png", width=600)
     device = cuda_if_available()  # @inspect device
 
     text("In order to take advantage of the massive parallelism of GPUs, we need to move them to GPU memory.")
@@ -338,7 +338,7 @@ def tensor_operations_flops():
 
 
 def arithmetic_intensity():
-    image("images/compute-memory.png", width=300)
+    image("template/images/compute-memory.png", width=300)
     text("How to compute a thing:")
     text("1. Send inputs from memory to accelerator")
     text("2. Perform computation")
@@ -504,7 +504,7 @@ def gradients_basics():
 def gradients_flops():
     text("Let us count the FLOPs for computing gradients.")
 
-    image("images/deep-network.png", width=800)
+    image("template/images/deep-network.png", width=800)
 
     B = 1024  # Number of points
     D = 256   # Dimension
@@ -559,7 +559,7 @@ def gradients_flops():
 
 
 def deep_network():
-    image("images/deep-network.png", width=800)
+    image("template/images/deep-network.png", width=800)
     text("Consider a deep network with L layers and D-dimensional inputs, activations, and outputs.")
 
     # Define the network
@@ -736,7 +736,7 @@ def activation_checkpointing():
     text("For training, we need to store the activations of all layers")
     text("For inference, we don't compute gradients, so we only need to store the current layer's activations.")
 
-    image("images/deep-network.png", width=800)
+    image("template/images/deep-network.png", width=800)
     text("The memory usage is")
     B = 64     # Batch size
     D = 1024   # Dimensionality

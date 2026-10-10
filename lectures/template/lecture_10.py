@@ -2,8 +2,8 @@ from dataclasses import dataclass
 
 from sympy import symbols, oo
 from edtrace import text, link, image
-from lecture_util import article_link
-from references import Reference, gqa_2023, mla_2024, longformer_2020, sparse_transformer_2019, mistral_7b_2023, deepseek_v4_2026
+from .lecture_util import article_link
+from .references import Reference, gqa_2023, mla_2024, longformer_2020, sparse_transformer_2019, mistral_7b_2023, deepseek_v4_2026
 
 # Define symbols corresponding to the shape of the Transformer model
 B, S, T, D, F, N, K, H, L, V = symbols("B S T D F N K H L V", positive=True)
@@ -15,7 +15,7 @@ scaling_book_inference = Reference(title="Scaling book chapter on inference", ur
 
 def main():
     text("## Lecture 10: inference")
-    image("images/inference-schema.png", width=600)
+    image("template/images/inference-schema.png", width=600)
 
     text("### Understanding the inference workload")
     landscape()
@@ -381,7 +381,7 @@ def reduce_kv_cache_size():
     text("Group-query attention (GQA): K is somewhere in between")
 
     text("Latency/throughput improves: "), link(gqa_2023)
-    image("images/gqa-speed.png", width=500)
+    image("template/images/gqa-speed.png", width=500)
 
     text("Why does GQA improve latency and throughput?")
     text("GQA reduces the KV cache by a factor of N/K.")
@@ -402,10 +402,10 @@ def reduce_kv_cache_size():
     text("Result: Worse latency, but better throughput (and still fits in memory!)")
 
     text("Check that accuracy doesn't drop: "), link(gqa_2023)
-    image("images/gqa-accuracy.png", width=800)
+    image("template/images/gqa-accuracy.png", width=800)
 
     text("### Multi-head latent attention (MLA) "), link(mla_2024)
-    image("images/mla-schema.png", width=800)
+    image("template/images/mla-schema.png", width=800)
     text("Normal attention: KV cache consists of K = W_K h, V = W_V h (N*H dimensions)")
     text("MLA: store compressed vector c = W_c h (C dimensions), project up to K = W_K c, V = W_V c when needed")
     text("DeepSeek v2: reduce N*H = 16384 to C = 512")
@@ -414,18 +414,18 @@ def reduce_kv_cache_size():
 
     text("Let's now check the accuracy.")
     text("First, MHA is better than GQA (though more expensive) [Table 8] "), link(mla_2024)
-    image("images/mla-accuracy.png", width=800)
+    image("template/images/mla-accuracy.png", width=800)
     text("Second, MLA is even a bit better than MHA (and much cheaper) [Table 9] "), link(mla_2024)
-    image("images/mla-accuracy2.png", width=800)
+    image("template/images/mla-accuracy2.png", width=800)
 
     text("### Cross-layer attention (CLA) "), link("https://arxiv.org/abs/2405.12981")
-    image("images/cla-diagram.png", width=500)
+    image("template/images/cla-diagram.png", width=500)
     text("Idea: share KVs across **layers** (just as GQA shares KVs across heads)")
     text("Empirically improves the pareto frontier of accuracy and KV cache size (latency and throughput)")
-    image("images/cla-results.png", width=700)
+    image("template/images/cla-results.png", width=700)
 
     text("### Local (sliding window) attention "), link(longformer_2020), link(sparse_transformer_2019), link(mistral_7b_2023)
-    image("images/longformer-attention.png", width=800)
+    image("template/images/longformer-attention.png", width=800)
     text("Idea: just look at the local context, which is most relevant for modeling")
     text("Effective context scales linearly with the number of layers")
     text("KV cache is independent of sequence length!")
@@ -434,7 +434,7 @@ def reduce_kv_cache_size():
 
     text("### DeepSeek v4 attention")
     text("- Supports 1M context length "),  link(deepseek_v4_2026)
-    image("images/deepseek-v4-attention.png", width=800)
+    image("template/images/deepseek-v4-attention.png", width=800)
     text("- Compressed Sparse Attention (CSA): compresses every m tokens into 1")
     text("- DeepSeek Sparse Attention (DSA): selects the top k")
     text("- Heavily Compressed Attention (HCA): compresses even more")
@@ -484,7 +484,7 @@ def quantization():
     text("- Allocate more precision to those weights")
     text("- Idea: select which weights (0.1-1%) to keep in high precision based on activations")
     text("- fp16 → int3 produces 4x lower memory, 3.2x speedup")
-    image("images/awq-schema.png", width=800)
+    image("template/images/awq-schema.png", width=800)
 
 
 def model_pruning():
@@ -492,14 +492,14 @@ def model_pruning():
     text("...and then fix it up.")
 
     text("Paper from NVIDIA "), link("https://arxiv.org/abs/2407.14679")
-    image("images/pruning-kd-loop.png", width=600)
+    image("template/images/pruning-kd-loop.png", width=600)
     text("Algorithm:")
     text("1. Identify important {layer, head, hidden dimension} on a small calibration dataset (1024 samples)")
     text("2. Remove unimportant layers to get a smaller model")
     text("3. Distill the original model into pruned model")
 
     text("Results:")
-    image("images/pruning-kd.png", width=500)
+    image("template/images/pruning-kd.png", width=500)
 
     # TODO
 
@@ -516,7 +516,7 @@ def speculative_sampling():
     link(title="Speculative sampling video", url="https://storage.googleapis.com/gweb-research2023-media/media/SpeculativeDecoding-1-Illustration.mp4")
     article_link("https://research.google/blog/looking-back-at-speculative-decoding/")
 
-    image("images/speculative-sampling-algorithm.png", width=600)
+    image("template/images/speculative-sampling-algorithm.png", width=600)
     text("This is modified rejection sampling with proposal p and target q")
     text("Modification: always generate at least one candidate (rejection sampling will keep looping)")
     text("Key property: guaranteed to be an **exact sample** from the target model!")
@@ -531,8 +531,8 @@ def speculative_sampling():
     text("- P[sampling A] = p(A) * (q(A) / p(A)) + p(B) * 1 * 0 = q(A)")
     text("- P[sampling B] = p(B) * 1 + p(A) * (1 - q(A) / p(A)) * 1 = q(B)")
 
-    image("images/speculative-sampling-results.png", width=600)
-    image("images/speculative-sampling-stats.png", width=600)
+    image("template/images/speculative-sampling-results.png", width=600)
+    image("template/images/speculative-sampling-stats.png", width=600)
 
     text("In practice:")
     text("- Target model has 70B parameters, draft model has 8B parameters")
@@ -542,7 +542,7 @@ def speculative_sampling():
     text("Extensions to improve the draft model:")
     text("- Medusa: draft model generates multiple tokens in parallel "), link("https://arxiv.org/abs/2401.10774")
     text("- EAGLE: draft model takes high-level features from target model "), link("https://arxiv.org/pdf/2401.15077")
-    image("images/medusa-eagle.png", width=600)
+    image("template/images/medusa-eagle.png", width=600)
 
     text("Summary:")
     text("- Exact sampling from target model (thanks to math)!")
@@ -579,25 +579,25 @@ def paged_attention():
     text("Previous status quo:")
     text("- Request comes in")
     text("- Allocate section of KV cache for prompt and response (up to a max length)")
-    image("images/paged-attention-fragmentation.png", width=800)
+    image("template/images/paged-attention-fragmentation.png", width=800)
     text("Problem: fragmentation (what happens to your hard drive)")
     text("- But this is wasteful since we might generate much fewer tokens (internal fragmentation)!")
     text("- Might be extra unused space between sections (external fragmentation)!")
 
     text("Solution: PagedAttention (remember operating systems)")
     text("- Divide the KV cache of a sequence into non-contiguous **blocks**")
-    image("images/paged-attention-blocks.png", width=400)
+    image("template/images/paged-attention-blocks.png", width=400)
 
     text("Two requests share the KV caches:")
-    image("images/paged-attention-logical.png", width=800)
+    image("template/images/paged-attention-logical.png", width=800)
 
     text("In general, multiple types of sharing KV caches across sequences:")
-    image("images/paged-attention-sharing.png", width=600)
+    image("template/images/paged-attention-sharing.png", width=600)
     text("- Sharing the system prompt")
     text("- Sampling multiple responses per prompt (e.g., for program synthesis)")
 
     text("Solution: share prefixes, copy-on-write at the block level")
-    image("images/paged-attention-parallel.png", width=600)
+    image("template/images/paged-attention-parallel.png", width=600)
 
     text("Other vLLM optimizations:")
     text("- Kernel to fuse block read and attention (reduce kernel launch overhead)")
