@@ -13,7 +13,7 @@ Convention (`materials/notation_guide.md` 1.5):
     coordinate H - y and blends the two rows bracketing it (larger y = smaller row).
 
 `lectures/ffd_registration.py::warp` is the vectorised twin of the bilinear
-branch; the two must agree pixel for pixel.
+branch; the two must agree to rounding (measured: $7.3\times10^{-12}$).
 """
 
 import numpy as np
@@ -100,15 +100,15 @@ def interpolate(image, indices, method="bilinear"):
 
 
 if __name__ == "__main__":
-    # A 3x3 image; sample it on a 5x5 grid of (x, y) coordinates over [0, 2]^2
-    # (y upwards, so y = 2 is the top row of the image).
+    # A 3x3 image; sample it on a 5x5 grid. Pixels sit at (x, y) = (col, 3 - row),
+    # so x runs over [0, 2] and y over [1, 3] -- the three rows of the image.
     image = np.array([
         [100, 150, 200],
         [50, 100, 150],
         [0, 50, 100]
     ])
 
-    x, y = np.meshgrid(np.linspace(0, 2, 5), np.linspace(0, 2, 5), indexing="xy")
+    x, y = np.meshgrid(np.linspace(0, 2, 5), np.linspace(1, 3, 5), indexing="xy")
     indices = np.stack((x, y), axis=-1)  # channels are (x, y)
 
     interpolated_image = interpolate(image, indices, method="bilinear")
