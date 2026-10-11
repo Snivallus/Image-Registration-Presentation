@@ -83,10 +83,9 @@ def displacement_field(lattice: np.ndarray, shape: tuple[int, int]) -> np.ndarra
     Returns (h, w, 2): channel 0 is the x displacement, channel 1 the y
     displacement (up-positive).
 
-    The basis is evaluated once per distinct fractional offset per axis -- only
-    `n` of them, since cells are equal width -- and the lattice is then gathered.
-    Doing it per pixel instead is what makes the naive version unusable
-    interactively: measured against materials/notes/homework/FFD/ffd_backward.py
+    The basis is evaluated once per axis -- as (4, w) and (4, h) weight arrays --
+    and the 16 neighbours are then combined by outer products and gathers. Doing
+    it per pixel instead is what makes the naive version unusable interactively: measured against materials/notes/homework/FFD/ffd_backward.py
     (400x400 image, 20x20 lattice) the per-pixel loop takes 8.3 s against 0.35 s
     for this module end to end, a 24x difference. (The version of that script
     that kept the lattice in a sparse dict rather than a dense array took
