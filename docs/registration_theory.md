@@ -25,7 +25,7 @@ T:\Omega_{\mathrm f}\mapsto\Omega_{\mathrm m}.
 $$
 我们将**位移场** (displacement field) 定义为映射 $T$ 与其自变量之差:  
 $$
-\mathbf u(\mathbf x):=T(\mathbf x)-\mathbf x
+\mathbf u(\mathbf x):=T(\mathbf x)-\mathbf x.
 $$
 位移场与坐标映射携带同一个形变信息，区别只在于前者的恒等部分是显式写出来的.
 
@@ -49,20 +49,20 @@ $$
 - ② **内插** (interpolation) 方法: 由离散格点图像建立空间连续的灰度模型;  
 - ③ **空间变换模型**: 待求的 $T_\Phi$，其中 $\Phi$ 是它的参数;  
 - ④ **相似度度量** (similarity measure): 作为目标函数的一项，也可再含惩罚项或正则项;  
-- ⑤ **优化方法**: 搜索使目标函数最小的参数，其中还可含平滑形变场的正则化步骤.  
+- ⑤ **优化方法**: 搜索使目标函数最小的参数，其中还可含平滑位移场的正则化步骤.  
 
 整个流程可以写成一个目标函数，要解的就是  
 $$
-J(\Phi) = \mathcal M\big(I_{\mathrm f},\, I_{\mathrm m}\circ T_\Phi\big) + \lambda\,\mathcal R(T_\Phi)
+J(\Phi) = \mathcal M\big(I_{\mathrm f},\, I_{\mathrm m}\circ T_\Phi\big) + \lambda\,\mathcal R(T_\Phi).
 $$
 其中 $\mathcal M$ 是待最小化的**匹配准则** (matching criterion)，$\mathcal R$ 是**正则项**，$\lambda$ 是正则项的权重.  
 相似度一律写成越大越对齐，因此互信息一类准则以 $-\mathrm{MI}$ 的形式进入 $\mathcal M$，而平方差之和本身就是距离，直接进入.  
 $\mathcal M$ 衡量"两幅图像有多像"，$\mathcal R$ 衡量"这个形变有多合理".  
-只有 $\mathcal M$ 时，高自由度的变换可以靠剧烈扭曲把任何两幅图凑得很像，得到的形变场没有解剖意义.  
+只有 $\mathcal M$ 时，高自由度的变换可以靠剧烈扭曲把任何两幅图凑得很像，得到的位移场没有解剖意义.  
 
 参数用迭代格式估计:  
 $$
-\Phi_{t+1} = \Phi_t + \alpha_t\,\mathbf g_t(\Phi_t)
+\Phi_{t+1} = \Phi_t + \alpha_t\,\mathbf g_t(\Phi_t).
 $$
 其中 $t$ 是迭代序号，$\alpha_t$ 是步长，$\mathbf g_t$ 是搜索方向 (最简单的情形取归一化梯度 $\nabla_\Phi J/\lVert\nabla_\Phi J\rVert$，见 $1.7$ 节).  
 迭代从初始参数 $\Phi^0$ 出发，直到梯度范数小于阈值 $\varepsilon$ 或达到迭代上限.  
@@ -113,7 +113,7 @@ $$
   取离 $\mathbf x$ 最近的格点值:  
   $$
   I(\mathbf x) := I(\mathbf i^\star),\qquad
-  \mathbf i^\star := \arg\min_{\mathbf i\in\Omega_{\mathbb Z}}\lVert\mathbf x-\mathbf i\rVert_2
+  \mathbf i^\star := \arg\min_{\mathbf i\in\Omega_{\mathbb Z}}\lVert\mathbf x-\mathbf i\rVert_2.
   $$
   得到的是分片常值函数，计算最便宜，会在边缘附近产生锯齿状的失真.  
 
@@ -124,11 +124,11 @@ $$
   \begin{align}
   I(\mathbf x) = &\,(1-{\mathrm d}x)(1-{\mathrm d}y)\,I(x_0,y_0) + {\mathrm d}x(1-{\mathrm d}y)\,I(x_0+1,y_0)\\
   &+\,(1-{\mathrm d}x){\mathrm d}y\,I(x_0,y_0+1) + {\mathrm d}x\,{\mathrm d}y\,I(x_0+1,y_0+1)
-  \end{align}
+  \end{align}.
   $$
   四个权重之和恒为 $1$，因此结果的取值范围不会超出这四个格点值的范围.  
   分层地看，就是先在两条格线 $y=y_0$ 与 $y=y_0+1$ 上各做一次沿 $x$ 的线性内插，再在两者的结果之间沿 $y$ 内插一次.  
-  在 numpy 布局里，$(x,y)$ 与数组下标的兑换只发生在采样函数内部: $[\text{col}]=x$，$[\text{row}]=H-y$，其中 $H$ 是图像行数 (见 `materials/notation_guide.md` 的 $1.5$ 节).  
+  在 numpy 布局里，$(x,y)$ 与数组下标的兑换只发生在采样函数内部: $[\text{col}]=x$，$[\text{row}]=n_{\mathrm{row}}-y$，其中 $n_{\mathrm{row}}$ 是图像行数 (见 `materials/notation_guide.md` 的 $1.5$ 节).  
   于是"$y$ 增大方向"的邻居在数组里是行号更小的那个，写代码时这一条最容易出错.  
 
 - **③ 双三次内插 (bicubic interpolation):**  
@@ -136,7 +136,7 @@ $$
   $$
   I(\mathbf x) = \sum_{l_x=0}^{3}\sum_{l_y=0}^{3}
   W\big(x-x_{l_x}\big)\,W\big(y-y_{l_y}\big)\,I\big(x_{l_x},y_{l_y}\big),
-  \qquad x_{l_x}=x_0-1+l_x,\quad y_{l_y}=y_0-1+l_y
+  \qquad x_{l_x}=x_0-1+l_x,\quad y_{l_y}=y_0-1+l_y.
   $$
   其中核函数取  
   $$
@@ -145,7 +145,7 @@ $$
   \frac32|t|^3-\frac52|t|^2+1, & 0\le|t|\le1\\
   -\frac12|t|^3+\frac52|t|^2-4|t|+2, & 1<|t|<2\\
   0, & 2\le|t|
-  \end{cases}
+  \end{cases}.
   $$
   $W$ 在 $|t|=1$ 与 $|t|=2$ 处为 $0$，且一阶导数在 $|t|=1$ 处连续 (该处 $W'=-\frac12$)，  
   所以内插结果是 $C^1$ 的，比双线性光滑，直边失真明显更少.  
@@ -226,7 +226,7 @@ a_{11} & a_{12} & a_{13}\\
 a_{21} & a_{22} & a_{23}\\
 0 & 0 & 1
 \end{bmatrix}
-\begin{bmatrix}x\\ y\\ 1\end{bmatrix}
+\begin{bmatrix}x\\ y\\ 1\end{bmatrix}.
 $$
 $2$D 有 $6$ 个自由度，$3$D 有 $12$ 个.  
 仿射变换包含平移 (translation)、旋转 (rotation)、缩放 (scaling)、剪切 (shearing) 与反射 (reflection)，  
@@ -247,7 +247,7 @@ $2$D 有 $6$ 个自由度，$3$D 有 $12$ 个.
   r\sin\theta & r\cos\theta & t_y\\
   0 & 0 & 1
   \end{bmatrix}
-  \begin{bmatrix}x\\ y\\ 1\end{bmatrix}
+  \begin{bmatrix}x\\ y\\ 1\end{bmatrix}.
   $$
   其中 $r>0$ 是各向同性缩放，$\theta>0$ 在图上表示逆时针.  
   相似变换保持两条曲线在交点处的夹角，即保角性.  
@@ -292,11 +292,11 @@ T(\mathbf x) :=
 \begin{cases}
 G_i(\mathbf x), & \mathbf x\in\Omega_i,\ i=1,\dots,n\\
 \sum_{i=1}^{n}w_i(\mathbf x)\,G_i(\mathbf x), & \mathbf x\notin\bigcup_{i=1}^{n}\Omega_i
-\end{cases}
+\end{cases}.
 $$
 其中 $G_i$ 是分配给区域 $\Omega_i\subset\Omega$ 的仿射变换，$\rho_i(\mathbf x)$ 是 $\mathbf x$ 到区域 $\Omega_i$ 的距离:  
 $$
-w_i(\mathbf x) := \frac{\rho_i(\mathbf x)^{-p}}{\sum_{k=1}^{n}\rho_k(\mathbf x)^{-p}}
+w_i(\mathbf x) := \frac{\rho_i(\mathbf x)^{-p}}{\sum_{k=1}^{n}\rho_k(\mathbf x)^{-p}}.
 $$
 这样的权重定义保证同一点上的权重之和为 $1$，$p$ 的一个常用取值是 $p=1.5$.  
 基本思想可以概括为"**区域控制 $+$ 全局影响**": 区域内严格线性，区域外受所有区域影响.  
@@ -311,7 +311,7 @@ $$
 是否有折叠可以用 Jacobian 行列式判定: 处处 $\det\mathbf J_T>0$ 就不会局部折叠.  
 一种缓解办法是把一个整体的大形变拆成若干个小的局部仿射依次作用，即复合  
 $$
-T_{\text{sum}} = T_n\circ T_{n-1}\circ\dotsm\circ T_2\circ T_1
+T_{\text{sum}} = T_n\circ T_{n-1}\circ\dotsm\circ T_2\circ T_1.
 $$
 每一步都足够小，就不会出现折叠.  
 这条"复合小形变"的思路在 $1.6$ 节与第二部分还会再出现.  
@@ -335,14 +335,14 @@ $$
 
 **径向基函数** (radial basis function, RBF) 样条是最直接的一类: 位移由若干个只依赖距离的核函数叠加而成，  
 $$
-T(\mathbf x) = \sum_{i=1}^{n}\mathbf b_i\,\sigma\big(\lVert\mathbf x-\mathbf p_i\rVert_2\big) + \big(\mathbf A\mathbf x+\mathbf t\big)
+T(\mathbf x) = \sum_{i=1}^{n}\mathbf b_i\,\sigma\big(\lVert\mathbf x-\mathbf p_i\rVert_2\big) + \big(\mathbf A\mathbf x+\mathbf t\big).
 $$
 最后那个仿射部分是为了让整体趋势也能被表达.  
 RBF 的特点是**点控制 $+$ 全局影响 $+$ 控制点可任意配置**: 每个控制点的移动都会影响整幅图像.  
 
 **薄板样条** (thin-plate spline, TPS) 是 RBF 里最常用的一种，取核函数  
 $$
-\sigma(d) := d^2\log d
+\sigma(\rho) := \rho^2\log\rho.
 $$
 给定固定图像上的 $n$ 个控制点 $\phi_1,\dots,\phi_n$ 与浮动图像上的对应控制点 $\phi_1',\dots,\phi_n'$，内插函数写成  
 $$
@@ -355,7 +355,7 @@ T(x,y)
 \vdots\\
 \sigma(\lVert\phi_n-(x,y)\rVert_2)
 \end{bmatrix}
-\end{align}
+\end{align}.
 $$
 其中 $\mathbf A\in\mathbb R^{3\times2}$，$\mathbf B\in\mathbb R^{n\times2}$，一共 $2(n+3)$ 个参数.  
 $n$ 对控制点的完全重合要求给出 $2n$ 个方程，还差 $6$ 个，于是补上正交条件  
@@ -366,9 +366,9 @@ $$
 x_1 & y_1 & 1\\
 \vdots & \vdots & \vdots\\
 x_n & y_n & 1
-\end{bmatrix}\in\mathbb R^{n\times3}
+\end{bmatrix}\in\mathbb R^{n\times3}.
 $$
-记 $\Sigma=\big[\sigma(\lVert\phi_i-\phi_j\rVert_2)\big]_{i,j=1}^{n}$ ($\Sigma$ 的对角元为 $0$，因为 $\sigma(0)=\lim_{d\to0}d^2\log d=0$)，记 $\mathbf P'$ 为 $n\times2$ 的浮动图像控制点坐标矩阵，则参数由线性方程组  
+记 $\Sigma=\big[\sigma(\lVert\phi_i-\phi_j\rVert_2)\big]_{i,j=1}^{n}$ ($\Sigma$ 的对角元为 $0$，因为 $\sigma(0)=\lim_{\rho\to0}\rho^2\log\rho=0$)，记 $\mathbf P'$ 为 $n\times2$ 的浮动图像控制点坐标矩阵，则参数由线性方程组  
 $$
 \begin{bmatrix}
 \Sigma & \mathbf P\\
@@ -380,7 +380,7 @@ $$
 $$
 一次解出.  
 "薄板"这个名字来自它的构造原理: 在所有经过这 $n$ 对控制点的内插函数里，薄板样条是**弯曲能**最小的那一个.  
-这个弯曲能就是 $1.6$ 节要用的正则项，区别在于 TPS 把它当作内插的构造原理，而 FFD 把它当作形变场的惩罚项.  
+这个弯曲能就是 $1.6$ 节要用的正则项，区别在于 TPS 把它当作内插的构造原理，而 FFD 把它当作位移场的惩罚项.  
 
 TPS 的两个代价也很清楚: 每个控制点都影响整幅图像，所以局部形变不好建模; 控制点一多，$\Sigma$ 变成大稠密矩阵，求解代价迅速上升.  
 
@@ -404,10 +404,10 @@ TPS 的两个代价也很清楚: 每个控制点都影响整幅图像，所以�
 | 主要代价 | 控制点多时求解昂贵 | 自由度多，需要正则化与多分辨率策略 |
 
 把二维图像看作一个网格图，每个网格交点是一个控制点.  
-设第 $r$ 维把图像划成 $n_r$ 个单元，单元宽 (格宽) 为 $h_r = W_r/n_r$，其中 $W_r$ 是该维的图像尺寸;  
+设第 $r$ 维把图像划成 $n_r$ 个单元，单元宽 (格宽) 为 $h_r$; $2$D 时 $h_1=n_{\mathrm{col}}/n_1$、$h_2=n_{\mathrm{row}}/n_2$;  
 锚点位置由一个固定格点给出:  
 $$
-\phi_{\mathbf i} = \mathbf o + \mathbf i\odot\mathbf h
+\phi_{\mathbf i} = \mathbf o + \mathbf i\odot\mathbf h.
 $$
 其中 $\mathbf o$ 是网格原点偏移，$\odot$ 是逐分量乘，而真正参与优化的是每个锚点上的**控制点位移** $\mathbf c_{\mathbf i}$.  
 图像中一点 $\mathbf x$ 的位移是周围 $4^d$ 个控制点位移的张量积加权和:  
@@ -415,7 +415,7 @@ $$
 T_\Phi(\mathbf x)=\mathbf x+\sum_{l_1=0}^{3}\dotsm\sum_{l_d=0}^{3}
 \Big[\prod_{r=1}^{d}B_{l_r}(u_r)\Big]\,\mathbf c_{\lfloor\mathbf x/\mathbf h\rfloor-\mathbf 1+\mathbf l},
 \qquad
-u_r=\frac{x_r}{h_r}-\Big\lfloor\frac{x_r}{h_r}\Big\rfloor
+u_r=\frac{x_r}{h_r}-\Big\lfloor\frac{x_r}{h_r}\Big\rfloor.
 $$
 其中 $\lfloor\cdot\rfloor$ 逐分量作用，$u_r\in[0,1)$ 是单元内的归一化坐标，$\mathbf l$ 是 $4^d$ 个 tap 的编号向量.  
 $3$D 时支撑是 $4\times4\times4=64$ 个控制点，$2$D 时是 $4\times4=16$ 个.  
@@ -425,13 +425,13 @@ $$
 B_0(t)=\frac{(1-t)^3}{6},\quad
 B_1(t)=\frac{3t^3-6t^2+4}{6},\quad
 B_2(t)=\frac{-3t^3+3t^2+3t+1}{6},\quad
-B_3(t)=\frac{t^3}{6}
+B_3(t)=\frac{t^3}{6}.
 $$
 它们满足两条恒等式:  
 $$
 \sum_{l=0}^{3}B_l(t)=1,
 \qquad
-\sum_{l=0}^{3}B_l(t)\,(l-1)=t
+\sum_{l=0}^{3}B_l(t)\,(l-1)=t.
 $$
 (实测误差均为 $2.2\times10^{-16}$.)  
 前一条给出**常值再现**: 整个控制网格取同一个位移 $\mathbf c_{\mathbf i}\equiv\mathbf c$ 时，位移场就是恒定的 $\mathbf c$，即一次纯平移.  
@@ -454,9 +454,9 @@ $$
 控制点位移的大小直接关系到折叠.  
 记位移界  
 $$
-\delta_{\mathbf c} := \max_{\mathbf i\in I_\Phi}\lVert\mathbf c_{\mathbf i}\rVert_\infty
+\delta_{\mathbf c} := \max_{\mathbf i\in I_\Phi}\lVert\mathbf c_{\mathbf i}\rVert_\infty.
 $$
-它有一个解析的**充分**条件: $\delta_{\mathbf c}<\kappa_d^{-1}h$ 时形变场处处 $\det\mathbf J_T>0$，不会折叠 (常数 $\kappa_d$ 见 $1.6$ 节).  
+它有一个解析的**充分**条件: $\delta_{\mathbf c}<\kappa_d^{-1}h$ 时位移场处处 $\det\mathbf J_T>0$，不会折叠 (常数 $\kappa_d$ 见 $1.6$ 节).  
 注意这是充分不必要条件: 超过这个界并不必然折叠，只是不再有保证; 折叠也可以由正则项直接罚掉.  
 FFD 的完整理论 —— 位移场与梯度的计算、弯曲能的离散化、多分辨率、微分同胚与单射性条件 —— 见第二部分.  
 
@@ -466,7 +466,7 @@ FFD 的完整理论 —— 位移场与梯度的计算、弯曲能的离散化�
 
 非线性变换也叫形变 (nonrigid, deformable) 变换，自由度很高，能贴合局部差异.  
 问题在于"什么样的形变是合理的"没有唯一答案:  
-一类做法建立生物力学模型去模拟组织的真实形变，另一类做法用简化的数学模型去估计形变场.  
+一类做法建立生物力学模型去模拟组织的真实形变，另一类做法用简化的数学模型去估计位移场.  
 常用模型汇总如下:  
 
 | 模型 | 思想 | 正则项 / 约束 | 特点 |
@@ -474,12 +474,12 @@ FFD 的完整理论 —— 位移场与梯度的计算、弯曲能的离散化�
 | 弹性 (elastic) | 把图像看作弹性体，外力与内力平衡 | 弹性势能 (Lamé 常数) | 适合小形变; 大位移下不成立 |
 | 粘性流体 (viscous fluid) | 用速度场随时间演化 | 流体力学方程 | 允许大形变; 计算贵 |
 | 扩散 (diffusion) | 直接对位移场求 Laplacian | $\lVert\nabla^2\mathbf u\rVert^2$ | 形式简单; 无物理对应 |
-| 曲率 (curvature) | 惩罚形变场的曲率 | $\lVert(\nabla^2)^2\mathbf u\rVert^2$ | 比扩散更光滑 |
+| 曲率 (curvature) | 惩罚位移场的曲率 | $\lVert(\nabla^2)^2\mathbf u\rVert^2$ | 比扩散更光滑 |
 | LDDMM (Large Deformation Diffeomorphic Metric Mapping) | 时变速度场 $+$ 流，求测地线 | 速度场的度量 | 数学完备; 天然保拓扑; 计算最贵 |
 | 生物力学模型 | 用组织的本构关系 | 材料参数 | 最真实; 需要标定，计算量大 |
 | 知识驱动 / 统计先验 | 用形状统计模型约束形变 | 形状先验 | 适合结构已知的解剖 |
 | 任务特定约束 | 刚性保持、体积保持、边界条件 | 显式约束 | 与具体临床问题绑定 |
-| 离散优化 | 把形变场离散成图，用图割求标签 | MRF 能量 | 与上述连续优化并列的路线 |
+| 离散优化 | 把位移场离散成图，用图割求标签 | MRF 能量 | 与上述连续优化并列的路线 |
 
 这些支线本文档不再展开.  
 选择 FFD 作为主题的理由不外乎几点: 它站在"参数化 $+$ 局部支撑 $+$ 规则网格"这一格，模型容易写清、容易实现，计算也足够高效;  
