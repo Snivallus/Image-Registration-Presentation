@@ -22,6 +22,8 @@
 │   └── img/                                # 正文插图副本 (源图在 materials/ 下)
 ├── materials/             # 老师提供的论文、课程笔记、作业代码
 │   ├── writing_guide.md                            # 中文文档撰写风格规范
+│   ├── notation_guide.md                           # 符号与术语规范 (正文以此为准)
+│   ├── presentation_requirement.md                 # 汇报要求 (逐条分解为三部分要点)
 │   ├── 1999_MI_FFD_by_Rueckert.pdf          		# NMI + FFD
 │   ├── 2000_Injectivity_FFDs.pdf            		# 单射性 / 折叠
 │   ├── 2001_Schnabel_multi-level FFD.pdf    		# 多分辨率
@@ -30,6 +32,7 @@
 │   ├── 2012_paragios_def_reg_survey.pdf     		# 形变配准综述
 │   ├── 庄吓海博士论文-4.2-registration-framework.pdf # 配准框架
 │   ├── 主题要求_Deform_FFD_Reg.pptx          		 # 汇报要求
+│   ├── reference/                           		# 论文转录 (md, 可检索) + 抽出的插图
 │   └── notes/                               		# 课程笔记 + 作业实现
 ├── lectures/              # edtrace "Python as slides": 讲代码
 │   ├── ffd_registration.py                  # FFD 内核 (纯 numpy; HTML demo 也用它)
