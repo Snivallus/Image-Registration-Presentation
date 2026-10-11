@@ -657,7 +657,7 @@ $$
 | 英文 | 中文 (采用) | 别名与出处 |
 |---|---|---|
 | registration | 配准 | 注册 (通用软件译法) |
-| rigid / affine registration | 刚性 / 仿射配准 | |
+| rigid / affine registration | 刚性 / 仿射配准 | 线性配准 (linear registration); **本文档不把这一族叫"线性变换"**, 类名一律用 仿射 |
 | non-rigid, deformable registration | 形变配准 | 非刚性配准、可变形配准、弹性配准. `1999` 标题用 nonrigid, `2013` 标题用 deformable |
 | free-form deformation (FFD) | 自由形变 | 自由形状变换 (笔记 $7.3.4$)、自由变形 |
 | transformation | 变换 | 映射 (mapping)、变形. 坐标层面用 变换, 图像层面用 重采样 |
