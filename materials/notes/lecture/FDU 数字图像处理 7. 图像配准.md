@@ -403,7 +403,7 @@ y_1 & \cdots & y_n\\
 \sigma(\lVert\phi_n-(x_1,y_1)\rVert_2) & \cdots & \sigma(\lVert\phi_n-(x_n,y_n)\rVert_2)
 \end{bmatrix}\\
 &=
-\mathbf{A}\mathbf{P} + \mathbf{B} \mathbf{\Sigma}
+\mathbf{A}\mathbf{P} + \mathbf{B} \mathbf{\Sigma}.
 \end{align}
 $$
 考虑到总参数量为 $2(n+3)$，故我们增加 $6$ 个方程以保证解的唯一性:
@@ -448,7 +448,7 @@ $$
 \mathbf P' & 0_{2\times 3}
 \end{bmatrix},
 $$
-求解上述线性方程组即可得到参数矩阵 $\mathbf{A}\in \mathbb R^{3\times 2}$ 和 $\mathrm{B}\in \mathbb R^{n\times 2}$.
+求解上述线性方程组即可得到参数矩阵 $\mathbf{A}\in \mathbb R^{2\times 3}$ 和 $\mathrm{B}\in \mathbb R^{2\times n}$.
 
 "薄板" 这个名字来自它的构造原理:  
 在所有经过这 $n$ 对控制点的内插函数里，薄板样条是**弯曲能**最小的那一个.    
