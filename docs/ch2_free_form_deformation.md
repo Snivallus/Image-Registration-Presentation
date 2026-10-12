@@ -79,7 +79,7 @@ J(\Phi) = \mathcal S\big(I_{\mathrm f},\,I_{\mathrm m}\circ T_\Phi\big)
 + \lambda\,\mathcal R(T_\Phi),
 $$
 其中 $\mathcal S$ 是相似度 (进目标函数时取负号，越小越对齐)，$\mathcal R$ 是正则项，$\lambda$ 是权重.  
-$\mathcal S$ 与 $\mathcal R$ 的具体选择就是 $2.2$ 节与 $2.3$ 节的分岔点.
+$\mathcal S$ 与 $\mathcal R$ 的具体选择是后续各节的岔路口.
 
 **解析梯度.**  
 下面把 $J$ 对控制点位移的导数一次推完.  

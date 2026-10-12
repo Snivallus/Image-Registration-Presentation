@@ -1,4 +1,4 @@
-"""Build the figures for part 2 (sections 2.1-2.6).
+"""Build the figures for chapter 2 (sections 2.1-2.5).
 
 Self-drawn panels use matplotlib; the rest are montages of the source figures in
 materials/reference/image/. Panel letters are white with a black stroke, matching
@@ -109,7 +109,7 @@ def fig_bspline():
 
 
 # ----------------------------------------------------------------- source montages
-def fig_21_tables():
+def fig_2_1_comparison():
     im = Image.open(SRC / "1999_rueckert"
                     / "table_01_02_registration_error_and_radiologist_ranking.png")
     im = im.convert("RGB")
@@ -120,11 +120,11 @@ def fig_21_tables():
     panel_letter(left, "(a)")
     panel_letter(right, "(a)")
     out = hstack([left, right], gap=24)
-    out.save(OUT / "fig2_2_tables.png")
-    print(f"wrote fig2_2_tables.png {out.size}")
+    out.save(OUT / "fig2_1_metric_comparison.png")
+    print(f"wrote fig2_1_metric_comparison.png {out.size}")
 
 
-def fig_23_optimization():
+def fig_2_2_optimization():
     names = ["fig_07a_ssd_versus_iterations.jpg", "fig_07b_ssd_versus_time.jpg",
              "fig_07c_warping_index_versus_iterations.jpg",
              "fig_07d_warping_index_versus_time.jpg"]
@@ -138,19 +138,19 @@ def fig_23_optimization():
     out = Image.new("RGB", (w, top.height + bot.height + 14), "white")
     out.paste(top, ((w - top.width) // 2, 0))
     out.paste(bot, ((w - bot.width) // 2, top.height + 14))
-    out.save(OUT / "fig2_3_optimization.png")
-    print(f"wrote fig2_3_optimization.png {out.size}")
+    out.save(OUT / "fig2_2_optimization.png")
+    print(f"wrote fig2_2_optimization.png {out.size}")
 
 
-def fig_25_active_passive():
+def fig_2_4_active_passive():
     im = Image.open(SRC / "2001_schnabel"
                     / "fig_02_active_passive_control_points.jpg").convert("RGB")
     im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
-    im.save(OUT / "fig2_5_active_passive.png")
-    print(f"wrote fig2_5_active_passive.png {im.size}")
+    im.save(OUT / "fig2_4_active_passive.png")
+    print(f"wrote fig2_4_active_passive.png {im.size}")
 
 
-def fig_25_uniform_vs_nonuniform():
+def fig_2_4_uniform_vs_nonuniform():
     a = Image.open(SRC / "2001_schnabel"
                    / "fig_06d_uniform_nonrigid_10_5mm_roi.jpg").convert("RGB")
     b = Image.open(SRC / "2001_schnabel"
@@ -158,11 +158,11 @@ def fig_25_uniform_vs_nonuniform():
     panel_letter(a, "(a)")
     panel_letter(b, "(b)")
     out = hstack([a, b], gap=16)
-    out.save(OUT / "fig2_5_uniform_vs_nonuniform.png")
-    print(f"wrote fig2_5_uniform_vs_nonuniform.png {out.size}")
+    out.save(OUT / "fig2_4_uniform_vs_nonuniform.png")
+    print(f"wrote fig2_4_uniform_vs_nonuniform.png {out.size}")
 
 
-def fig_26_deformations():
+def fig_2_5_deformations():
     names = [("fig_02a_deformation_method_a_folding.jpg", "(a)"),
              ("fig_02b_deformation_method_b.jpg", "(b)"),
              ("fig_02c_deformation_method_c.jpg", "(c)")]
@@ -172,22 +172,22 @@ def fig_26_deformations():
         panel_letter(im, s)
         ims.append(im)
     out = hstack(ims, gap=14)
-    out.save(OUT / "fig2_6_deformations.png")
-    print(f"wrote fig2_6_deformations.png {out.size}")
+    out.save(OUT / "fig2_5_deformations.png")
+    print(f"wrote fig2_5_deformations.png {out.size}")
 
 
-def fig_26_similarity_index():
+def fig_2_5_similarity_index():
     im = Image.open(SRC / "2006_rueckert"
                     / "fig_03_similarity_index_chart.jpg").convert("RGB")
-    im.save(OUT / "fig2_6_similarity_index.png")
-    print(f"wrote fig2_6_similarity_index.png {im.size}")
+    im.save(OUT / "fig2_5_similarity_index.png")
+    print(f"wrote fig2_5_similarity_index.png {im.size}")
 
 
 if __name__ == "__main__":
     fig_bspline()
-    fig_21_tables()
-    fig_23_optimization()
-    fig_25_active_passive()
-    fig_25_uniform_vs_nonuniform()
-    fig_26_deformations()
-    fig_26_similarity_index()
+    fig_2_1_comparison()
+    fig_2_2_optimization()
+    fig_2_4_active_passive()
+    fig_2_4_uniform_vs_nonuniform()
+    fig_2_5_deformations()
+    fig_2_5_similarity_index()
