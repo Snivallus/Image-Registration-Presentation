@@ -427,11 +427,12 @@ $$
 | $\mathbf T_{\mathrm{local}}$ | 局部 FFD 部分, 式 (3) | $\mathbf u_{\mathrm{FFD}}$ | **逆** | 求和对象是控制点**位置**, 与式 (2) 的绝对仿射映射相加, 只有当作位移才量纲自洽 |
 | $\theta_{11}\dots\theta_{34}$ | $12$ 个仿射自由度 | $\Theta$ | 换名 | |
 | $\Omega$ | 图像域 $\{(x,y,z)\mid 0\le x<X,\dots\}$ | $\Omega$ | = | |
-| $n_x\times n_y\times n_z$ | 行 $41$ 说是控制点**个数**; 行 $47$ 却当**格宽**用 | $\mathbf m$ 与 $\mathbf h$ | 换名 | **同一符号两种含义**; 行 $47$ 的 $n_x$ 对应本文件的 $h$; 行 $41$ "uniform spacing" 后的格宽符号在转录中丢失 |
+| $n_x\times n_y\times n_z$ | 行 $41$ 说是控制点**个数**; 行 $47$ 却当**格宽**的分母用 | $\mathbf m$ 与 $\mathbf h$ | 换名 | 转录把两处的 $\delta$ 都误显示成 $n_x,n_y,n_z$; 核对 PDF 后: 行 $41$ 的 $n_x\times n_y\times n_z$ 确为控制点个数, 行 $47$ 的 $\lfloor x/\delta\rfloor-1$ 与 $u=x/\delta-\lfloor x/\delta\rfloor$ 用的是**格宽** $\delta$ |
+| $\delta$ (行 $41$ 的 `uniform spacing`) | 控制点**格宽** | $\mathbf h$ | 换名 | **跨论文陷阱**: 同一字母在 `2000` 是位移**界** $\delta_{\mathbf c}$ (见 $4.2$ 节), 在 `2006` 是逐轴位移最大值; 本文件的格宽一律写 $\mathbf h$ |
 | $\phi_{i,j,k}$ | 控制点 (该文按绝对位置用) | $\phi_{\mathbf i}+\mathbf c_{\mathbf i}$ | 换名 | 本文件拆成固定锚点与位移 |
 | $B_l(u)$ | 三次 B 样条基 | $B_l(u_r)$ | = | |
 | $u,v,w$ | 单元内归一化坐标 | $u_1,u_2,u_3$ | 换名 | |
-| $i,j,k$ (行 $47$) | 所在单元的左下控制点索引 $\lfloor x/n_x\rfloor-1$ | $\mathbf i$ | = | 须按 $1.1$/$1.4$ 节的 $0$ 基与外扩网格换算 |
+| $i,j,k$ (行 $47$) | 所在单元的左下控制点索引 $\lfloor x/\delta\rfloor-1$ | $\mathbf i$ | = | 须按 $1.1$/$1.4$ 节的 $0$ 基与外扩网格换算 |
 | $\Phi^1,\dots,\Phi^L$ | 各层控制点网格 | $\Phi^1,\dots,\Phi^L$ | = | |
 | $L$ | 分辨率层数 | $L$ | = | |
 | $\mathcal C_{\mathrm{smooth}}$ | 光滑项 $=$ $3$D 弯曲能 | $\mathcal R_{\mathrm{bend}}$ | 换名 | |
@@ -471,7 +472,7 @@ $$
 | $S_2(\mathbf c,\delta)$ / $S_3$ | 位移有界时可取到的 Jacobian 行向量区域 | 无 | 仅该论文 | |
 | $BS,BD,BP,BC$ | $2$D 的矩形 / 旋转方形 / 多边形 / 圆形包围区域 | 无 | 仅该论文 | |
 | $BTS,BTD,BTX,BTY,BTZ,BTO,BTP,BSP$ | $3$D 的各类包围区域 | 无 | 仅该论文 | |
-| $\delta$ | 控制点位移**界** ($\lvert\delta_{ij}\rvert\le\delta$) | $\delta_{\mathbf c}$ | 换名 | **该文 $\delta$ 不是格宽** |
+| $\delta$ (行 $106$、行 $323$ 等) | 控制点位移**界** ($\lvert\delta_{ij}\rvert\le\delta$) | $\delta_{\mathbf c}$ | 换名 | **该文 $\delta$ 不是格宽**; 与 $4.1$ 节 `1999` 的格宽 $\delta$ 同字母反义, 正文引用时两者都不得照抄 |
 | $\delta_x,\delta_y(,\delta_z)$ | 逐轴位移最大值 $\max\lvert\Delta x_{ij}\rvert$ 等 | $\delta_{\mathbf c}$ 的分量 | 换名 | 本文件不用 "$\delta+$轴" 写法, 见 $1.6$ 节 |
 | $K_2,K_3$ | 逐轴条件的常数 | $\kappa_2,\kappa_3$ | 换名 | 数值见第 3 节 |
 | $A_2,A_3$ | 球形条件的常数 | $\varkappa_2,\varkappa_3$ | 换名 | 数值见第 3 节 |
