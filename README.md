@@ -17,10 +17,11 @@
 ```bash
 医学影像分析与应用/
 ├── README.md              # 本文件: 整体规划、环境、运行方式
-├── docs/                  # 理论文档: 配准框架 + FFD
-│   ├── registration_theory.md              # 正文 (第一、二部分已完成)
-│   ├── img/                                # 正文插图副本 (源图在 materials/ 下)
-│   └── make_fig2.py                        # 第二部分插图的生成脚本 (自绘 + 拼版)
+├── docs/                  # 理论文档: 配准框架 + FFD, 按章分文件
+│   ├── ch1_registration_basics.md          # 第一章 基础知识 (已完成, 本仓库维护)
+│   ├── ch2_free_form_deformation.md        # 第二章 自由形变 (交给他人撰写)
+│   ├── img/                                # 各章插图副本 (源图在 materials/ 下)
+│   └── make_fig2.py                        # 第二章插图的生成脚本 (自绘 + 拼版)
 ├── materials/             # 老师提供的论文、课程笔记、作业代码
 │   ├── writing_guide.md                            # 中文文档撰写风格规范
 │   ├── notation_guide.md                           # 符号与术语规范 (正文以此为准)
@@ -65,7 +66,9 @@
 
 ### 2.2 章节规划
 
-理论文档 `docs/registration_theory.md` 的第一部分 (基础知识) 已定下 $8$ 节:
+理论文档按章分成两个文件: 第一章 `docs/ch1_registration_basics.md` (本仓库维护)，第二章 `docs/ch2_free_form_deformation.md` (交给他人撰写).
+
+第一章 (基础知识) 已定下 $8$ 节:
 
 | 节 | 内容 |
 |---|---|
@@ -78,7 +81,7 @@
 | 1.7 | 优化: 梯度下降 / Powell / 多分辨率 |
 | 1.8 | 小结与接口 |
 
-第二部分 (FFD 的完整理论) 已定下 $6$ 节加一节小结:
+第二章 (自由形变) 目前只写完 $2.1$ 节; 其余小节按下表规划:
 
 | 节 | 内容 |
 |---|---|
