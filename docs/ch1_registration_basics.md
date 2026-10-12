@@ -390,14 +390,59 @@ RBF 的特点是**点控制 $+$ 全局影响 $+$ 控制点可任意配置**: 每
 
 **薄板样条** (thin-plate spline, TPS) 是 RBF 里最常用的一种，取核函数  
 $$
-\sigma(\rho) := \rho^2\log\rho.
+\sigma(d) := d^2\log(d),
 $$
-给定固定图像上的 $n$ 个控制点 $\phi_1,\dots,\phi_n$ 与浮动图像上的对应控制点 $\phi_1',\dots,\phi_n'$，内插函数写成  
+其中 $d$ 代表像素点与控制点之间的某种距离.  
+当 $d\to 0$ 时，我们有 $\sigma(d)\to 0$ 成立.
+
+给定固定图像上的 $n$ 个控制点 $\phi_1,\dots,\phi_n$ 与浮动图像上的对应控制点 $\phi_1',\dots,\phi_n'$，内插函数写成
 $$
 \begin{align}
 T(x,y)
-&= \mathbf A^{\mathrm T}\begin{bmatrix}x\\ y\\ 1\end{bmatrix}
-+ \mathbf B^{\mathrm T}
+&=
+\begin{bmatrix}
+t_1\\
+t_2
+\end{bmatrix}
+= 
+\begin{bmatrix}
+a_{11} & a_{21} & a_{31}\\
+a_{12} & a_{22} & a_{32}
+\end{bmatrix}
+\begin{bmatrix}
+x\\
+y\\
+1
+\end{bmatrix} 
++
+\sum_{i=1}^n 
+\begin{bmatrix}
+b_{i1}\\
+b_{i2}
+\end{bmatrix} \sigma(\|\phi_i - (x,y)\|_2)\\
+&=
+\begin{bmatrix}
+a_{11} & a_{21} & a_{31}\\
+a_{12} & a_{22} & a_{32}
+\end{bmatrix}
+\begin{bmatrix}
+x\\
+y\\
+1
+\end{bmatrix}
++
+\begin{bmatrix}
+b_{11} & \cdots & b_{n1}\\
+b_{12} & \cdots & b_{n2}\\
+\end{bmatrix}
+\begin{bmatrix}
+\sigma(\|\phi_1 - (x,y)\|_2)\\
+\vdots\\
+\sigma(\|\phi_n - (x,y)\|_2)
+\end{bmatrix}\\
+&= 
+\mathbf A\begin{bmatrix}x\\ y\\ 1\end{bmatrix}
++ \mathbf B
 \begin{bmatrix}
 \sigma(\lVert\phi_1-(x,y)\rVert_2)\\
 \vdots\\
@@ -405,37 +450,91 @@ T(x,y)
 \end{bmatrix},
 \end{align}
 $$
-其中 $\mathbf A\in\mathbb R^{3\times2}$，$\mathbf B\in\mathbb R^{n\times2}$，一共 $2(n+3)$ 个参数.  
-$n$ 对控制点的完全重合要求给出 $2n$ 个方程，还差 $6$ 个，于是补上正交条件  
+其中 $\mathbf A\in\mathbb R^{2\times3}$，$\mathbf B\in\mathbb R^{2\times n}$，一共 $2(n+3)$ 个参数.
+
+因为薄板样条要求目标图像的控制点和源图像的控制点完全重合，  
+所以目标图像和源图像的 $n$ 对控制点 $(\phi_1,\phi_1'),\dots,(\phi_n,\phi_n')$ 的对应可以提供 $2n$ 个方程:
 $$
-\mathbf B^{\mathrm T}\mathbf P = 0_{2\times3},\qquad
-\mathbf P=
+\begin{align}
+\mathbf{P}'
+&=
 \begin{bmatrix}
-x_1 & y_1 & 1\\
-\vdots & \vdots & \vdots\\
-x_n & y_n & 1
-\end{bmatrix}\in\mathbb R^{n\times3}.
-$$
-记 $\Sigma=\big[\sigma(\lVert\phi_i-\phi_j\rVert_2)\big]_{i,j=1}^{n}$ ($\Sigma$ 的对角元为 $0$，因为 $\sigma(0)=\lim_{\rho\to0}\rho^2\log\rho=0$)，  
-记 $\mathbf P'$ 为 $n\times2$ 的浮动图像控制点坐标矩阵，则参数由线性方程组  
-$$
+x_1' & \cdots & x_{n}'\\
+y_1' & \cdots & y_{n}'
+\end{bmatrix}\\
+&=
 \begin{bmatrix}
-\Sigma & \mathbf P\\
-\mathbf P^{\mathrm T} & 0_{3\times3}
+T(x_1,y_1) & \dotsm & T(x_n,y_n)
+\end{bmatrix}\\
+&=
+\mathbf A
+\begin{bmatrix}
+x_1 & \cdots & x_n\\ 
+y_1 & \cdots & y_n\\ 
+1 & \cdots & 1
 \end{bmatrix}
-\begin{bmatrix}\mathbf B\\ \mathbf A\end{bmatrix}
-=
-\begin{bmatrix}\mathbf P'\\ 0_{3\times2}\end{bmatrix},
++ \mathbf B
+\begin{bmatrix}
+\sigma(\lVert\phi_1-(x_1,y_1)\rVert_2) & \cdots & \sigma(\lVert\phi_1-(x_n,y_n)\rVert_2)\\
+\vdots & & \vdots\\
+\sigma(\lVert\phi_n-(x_1,y_1)\rVert_2) & \cdots & \sigma(\lVert\phi_n-(x_n,y_n)\rVert_2)
+\end{bmatrix}\\
+&=
+\mathbf{A}\mathbf{P} + \mathbf{B} \mathbf{\Sigma}
+\end{align}
 $$
-一次解出.  
+考虑到总参数量为 $2(n+3)$，故我们增加 $6$ 个方程以保证解的唯一性:
+$$
+\begin{align}
+\mathbf B\mathbf P^\top
+&= 
+\begin{bmatrix}
+b_{11} & \cdots & b_{n1}\\
+b_{12} & \cdots & b_{n2}\\
+\end{bmatrix}
+\begin{bmatrix}
+x_1 & \cdots & x_n\\ 
+y_1 & \cdots & y_n\\ 
+1 & \cdots & 1
+\end{bmatrix}^\top\\
+&=
+\begin{bmatrix}
+\sum_{i=1}^n b_{i1} x_i & \sum_{i=1}^n b_{i1} y_i & \sum_{i=1}^n b_{i1} \\
+\sum_{i=1}^n b_{i2} x_i & \sum_{i=1}^n b_{i2} y_i & \sum_{i=1}^n b_{i2}
+\end{bmatrix}\\
+&=
+\begin{bmatrix}
+0 & 0 & 0\\
+0 & 0 & 0
+\end{bmatrix}\\
+&=
+0_{2\times 3}.
+\end{align}
+$$
+于是我们得到以下线性方程组:  
+$$
+\begin{bmatrix}
+\mathbf{A} & \mathbf{B}
+\end{bmatrix}
+\begin{bmatrix}
+\mathbf{P} & 0_{3\times 3}\\
+\mathbf{\Sigma} & \mathbf{P}^\top
+\end{bmatrix}
+=
+\begin{bmatrix}
+\mathbf P' & 0_{2\times 3}
+\end{bmatrix},
+$$
+求解上述线性方程组即可得到参数矩阵 $\mathbf{A}\in \mathbb R^{3\times 2}$ 和 $\mathrm{B}\in \mathbb R^{n\times 2}$.
+
 "薄板" 这个名字来自它的构造原理:  
 在所有经过这 $n$ 对控制点的内插函数里，薄板样条是**弯曲能**最小的那一个.  
 这个弯曲能就是第 $6$ 节要用的正则项，  
-区别在于 TPS 把它当作内插的构造原理，而 FFD 把它当作位移场的惩罚项.  
+区别在于 TPS 把它当作内插的构造原理，而 FFD 把它当作位移场的惩罚项.
 
 TPS 的两个代价也很清楚:  
 每个控制点都影响整幅图像，所以局部形变不好建模;  
-控制点一多，$\Sigma$ 变成大稠密矩阵，求解代价迅速上升.  
+控制点一多，$\mathbf{\Sigma}$ 变成大稠密矩阵，求解代价迅速上升.
 
 
 

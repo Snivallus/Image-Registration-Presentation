@@ -302,7 +302,23 @@ $$
 \sigma(d):= d^2 \log(d)
 $$
 其中 $d$ 代表像素点与控制点之间的某种距离.  
-基于薄板样条的插值函数即为:  
+
+**径向基函数** (radial basis function, RBF) 样条是最直接的一类:  
+位移由若干个只依赖距离的核函数叠加而成，  
+$$
+T(\mathbf x) = \sum_{i=1}^{n}\mathbf b_i\,\sigma\big(\lVert\mathbf x-\mathbf p_i\rVert_2\big) + \big(\mathbf A\mathbf x+\mathbf t\big).
+$$
+最后那个仿射部分是为了让整体趋势也能被表达.  
+RBF 的特点是**点控制 $+$ 全局影响 $+$ 控制点可任意配置**: 每个控制点的移动都会影响整幅图像.  
+
+**薄板样条** (thin-plate spline, TPS) 是 RBF 里最常用的一种，取核函数  
+$$
+\sigma(d) := d^2\log(d),
+$$
+其中 $d$ 代表像素点与控制点之间的某种距离.  
+当 $d\to 0$ 时，我们有 $\sigma(d)\to 0$ 成立.
+
+给定固定图像上的 $n$ 个控制点 $\phi_1,\dots,\phi_n$ 与浮动图像上的对应控制点 $\phi_1',\dots,\phi_n'$，内插函数写成
 $$
 \begin{align}
 T(x,y)
@@ -313,10 +329,9 @@ t_2
 \end{bmatrix}
 = 
 \begin{bmatrix}
-a_{11} & a_{12}\\
-a_{21} & a_{22}\\
-a_{31} & a_{32}
-\end{bmatrix}^{\mathrm T}
+a_{11} & a_{21} & a_{31}\\
+a_{12} & a_{22} & a_{32}
+\end{bmatrix}
 \begin{bmatrix}
 x\\
 y\\
@@ -330,10 +345,9 @@ b_{i2}
 \end{bmatrix} \sigma(\|\phi_i - (x,y)\|_2)\\
 &=
 \begin{bmatrix}
-a_{11} & a_{12}\\
-a_{21} & a_{22}\\
-a_{31} & a_{32}
-\end{bmatrix}^{\mathrm T}
+a_{11} & a_{21} & a_{31}\\
+a_{12} & a_{22} & a_{32}
+\end{bmatrix}
 \begin{bmatrix}
 x\\
 y\\
@@ -341,99 +355,106 @@ y\\
 \end{bmatrix}
 +
 \begin{bmatrix}
-b_{11} & b_{12}\\
-\vdots & \vdots\\
-b_{n1} & b_{n2}
-\end{bmatrix}^{\mathrm T}
+b_{11} & \cdots & b_{n1}\\
+b_{12} & \cdots & b_{n2}\\
+\end{bmatrix}
 \begin{bmatrix}
 \sigma(\|\phi_1 - (x,y)\|_2)\\
 \vdots\\
 \sigma(\|\phi_n - (x,y)\|_2)
 \end{bmatrix}\\
-&=
-A^{\mathrm T} 
+&= 
+\mathbf A\begin{bmatrix}x\\ y\\ 1\end{bmatrix}
++ \mathbf B
 \begin{bmatrix}
-x\\
-y\\
-1
-\end{bmatrix}
-+
-B^{\mathrm T} \begin{bmatrix}
-\sigma(\|\phi_1 - (x,y)\|_2)\\
+\sigma(\lVert\phi_1-(x,y)\rVert_2)\\
 \vdots\\
-\sigma(\|\phi_n - (x,y)\|_2)
-\end{bmatrix}
+\sigma(\lVert\phi_n-(x,y)\rVert_2)
+\end{bmatrix},
 \end{align}
 $$
-其中 $A\in \mathbb R^{3\times 2}$ 和 $B\in \mathbb R^{n\times 2}$ 为参数矩阵，共计 $2(n+3)$ 个参数.  
-目标图像和源图像的 $n$ 对控制点 $(\phi_1,\phi_1'),\dots,(\phi_n,\phi_n')$ 的对应可以提供 $2n$ 个方程.  
-(这是因为薄板样条要求目标图像的控制点和源图像的控制点完全重合)  
+其中 $\mathbf A\in\mathbb R^{2\times3}$，$\mathbf B\in\mathbb R^{2\times n}$，一共 $2(n+3)$ 个参数.
+
+因为薄板样条要求目标图像的控制点和源图像的控制点完全重合，  
+所以目标图像和源图像的 $n$ 对控制点 $(\phi_1,\phi_1'),\dots,(\phi_n,\phi_n')$ 的对应可以提供 $2n$ 个方程:
+$$
+\begin{align}
+\mathbf{P}'
+&=
+\begin{bmatrix}
+x_1' & \cdots & x_{n}'\\
+y_1' & \cdots & y_{n}'
+\end{bmatrix}\\
+&=
+\begin{bmatrix}
+T(x_1,y_1) & \dotsm & T(x_n,y_n)
+\end{bmatrix}\\
+&=
+\mathbf A
+\begin{bmatrix}
+x_1 & \cdots & x_n\\ 
+y_1 & \cdots & y_n\\ 
+1 & \cdots & 1
+\end{bmatrix}
++ \mathbf B
+\begin{bmatrix}
+\sigma(\lVert\phi_1-(x_1,y_1)\rVert_2) & \cdots & \sigma(\lVert\phi_1-(x_n,y_n)\rVert_2)\\
+\vdots & & \vdots\\
+\sigma(\lVert\phi_n-(x_1,y_1)\rVert_2) & \cdots & \sigma(\lVert\phi_n-(x_n,y_n)\rVert_2)
+\end{bmatrix}\\
+&=
+\mathbf{A}\mathbf{P} + \mathbf{B} \mathbf{\Sigma}
+\end{align}
+$$
 考虑到总参数量为 $2(n+3)$，故我们增加 $6$ 个方程以保证解的唯一性:
 $$
-B^{\mathrm T}\Phi = \begin{bmatrix}
-b_{11} & b_{12}\\
-\vdots & \vdots\\
-b_{n1} & b_{n2}
-\end{bmatrix}^{\mathrm T}
+\begin{align}
+\mathbf B\mathbf P^\top
+&= 
 \begin{bmatrix}
-x_1 & y_1 & 1\\
-\vdots & \vdots & \vdots\\
-x_n & y_n & 1
+b_{11} & \cdots & b_{n1}\\
+b_{12} & \cdots & b_{n2}\\
 \end{bmatrix}
-=
+\begin{bmatrix}
+x_1 & \cdots & x_n\\ 
+y_1 & \cdots & y_n\\ 
+1 & \cdots & 1
+\end{bmatrix}^\top\\
+&=
 \begin{bmatrix}
 \sum_{i=1}^n b_{i1} x_i & \sum_{i=1}^n b_{i1} y_i & \sum_{i=1}^n b_{i1} \\
 \sum_{i=1}^n b_{i2} x_i & \sum_{i=1}^n b_{i2} y_i & \sum_{i=1}^n b_{i2}
-\end{bmatrix}
-=
+\end{bmatrix}\\
+&=
 \begin{bmatrix}
 0 & 0 & 0\\
 0 & 0 & 0
+\end{bmatrix}\\
+&=
+0_{2\times 3}.
+\end{align}
+$$
+于是我们得到以下线性方程组:  
+$$
+\begin{bmatrix}
+\mathbf{A} & \mathbf{B}
+\end{bmatrix}
+\begin{bmatrix}
+\mathbf{P} & 0_{3\times 3}\\
+\mathbf{\Sigma} & \mathbf{P}^\top
 \end{bmatrix}
 =
-0_{2\times 3}
-$$
-我们记:  
-$$
-\Phi = 
 \begin{bmatrix}
-x_1 & y_1 & 1\\
-\vdots & \vdots & \vdots\\
-x_n & y_n & 1
-\end{bmatrix}\in \mathbb R^{n\times 3}
-\quad
-\\
-\Phi’=
-\begin{bmatrix}
-x_1' & y_1' \\
-\vdots & \vdots \\
-x_n' & y_n' 
-\end{bmatrix}\in \mathbb R^{n\times 3}\\
+\mathbf P' & 0_{2\times 3}
+\end{bmatrix},
+$$
+求解上述线性方程组即可得到参数矩阵 $\mathbf{A}\in \mathbb R^{3\times 2}$ 和 $\mathrm{B}\in \mathbb R^{n\times 2}$.
 
-\Sigma=[\sigma(\|\phi_i - \phi_j\|_2)]_{i,j=1}^n = 
-\begin{bmatrix}
-\sigma(\|\phi_1 - \phi_1\|_2) & \dotsm & \sigma(\|\phi_1 - \phi_n\|_2)\\
-\vdots &  & \vdots\\
-\sigma(\|\phi_n - \phi_1\|_2) & \dotsm & \sigma(\|\phi_n - \phi_n\|_2)
-\end{bmatrix}\in \mathbb R^{n\times n}
-$$
-(注意: $\Sigma$ 的对角元均为 $0$，因为 $\sigma(0) = \lim_{d\to 0}d^2\log(d) = 0$)  
-则可得到以下线性方程组:  
-$$
-\begin{bmatrix}
-\Sigma & \Phi\\
-\Phi^{\mathrm T} & 0_{3\times 3}
-\end{bmatrix}
-\begin{bmatrix}
-B\\
-A
-\end{bmatrix} = 
-\begin{bmatrix}
-\Phi'\\
-0_{3\times 2}
-\end{bmatrix}
-$$
-求解上述线性方程组即可得到参数矩阵 $A\in \mathbb R^{3\times 2}$ 和 $B\in \mathbb R^{n\times 2}$ 
+"薄板" 这个名字来自它的构造原理:  
+在所有经过这 $n$ 对控制点的内插函数里，薄板样条是**弯曲能**最小的那一个.    
+其代价也很清楚:  
+每个控制点都影响整幅图像，所以局部形变不好建模;  
+控制点一多，$\mathbf{\Sigma}$ 变成大稠密矩阵，求解代价迅速上升.
 
 
 
