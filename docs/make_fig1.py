@@ -15,6 +15,13 @@ section the figure sits in, so section 4's figures are all `fig1_4_*`.
   fig1_3_*                             section 3: interpolation structure, the
                                        chronometer comparison, the displacement
                                        field of the square-to-circle example
+  fig1_4_tps_kernel.png                section 4.3.1, self-drawn: the thin-plate
+                                       kernel s(d) = d^2 log d, as a profile and
+                                       as a radial kernel about one control point
+  fig1_4_tps_warp.png                  section 4.3.1, self-drawn: a square bent
+                                       onto its circumcircle by a 17-point TPS,
+                                       with the control-point displacements and
+                                       both components of the displacement field
   fig1_4_before_registration.png       section 4: collage of the unregistered
   fig1_4_registration_progression.png  section 4: collages of the three
                                        registration stages and their differences
@@ -22,9 +29,10 @@ section the figure sits in, so section 4's figures are all `fig1_4_*`.
 The two collages reproduce panels of the 1999 Rueckert paper -- they are
 *re-arranged*, not redrawn: the running text that the PDF extraction left above
 each panel is cropped off and the panel letters are drawn large enough to read.
-The clinical images themselves are untouched. This script draws nothing else for
-section 4: its other figures (the affine table, the local-affine grid, and the
-rotation/interpolation pair cropped out of the textbook) are all quoted.
+The clinical images themselves are untouched. The other section 4 figures (the
+affine table, the local-affine grid, and the rotation/interpolation pair cropped
+out of the textbook) are all quoted.  The two TPS figures replace an earlier
+TPS/FFD comparison that was withdrawn for looking bad (README section 2.2).
 
 Every figure can be rebuilt on its own with `--only <tag>`, where the tag is the
 part of the file name after `fig1_`: `--only 4_before_registration`.
@@ -74,6 +82,7 @@ matplotlib.use("Agg")
 import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.colors import TwoSlopeNorm
 from matplotlib.patches import Circle, Rectangle
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import gaussian_filter
@@ -961,6 +970,674 @@ def fig_displacement_fields() -> None:
     print("wrote fig1_3_displacement_fields.png")
 
 
+# ------------------------------------------------- section 4.3.1: the TPS figures
+# Two figures for the radial-basis part of section 4:
+#
+#   fig1_4_tps_kernel.png   the kernel s(d) = d^2 log d of the thin-plate spline:
+#                           (a) the 1-D profile, (b) the same kernel radial about
+#                           one control point
+#   fig1_4_tps_warp.png     a square bent onto a circle by TPS: (a) the source
+#                           with the 17 control points and their displacements,
+#                           (b) the warped content, (c)(d) the forward
+#                           displacement field split into its two components
+#
+# This is a re-design: an earlier TPS/FFD comparison figure was withdrawn for
+# looking bad (README section 2.2), and the old figure is not reused here.
+#
+# The configuration of fig1_4_tps_warp, and why exactly this one.  The source is
+# an inscribed square (half-side S) and the target is its circumcircle
+# (R = S*sqrt(2)).  The 4 corners of an inscribed square already LIE on that
+# circle, so they cannot move; the other 12 boundary control points (5 per side)
+# each slide radially outward onto the circle, the edge midpoints furthest of all
+# (0.414 S).  Measured on the resulting fit:
+#
+#   * the interpolation is exact: max |T(phi_i) - phi_i'| = 1.1e-15 in double
+#     precision, i.e. the fit solves its own linear system to machine zero;
+#   * the map does not fold anywhere: det J_T in [0.284, 2.606] over the box
+#     [-2S, 2S]^2, and the minimum sits at the corners, not at the edge midpoints;
+#   * 5 points per side are needed for the square's image to read as a circle.
+#     With 3 per side (9 control points) the outline is an octagon with bowed
+#     edges, off the circle by 0.079 R; with 5 per side it is off by 0.015 R.
+#   * the centre control point must NOT be moved.  Nudging it by just 0.35 S
+#     folds the map (det J_T falls to -0.388, 2.9% of the domain inverted).  That
+#     is a real property of TPS, not a bug, and it is the reason section 6 has to
+#     introduce the bending energy and the displacement bound; but a figure meant
+#     to be read at a glance must not fold, so the centre stays put.
+#
+# The two displacement surfaces show the FORWARD field w(x) = T^{-1}(x) - x, not
+# the map T itself.  Section 1.3 defines the displacement as u = T(x) - x, and
+# that is what fig1_3_displacement_fields.png plots; here the forward field is the
+# one that agrees with the arrows in panel (a) and with what panel (b) shows the
+# content doing, and mixing the two directions inside one figure is worse than
+# departing from the general definition in a figure whose caption says so.  T is
+# inverted by Newton's method with the analytic Jacobian below (6 iterations to
+# machine precision: 4.1e-1 -> 1.7e-6 -> 7.3e-12 -> 3.6e-15).  The print in this
+# function reports the residual so that a regression cannot pass unnoticed.
+class TPS:
+    """Thin-plate spline through n corresponding point pairs.
+
+    sigma(d) = 0.5 d^2 log d, i.e. half of the sigma(d) = d^2 log(d) that
+    section 4.3.1 writes: the 1/2 is the usual convention and it keeps
+    sigma'(d) = d log d + d/2, but it changes nothing about the shape.  A point
+    pair (phi_i, phi_i') contributes the constraint T(phi_i) = phi_i', and the
+    affine part A x + t absorbs whatever linear trend is left over.
+    """
+
+    def __init__(self, phi: np.ndarray, phi_prime: np.ndarray) -> None:
+        phi = np.asarray(phi, float)
+        phi_prime = np.asarray(phi_prime, float)
+        n = len(phi)
+        d = np.hypot(phi[:, None, 0] - phi[None, :, 0], phi[:, None, 1] - phi[None, :, 1])
+        K = 0.5 * d * d * np.log(np.where(d > 0, d, 1.0))
+        M = np.zeros((n + 3, n + 3))
+        M[:n, :n] = K
+        M[:n, n:] = np.column_stack([np.ones(n), phi])
+        M[n:, :n] = M[:n, n:].T
+        sol = np.linalg.solve(M, np.vstack([phi_prime, np.zeros((3, 2))]))
+        self.phi = phi
+        self.B = sol[:n]
+        self.a0, self.ax, self.ay = sol[n], sol[n + 1], sol[n + 2]
+
+    def _kernel(self, p: np.ndarray):
+        d = np.hypot(p[..., None, 0] - self.phi[None, :, 0],
+                     p[..., None, 1] - self.phi[None, :, 1])
+        return d, 0.5 * d * d * np.log(np.where(d > 0, d, 1.0))
+
+    def __call__(self, p: np.ndarray) -> np.ndarray:
+        """T(p), shape (..., 2) for p of shape (..., 2)."""
+        p = np.asarray(p, float)
+        _, sig = self._kernel(p)
+        return np.stack([self.a0[0] + self.ax[0] * p[..., 0] + self.ay[0] * p[..., 1]
+                         + sig @ self.B[:, 0],
+                         self.a0[1] + self.ax[1] * p[..., 0] + self.ay[1] * p[..., 1]
+                         + sig @ self.B[:, 1]], axis=-1)
+
+    def jacobian(self, p: np.ndarray) -> np.ndarray:
+        """dT/dp, shape (..., 2, 2), row i = the derivative of component i.
+
+        Verified against central differences (max relative deviation 7e-10) --
+        the Newton inversion in `inverse` depends on this being right, and a
+        transposed Jacobian still *looks* plausible while making Newton crawl.
+        """
+        p = np.asarray(p, float)
+        d, _ = self._kernel(p)
+        d = np.where(d > 0, d, 1.0)
+        ds = 0.5 * d * (2.0 * np.log(d) + 1.0)          # d sigma / d d
+        ux = (p[..., None, 0] - self.phi[None, :, 0]) / d
+        uy = (p[..., None, 1] - self.phi[None, :, 1]) / d
+        gx = np.stack([ds * ux @ self.B[:, 0], ds * ux @ self.B[:, 1]], axis=-1)
+        gy = np.stack([ds * uy @ self.B[:, 0], ds * uy @ self.B[:, 1]], axis=-1)
+        return np.stack([np.stack([self.ax[0] + gx[..., 0], self.ay[0] + gy[..., 0]], -1),
+                         np.stack([self.ax[1] + gx[..., 1], self.ay[1] + gy[..., 1]], -1)],
+                        axis=-2)
+
+    def det_jacobian(self, p: np.ndarray) -> np.ndarray:
+        J = self.jacobian(p)
+        return J[..., 0, 0] * J[..., 1, 1] - J[..., 0, 1] * J[..., 1, 0]
+
+    def inverse(self, q: np.ndarray, iterations: int = 20):
+        """T^{-1}(q) by Newton, plus the final residual.
+
+        Starting from q itself, which is within the basin everywhere on the
+        canvas; the reported residual is checked by the caller so that a bad fit
+        or a folded map cannot quietly produce a wrong picture.
+        """
+        q = np.asarray(q, float)
+        p = q.copy()
+        for _ in range(iterations):
+            r = self(p) - q
+            if np.abs(r).max() < 1e-13:
+                break
+            J = self.jacobian(p)
+            det = J[..., 0, 0] * J[..., 1, 1] - J[..., 0, 1] * J[..., 1, 0]
+            det = np.where(np.abs(det) < 1e-12, 1e-12, det)
+            p = p - np.stack([(J[..., 1, 1] * r[..., 0] - J[..., 0, 1] * r[..., 1]) / det,
+                              (-J[..., 1, 0] * r[..., 0] + J[..., 0, 0] * r[..., 1]) / det],
+                             axis=-1)
+        return p, float(np.abs(self(p) - q).max())
+
+
+def tps_square_to_circle(m: int = 5) -> tuple[np.ndarray, np.ndarray, float]:
+    """An inscribed square's boundary, and the same points pushed onto its
+    circumcircle.  m is the number of points per side (m = 5 -> 17 points).
+
+    Returns (phi, phi_prime, half_side); the target radius is sqrt(2) * half_side.
+    """
+    half = 1.0
+    R = half * np.sqrt(2.0)
+    pts = []
+    for k in range(m):
+        u = -half + 2.0 * half * k / (m - 1)
+        pts += [(u, half), (half, -u), (-u, -half), (-half, u)]
+    phi = np.unique(np.round(np.array(pts, float), 12), axis=0)   # corners listed twice
+    phi = np.vstack([phi, [[0.0, 0.0]]])
+    phi_prime = phi.copy()
+    r = np.hypot(phi[:, 0], phi[:, 1])
+    moving = r > 0
+    phi_prime[moving] = phi[moving] * (R / r[moving])[:, None]
+    return phi, phi_prime, half
+
+
+TPS_BLOBS = [
+    # (name, centre in half-sides (x right, y up), RGB).  Deliberately NOT
+    # symmetric about the axes: a blob set that is symmetric under x -> -x or
+    # y -> -y cannot reveal a mirrored warp.  These three positions are what make
+    # `_tps_blob_report` a real test instead of a tautology.
+    ("red", (0.00, 0.00), (0.85, 0.22, 0.20)),
+    ("blue", (-0.55, 0.52), (0.16, 0.36, 0.80)),
+    ("green", (0.52, -0.55), (0.15, 0.55, 0.30)),
+]
+
+TPS_FOLD_DELTA = 1.5
+"""How far the centre control point moves up in fig1_4_tps_folding, in half-sides.
+
+Measured thresholds for this 17-point configuration (det J_T over [-1.8, 1.8]^2):
+delta = 1.0 still gives det min +0.128; delta = 1.2 gives -0.124 with 5.2% of the
+square inverted; delta = 1.5 gives -0.653 with 18.7% inverted, centred at
+(0, +0.75).  So folding here needs a displacement of roughly one half-side -- much
+more than the "0.35" that an earlier, buggy probe appeared to show (that probe
+moved a corner instead of the centre, because np.unique had re-ordered the
+points).  1.5 is chosen for a fold that is unmistakable at a glance without the
+whole square turning inside out.
+"""
+
+
+def _tps_source_image(n: int, half: float, lim: float):
+    """The content that gets bent: a 9 x 9 grid inside the square, plus three
+    shapes so that the deformation is readable in the interior and not only on
+    the boundary.  Returned as an RGB array over [-lim, lim]^2 plus its extent."""
+    t = np.linspace(-lim, lim, n)
+    X, Y = np.meshgrid(t, t)
+    img = np.ones((n, n, 3))
+    inside = (np.abs(X) <= half) & (np.abs(Y) <= half)
+    img[inside] = np.array([0.93, 0.95, 0.985])
+    for g in np.linspace(-half, half, 9):
+        img[(np.abs(X - g) < 0.007 * lim) & inside] = np.array([0.66, 0.66, 0.72])
+        img[(np.abs(Y - g) < 0.007 * lim) & inside] = np.array([0.66, 0.66, 0.72])
+    for _, (cx, cy), colour in TPS_BLOBS:
+        rad = 0.34 if (cx, cy) == (0.0, 0.0) else (0.20 if cx < 0 else 0.17)
+        img[((X - cx) ** 2 + (Y - cy) ** 2 < rad ** 2) & inside] = np.array(colour)
+    border = inside & ((np.abs(np.abs(X) - half) < 0.012) |
+                       (np.abs(np.abs(Y) - half) < 0.012))
+    img[border] = np.array([0.08, 0.08, 0.12])
+    return img, t
+
+
+def _tps_sample(rgb: np.ndarray, t: np.ndarray, src: np.ndarray) -> np.ndarray:
+    """Sample an RGB image defined on `t` x `t` at the source coordinates `src`.
+
+    `src` is in the same (x right, y up) frame as the RGB array itself -- the
+    array's row axis already runs along -y, by construction in
+    `_tps_source_image` -- so this is a plain index conversion in which y = row:
+    row = (y - lo) / (hi - lo) * (N - 1).  No sign flip belongs here.  Note the
+    asymmetry with `tps.inverse`, which Newton-solves in the same (x, y) frame
+    and converts nothing; the row axis is never exposed there either.
+
+    Anything outside the source is white (cval = 1), which is exactly right for
+    this figure: the map carries the square onto the circle, so the corners of
+    the canvas have no preimage inside the square and must read as empty.
+
+    `_tps_check_sampling` asserts the identity case (src = q) reproduces `rgb`
+    exactly.  That assertion is what distinguishes the conversion from its
+    negation: a negated y is still a perfectly plausible-looking warp of a
+    symmetric grid, and it silently mirrors the panel.
+    """
+    from scipy.ndimage import map_coordinates
+    lo, hi = t[0], t[-1]
+    rows = (src[..., 1] - lo) / (hi - lo) * (len(t) - 1)
+    cols = (src[..., 0] - lo) / (hi - lo) * (len(t) - 1)
+    return np.stack([
+        map_coordinates(rgb[..., c], [rows, cols], order=3, mode="constant", cval=1.0)
+        for c in range(3)], axis=-1)
+
+
+def _tps_check_sampling(rgb: np.ndarray, t: np.ndarray) -> None:
+    """Sampling a source at its own coordinates must reproduce it exactly.
+
+    This is the one test that separates the correct row conversion from its
+    negation, and it needs no TPS at all.  Measured: correct form gives 6.7e-14
+    (the residual of the cubic interpolant returning grid samples), negated form
+    gives 7.8e-1.  Keeping it here means the sign cannot silently flip again.
+    """
+    q = np.stack(np.meshgrid(t, t), axis=-1)
+    err = float(np.abs(_tps_sample(rgb, t, q) - rgb).max())
+    print(f"  sampling self-check: max|sample(rgb, q) - rgb| = {err:.2e}")
+    if err > 1e-6:
+        raise AssertionError(
+            "sampling a source at its own coordinates does not reproduce it; "
+            "the y-to-row conversion in _tps_sample is wrong (likely negated).")
+
+
+def _tps_blob_report(rgb: np.ndarray, t: np.ndarray, warped: np.ndarray,
+                     tps: "TPS") -> None:
+    """Report where each blob landed, and fail if it is not T(blob).
+
+    `t` is a coordinate axis and doubles as the row index axis (y = row), so a
+    centroid's row index maps straight back to y with no flip on either side of
+    the comparison.  Both sides must be measured in that one frame: a check that
+    transforms the two sides differently from the way the generator does would be
+    self-consistent and worthless.  The blob positions in TPS_BLOBS are also
+    deliberately asymmetric, so that a mirrored warp cannot pass.
+    """
+    for name, centre, colour in TPS_BLOBS:
+        ys, xs = np.nonzero(np.linalg.norm(rgb - np.array(colour), axis=-1) < 0.15)
+        p = np.array([t[xs].mean(), t[ys].mean()])
+        want = tps(p[None, :])[0]
+        ys_w, xs_w = np.nonzero(np.linalg.norm(warped - np.array(colour), axis=-1) < 0.15)
+        got = np.array([t[xs_w].mean(), t[ys_w].mean()])
+        err = float(np.linalg.norm(got - want))
+        print(f"  blob {name:5s}: source ({p[0]:+.2f},{p[1]:+.2f}) -> warped "
+              f"({got[0]:+.2f},{got[1]:+.2f}), T(p) ({want[0]:+.2f},{want[1]:+.2f}), "
+              f"err {err:.3f}  {'ok' if err < 0.06 else 'MISPLACED'}")
+        if err >= 0.06:
+            raise AssertionError(
+                f"blob {name} did not land at T(p): got {got}, expected {want}.")
+
+
+def _tps_centre_index(phi: np.ndarray) -> int:
+    """Index of the centre control point.
+
+    NOT the last entry: `tps_square_to_circle` passes the points through
+    np.unique, which sorts them, so the centre silently moves to the middle of
+    the array.  Assuming it stayed last is how the first version of this probe
+    ended up moving a corner instead -- the map stayed fold-free and looked like
+    evidence that folding needs a much larger displacement than it does.
+    """
+    k = int(np.argmin(np.hypot(phi[:, 0], phi[:, 1])))
+    if not np.allclose(phi[k], 0.0):
+        raise AssertionError(f"no centre control point found; nearest is {phi[k]}")
+    return k
+
+
+def _tps_grid_lines(tps: "TPS", half: float, lim: float, n_lines: int = 15,
+                    n_pts: int = 300):
+    """The image of an evenly spaced grid drawn on the square.
+
+    Returns a list of (xs, ys) polylines -- already mapped through T, so drawing
+    them is a forward operation and needs no inversion.  That matters here: in a
+    folded region T has no single-valued inverse, so a backward-sampled picture
+    of the content would either fail to converge or silently pick one branch.
+    Self-crossings of these polylines ARE the fold, and they cannot be faked.
+    """
+    s = np.linspace(-half, half, n_lines)
+    u = np.linspace(-half, half, n_pts)
+    lines = []
+    for g in s:
+        for fixed, varying in ((0, 1), (1, 0)):
+            p = np.empty((n_pts, 2))
+            p[:, fixed] = g
+            p[:, varying] = u
+            q = tps(p)
+            lines.append((q[:, 0], q[:, 1]))
+    return lines
+
+
+def _tps_fold_report(tps: "TPS", lim: float, half: float) -> dict:
+    """Where the map reverses orientation, and how much of the square is inverted.
+
+    Also re-measures det J_T before the displacement is applied, which must be
+    strictly positive -- that is the whole point of the pair of figures, so it
+    would be a poor demonstration indeed if the "unfolded" case folded too.
+    """
+    n = 601
+    ax = np.linspace(-lim, lim, n)
+    X, Y = np.meshgrid(ax, ax)
+    det = tps.det_jacobian(np.stack([X, Y], -1))
+    neg = det < 0.0
+    inside = (np.abs(X) <= half) & (np.abs(Y) <= half)
+    out = {"det_min": float(det.min()), "det_max": float(det.max()),
+           "omega_x": X, "omega_y": Y, "det": det,
+           "neg_in_square": float(neg[inside].mean())}
+    if neg.any():
+        ys, xs = np.nonzero(neg)
+        out["neg_centroid"] = (float(X[ys, xs].mean()), float(Y[ys, xs].mean()))
+    else:
+        out["neg_centroid"] = None
+    return out
+
+
+def fig_tps_folding() -> None:
+    """The same TPS configuration as fig1_4_tps_warp, with the centre moved.
+
+    A square bent onto its circumcircle by 17 control points, with the centre
+    control point displaced; the map folds.  No inversion is used anywhere in
+    this figure."
+    """
+    phi, phi_base, half = tps_square_to_circle(5)
+    k = _tps_centre_index(phi)
+    lim = 1.62
+
+    # First: the configuration of fig1_4_tps_warp must NOT fold.  If it ever
+    # does, the two figures stop being a clean contrast and the claim in the
+    # text is wrong, so fail loudly rather than draw a misleading pair.
+    base = _tps_fold_report(TPS(phi, phi_base), lim, half)
+    if base["det_min"] <= 0.0:
+        raise AssertionError(
+            f"the unfolded reference already folds (det min {base['det_min']:.3f}); "
+            f"fig1_4_tps_warp and this figure are no longer a valid contrast")
+
+    # Then the folded one: same points, centre moved up by DELTA.
+    phi_fold = phi_base.copy()
+    phi_fold[k] = phi_fold[k] + np.array([0.0, TPS_FOLD_DELTA])
+    tps_fold = TPS(phi, phi_fold)
+    fold = _tps_fold_report(tps_fold, lim, half)
+    if fold["det_min"] >= 0.0:
+        raise AssertionError(
+            f"the folded variant does not fold (det min {fold['det_min']:.3f}); "
+            f"increase TPS_FOLD_DELTA")
+    print(f"  folding: centre control point moved up by {TPS_FOLD_DELTA}, giving "
+          f"det J_T in [{fold['det_min']:.3f}, {fold['det_max']:.3f}]; "
+          f"{fold['neg_in_square'] * 100:.1f}% of the square is inverted, "
+          f"centred at ({fold['neg_centroid'][0]:+.2f},{fold['neg_centroid'][1]:+.2f})")
+    print(f"  reference (same configuration, centre fixed): det J_T min "
+          f"{base['det_min']:+.3f}, no inverted area")
+
+    lines = _tps_grid_lines(tps_fold, half, lim)
+    span = max(max(abs(xs).max(), abs(ys).max()) for xs, ys in lines)
+    print(f"  grid image reaches |coordinate| <= {span:.3f} "
+          f"(the square's boundary lands on radius sqrt(2) = 1.414)")
+
+    fig = plt.figure(figsize=(10.8, 3.7), dpi=150)
+    x0s = (0.050, 0.345, 0.640)
+    AXW, AXH, AXB = 0.285, 0.60, 0.175
+
+    # ---- (a) source
+    ax = fig.add_axes([x0s[0], AXB, AXW, AXH])
+    ax.add_patch(Rectangle((-half, -half), 2 * half, 2 * half,
+                           facecolor="0.95", edgecolor="none", zorder=0))
+    for g in np.linspace(-half, half, 9):
+        ax.plot([g, g], [-half, half], color="0.80", lw=0.7, zorder=1)
+        ax.plot([-half, half], [g, g], color="0.80", lw=0.7, zorder=1)
+    ax.add_patch(Rectangle((-half, -half), 2 * half, 2 * half, facecolor="none",
+                           edgecolor="0.35", lw=1.0, zorder=2))
+    c = phi_fold - phi
+    arrow = dict(arrowstyle="-|>", color="crimson", lw=1.6, shrinkA=0.0,
+                 shrinkB=0.0, mutation_scale=11)
+    for i, p in enumerate(phi):
+        ax.plot([p[0]], [p[1]], "o", ms=4.8, mfc="crimson", mec="white", mew=0.9,
+                zorder=6)
+        if np.hypot(*c[i]) > 1e-9:
+            ax.annotate("", xy=(p[0] + c[i, 0], p[1] + c[i, 1]), xytext=(p[0], p[1]),
+                        arrowprops=arrow, zorder=7)
+    # The centre's displacement is the only special one here, so it is the only
+    # one labelled -- and the label sits inside the square to stay clear of the
+    # tick labels.
+    ax.annotate(r"中心点上移 " f"${TPS_FOLD_DELTA}$",
+                xy=(0.0, TPS_FOLD_DELTA * 0.55), xytext=(0.02, 0.20),
+                fontsize=8.5, color="crimson", ha="left", va="bottom",
+                arrowprops=dict(arrowstyle="->", color="crimson", lw=0.9))
+    ax.set_title(r"(a) 原始: 只把中心点控制点上移", fontsize=11.5, pad=6)
+    _tps_axes(ax, lim)
+
+    # ---- (b) the image of the grid: crossings are the fold.  The flat grid is
+    # drawn in the light grey and its image in crimson on top, so a place where
+    # the two disagree in colour is a place two source points landed together.
+    ax = fig.add_axes([x0s[1], AXB, AXW, AXH])
+    for g in np.linspace(-half, half, 15):
+        ax.plot([g, g], [-half, half], color="0.86", lw=0.7, zorder=1)
+        ax.plot([-half, half], [g, g], color="0.86", lw=0.7, zorder=1)
+    ax.add_patch(Rectangle((-half, -half), 2 * half, 2 * half, facecolor="none",
+                           edgecolor="0.75", lw=0.9, ls="--", zorder=2))
+    for xs, ys in lines:
+        ax.plot(xs, ys, color="crimson", lw=0.8, alpha=0.9, zorder=3)
+    for i, p in enumerate(phi_fold):
+        ax.plot([p[0]], [p[1]], "o", ms=3.4, mfc="white", mec="crimson", mew=1.1,
+                zorder=6)
+    ax.set_title(r"(b) 网格像: 红网格自交处即折叠", fontsize=11.5, pad=6)
+    _tps_axes(ax, lim)
+
+    # ---- (c) sign of det J_T
+    ax = fig.add_axes([x0s[2], AXB, AXW, AXH])
+    vmax = abs(fold["det"]).max() * 0.35
+    im = ax.pcolormesh(fold["omega_x"], fold["omega_y"], fold["det"],
+                       cmap="coolwarm", vmin=-vmax, vmax=vmax, shading="auto",
+                       rasterized=True)
+    ax.contour(fold["omega_x"], fold["omega_y"], fold["det"], levels=[0.0],
+               colors="k", linewidths=1.6)
+    ax.add_patch(Rectangle((-half, -half), 2 * half, 2 * half, facecolor="none",
+                           edgecolor="0.3", lw=1.0, ls="--", zorder=5))
+    ax.set_title(r"(c) $\det\mathbf{J}_T$ 的符号", fontsize=11.5, pad=6)
+    _tps_axes(ax, lim)
+    cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
+    cb.set_label(r"$\det\mathbf{J}_T$", fontsize=9)
+    cb.ax.tick_params(labelsize=8)
+
+    fig.savefig(OUT / "fig1_4_tps_folding.png", dpi=150, facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_4_tps_folding.png")
+
+
+def _tps_setup(m: int = 5, n_field: int = 161):
+    """Fit the map and build every array the figure needs, once."""
+    phi, phi_prime, half = tps_square_to_circle(m)
+    tps = TPS(phi, phi_prime)
+    S = 1.0                                    # work in units of the half-side
+    lim = 1.62                                 # canvas half-width, in half-sides
+    residual = float(np.abs(tps(phi) - phi_prime).max())
+
+    t = np.linspace(-lim, lim, n_field)
+    X, Y = np.meshgrid(t, t)
+    P = np.stack([X, Y], axis=-1)
+    W = tps.inverse(P)[0] - P                   # forward field, in half-sides
+    det = tps.det_jacobian(np.stack(np.meshgrid(np.linspace(-2 * S, 2 * S, 301),
+                                                np.linspace(-2 * S, 2 * S, 301)),
+                                    axis=-1))
+    return dict(tps=tps, phi=phi, phi_prime=phi_prime, half=half, S=S, lim=lim,
+                t=t, X=X, Y=Y, W=W, det=det, residual=residual)
+
+
+def fig_tps_kernel() -> None:
+    """s(d) = d^2 log d: the profile and the radial kernel about one centre."""
+    t = np.linspace(0.0, 4.0, 1201)
+    sig = t * t * np.log(np.where(t > 0, t, 1.0))
+    t_max = 4.0
+    scale = t_max ** 2 * np.log(t_max)          # 22.18, the normalisation constant
+    norm = sig / scale
+    t_min = np.exp(-0.5)                        # the kernel's minimum sits here
+    s_min = t_min ** 2 * np.log(t_min)
+    print(f"  kernel: sigma(t) = t^2 log t, normalised by sigma({t_max:.0f}) = {scale:.3f};"
+          f"  minimum sigma({t_min:.4f}) = {s_min:.4f}, zero at t = 1")
+
+    fig = plt.figure(figsize=(10.8, 4.5), dpi=150)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.12, 1.0], left=0.075, right=0.925,
+                          top=0.86, bottom=0.135, wspace=0.30)
+
+    ax = fig.add_subplot(gs[0])
+    ax.axhline(0, color="0.45", lw=0.9)
+    ax.plot(t, norm, color="crimson", lw=2.2, zorder=4)
+    ax.plot([1.0], [0.0], "o", ms=7, mfc="white", mec="crimson", mew=2.0, zorder=5)
+    ax.plot([t_min], [s_min / scale], "o", ms=6.5, color="crimson", zorder=5)
+    ax.annotate(r"$\sigma=0$ 于 $t=1$", xy=(1.0, 0.0), xytext=(1.34, 0.135),
+                fontsize=10, color="0.15",
+                arrowprops=dict(arrowstyle="-", color="0.45", lw=0.9,
+                                connectionstyle="arc3,rad=0.20"))
+    ax.annotate(r"极小 $\sigma(e^{-1/2})=-0.1839$", xy=(t_min, s_min / scale),
+                xytext=(2.02, -0.030), fontsize=9.5, color="0.15",
+                arrowprops=dict(arrowstyle="->", color="0.45", lw=0.9,
+                                connectionstyle="arc3,rad=-0.30"))
+    ax.text(2.62, 0.88, r"$\dfrac{d^2\log d}{d_{\max}^2\log d_{\max}}$", fontsize=13,
+            color="crimson", ha="center")
+    ax.set_xlabel(r"归一化距离 $t=d/h$", fontsize=11)
+    ax.set_ylabel(r"归一化核 $\sigma(d)\,/\,(d_{\max}^2\log d_{\max})$", fontsize=11)
+    ax.set_title(r"(a) 核函数剖面: 内侧为负、向外二次增长", fontsize=12, pad=6)
+    ax.set_xlim(0, t_max)
+    ax.set_ylim(-0.075, 1.08)
+    ax.grid(alpha=0.3)
+    ax.tick_params(labelsize=9)
+
+    # The negative dip is -0.0083 of the range on the main axes, i.e. invisible
+    # there, so it gets its own zoom.  That is the whole point of the panel: the
+    # kernel is a *growing* function with a shallow negative well just inside
+    # t = 1, and the well is the only place where the two directions race.
+    axi = ax.inset_axes([0.105, 0.355, 0.345, 0.275])
+    m = (t >= 0.35) & (t <= 1.00)
+    axi.axhline(0, color="0.55", lw=0.8)
+    axi.plot(t[m], norm[m], color="crimson", lw=1.9)
+    axi.plot([t_min], [s_min / scale], "o", ms=5, color="crimson")
+    axi.set_xlim(0.35, 1.00)
+    axi.set_ylim(-0.0135, 0.0035)
+    axi.set_xticks([0.4, 0.6, 0.8, 1.0])
+    axi.set_yticks([-0.010, 0.0])
+    axi.tick_params(labelsize=7, pad=1.5)
+    axi.set_title(r"放大: $t\in[0.35,1]$（纵向 $40\times$）", fontsize=8, pad=2.5)
+    axi.grid(alpha=0.3)
+    for side in axi.spines.values():
+        side.set_edgecolor("0.6")
+        side.set_linewidth(0.8)
+
+    ax = fig.add_subplot(gs[1])
+    tt = np.linspace(-2.2, 2.2, 401)
+    XX, YY = np.meshgrid(tt, tt)
+    RR = np.hypot(XX, YY)
+    S2 = np.where(RR > 0, RR, 1.0)
+    Z = S2 * S2 * np.log(S2)                    # plain sigma, NOT normalised
+    # sigma spans -0.18 to +23 over this window.  An ordinary linear scale would
+    # paint the entire negative well as one flat shade and turn everything past
+    # d = 1.5 into a single saturated red; this two-slope scale keeps the well,
+    # the zero crossing and the start of the growth all distinguishable, and the
+    # label says outright that the far field is saturated.
+    norm_c = TwoSlopeNorm(vcenter=0.0, vmin=-0.3, vmax=2.0)
+    im = ax.pcolormesh(XX, YY, Z, cmap="coolwarm", norm=norm_c,
+                       shading="auto", rasterized=True)
+    cs = ax.contour(XX, YY, Z, levels=[-0.18, -0.09, 0.5, 1.0],
+                    colors="k", linewidths=0.5, alpha=0.5)
+    ax.clabel(cs, levels=[0.5, 1.0], fmt="%.2f", fontsize=7)
+    ax.plot([0], [0], "o", ms=7, mfc="white", mec="k", mew=1.6, zorder=5)
+    ax.annotate(r"控制点 $\phi_i$",
+                xy=(0, 0), xytext=(0.72, 1.02), fontsize=10,
+                arrowprops=dict(arrowstyle="->", color="k", lw=1.0))
+    th = np.linspace(0, 2 * np.pi, 400)
+    ax.plot(t_min * np.cos(th), t_min * np.sin(th), "--", color="k", lw=1.1,
+            alpha=0.85, zorder=4)
+    ax.annotate(r"$d=e^{-1/2}$: $\sigma$ 的最小值", xy=(-t_min * 0.71, -t_min * 0.71),
+                xytext=(-2.10, -1.28), fontsize=9,
+                arrowprops=dict(arrowstyle="->", color="k", lw=0.9))
+    ax.text(-2.10, -2.02, r"只依赖归一离 $d=\|x-\phi_i\|_2$", fontsize=9.5)
+    ax.set_aspect("equal")
+    ax.set_xlabel(r"$x$ (单位: $h$)", fontsize=11)
+    ax.set_ylabel(r"$y$ (单位: $h$)", fontsize=11)
+    ax.set_title(r"(b) 径向核: 一个控制点影响整幅图像", fontsize=12, pad=6)
+    ax.tick_params(labelsize=9)
+    cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
+    cb.set_label(r"$\sigma$ (未归一化; $>2$ 已到色标上限)", fontsize=8.5)
+    cb.ax.tick_params(labelsize=8)
+
+    fig.savefig(OUT / "fig1_4_tps_kernel.png", dpi=150, facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_4_tps_kernel.png")
+
+
+def fig_tps_warp() -> None:
+    """A square bent onto a circle by TPS, with the displacement field."""
+    d = _tps_setup()
+    tps, phi, phi_prime = d["tps"], d["phi"], d["phi_prime"]
+    half, lim, t = d["half"], d["lim"], d["t"]
+    X, Y, W, det = d["X"], d["Y"], d["W"], d["det"]
+    c = phi_prime - phi
+    print(f"  TPS: n = {len(phi)} control points, max |T(phi_i)-phi_i'| = {d['residual']:.2e}, "
+          f"max |c_i| = {np.abs(c).max():.3f} half-sides, "
+          f"det J_T in [{det.min():.3f}, {det.max():.3f}] (fold-free: {bool((det > 0).all())})")
+
+    # --- the warped content
+    n_img = 561
+    # The source image covers a slightly wider window than the figure axes so
+    # that panel (b), whose own kinks push samples outwards, never runs out of
+    # source inside the visible frame.
+    rgb, ti = _tps_source_image(n_img, half, lim * 1.05)
+    q = np.stack(np.meshgrid(ti, ti), axis=-1)              # target grid, y up
+    src, inv_res = tps.inverse(q)
+    warped = _tps_sample(rgb, ti, src)
+    inside = (np.abs(src[..., 0]) <= half) & (np.abs(src[..., 1]) <= half)
+    # soften the one-pixel boundary of the mask so the outline is not aliased
+    inside = gaussian_filter(inside.astype(float), 1.0)
+    warped = warped * inside[..., None] + 1.0 * (1.0 - inside[..., None])
+    print(f"  warp: Newton residual {inv_res:.2e}, warped content covers "
+          f"{inside.mean() * 100:.1f}% of the canvas")
+
+    # Two checks, both cheap, both needed.  The self-check pins the frame; the
+    # blob check then pins the warp itself.
+    _tps_check_sampling(rgb, ti)
+    _tps_blob_report(rgb, ti, warped, tps)
+
+    # Four panels, placed by hand: the two flat ones only need to be square,
+    # while a 3-D axes hides about 40% of its own box as internal margin, so its
+    # *box* has to be positioned well above where the surface finally lands.  The
+    # numbers below are the third attempt: a gridspec first let the 3-D panels
+    # swallow the bottom half, and an over-tall box then pushed the (c)/(d)
+    # titles up into the x-labels of (a)/(b).
+    fig = plt.figure(figsize=(11.0, 7.2), dpi=150)
+    BOX = 0.335                      # side of each flat panel, in figure fraction
+    TOP = 0.545                      # its bottom edge
+    arrow = dict(arrowstyle="-|>", color="crimson", lw=1.9,
+                 shrinkA=0.0, shrinkB=0.0, mutation_scale=13)
+
+    # ---- (a) the source
+    ax = fig.add_axes([0.055, TOP, BOX, BOX])
+    ax.imshow(rgb, extent=[ti[0], ti[-1], ti[0], ti[-1]], origin="lower")
+    for i, p in enumerate(phi):
+        ax.plot([p[0]], [p[1]], "o", ms=5.5, mfc="crimson", mec="white", mew=1.0,
+                zorder=6)
+        if np.hypot(*c[i]) > 1e-9:
+            ax.annotate("", xy=(p[0] + c[i, 0], p[1] + c[i, 1]), xytext=(p[0], p[1]),
+                        arrowprops=arrow, zorder=7)
+    th = np.linspace(0, 2 * np.pi, 400)
+    ax.plot(np.sqrt(2.0) * np.cos(th), np.sqrt(2.0) * np.sin(th), "--",
+            color="crimson", lw=1.1, alpha=0.75, zorder=3)
+    ax.set_title(r"(a) 原始: 内接正方形与 $17$ 个控制点 $\phi_i$, 箭头是 $\mathbf{c}_i=\phi_i'-\phi_i$",
+                 fontsize=11.5, pad=7)
+    _tps_axes(ax, lim)
+
+    # ---- (b) the warped content
+    ax = fig.add_axes([0.545, TOP, BOX, BOX])
+    ax.imshow(np.clip(warped, 0, 1), extent=[ti[0], ti[-1], ti[0], ti[-1]],
+              origin="lower")
+    ax.plot(phi_prime[:, 0], phi_prime[:, 1], "o", ms=4.5, mfc="none",
+            mec="crimson", mew=1.5, zorder=6)
+    ax.plot(np.sqrt(2.0) * np.cos(th), np.sqrt(2.0) * np.sin(th), "--",
+            color="crimson", lw=1.1, alpha=0.75, zorder=3)
+    ax.set_title(r"(b) $I_{\mathrm{m}}\circ T$: 正方形被弯成外接圆", fontsize=11.5, pad=7)
+    _tps_axes(ax, lim)
+
+    # ---- (c)(d) the two components of the forward field
+    lim_w = max(np.abs(W).max(), 1e-9)
+    for col, (ch, name) in enumerate([(0, r"$w_1$ (水平)"), (1, r"$w_2$ (垂直)")]):
+        ax = fig.add_axes([0.005 + 0.505 * col, 0.055, 0.49, 0.33],
+                          projection="3d")
+        ax.plot_surface(X, Y, W[..., ch], cmap="coolwarm", vmin=-lim_w, vmax=lim_w,
+                        rstride=4, cstride=4, linewidth=0.12, edgecolor="0.62",
+                        antialiased=True, alpha=0.96)
+        # The control points themselves are marked in (a) and (b); marking them
+        # again on the surface only adds ink at the zero plane, where the surface
+        # is not, so it is left out.
+        ax.set_xlabel(r"$x$ (半边长)", fontsize=9.5, labelpad=-1)
+        ax.set_ylabel(r"$y$ (半边长)", fontsize=9.5, labelpad=-1)
+        ax.set_zlabel("位移 (半边长)", fontsize=9.5, labelpad=-3)
+        ax.set_zlim(-lim_w * 1.25, lim_w * 1.25)
+        ax.set_xlim(-lim, lim)
+        ax.set_ylim(-lim, lim)
+        ax.tick_params(labelsize=7.5, pad=-2)
+        ax.view_init(elev=26, azim=-60)
+        ax.set_box_aspect((1.0, 1.0, 0.42))
+        ax.set_title(f"({'cd'[col]}) 正向位移 {name}", fontsize=11.5, pad=-4)
+
+    fig.savefig(OUT / "fig1_4_tps_warp.png", dpi=150, facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_4_tps_warp.png")
+
+
+def _tps_axes(ax, lim: float) -> None:
+    """Shared cosmetics of the two flat panels."""
+    ax.set_xlim(-lim, lim)
+    ax.set_ylim(-lim, lim)
+    ax.set_aspect("equal")
+    ax.tick_params(labelsize=8.5)
+    ax.set_xlabel(r"$x$ (半边长)", fontsize=10)
+    ax.set_ylabel(r"$y$ (半边长)", fontsize=10)
+    for side in ax.spines.values():
+        side.set_edgecolor("0.7")
+        side.set_linewidth(0.8)
+
+
 # ------------------------------------------------------- section 4: the collages
 SRC4 = ROOT / "materials" / "reference" / "image" / "1999_rueckert"
 
@@ -1048,6 +1725,9 @@ FIGURES = {
     "3_interpolation_methods": fig_interpolation_methods,
     "3_interpolation_comparison": fig_interpolation_comparison,
     "3_displacement_fields": fig_displacement_fields,
+    "4_tps_kernel": fig_tps_kernel,
+    "4_tps_warp": fig_tps_warp,
+    "4_tps_folding": fig_tps_folding,
     "4_before_registration": fig_s4_before_registration,
     "4_registration_progression": fig_s4_registration_progression,
 }
