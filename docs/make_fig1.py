@@ -1757,9 +1757,8 @@ def _tps_axes(ax, lim: float) -> None:
 #                            anchors and the outer ring, and the 4x4 stencil of
 #                            one cell
 #   fig1_4_ffd_support.png   the four cubic B-spline pieces, and the four taps of
-#                            one cell (copied from make_fig2.py: chapter 2 uses
-#                            the same picture, and section 4.3.2 is the preview
-#                            of it)
+#                            one cell: section 4.3.2 previews the basis, and
+#                            chapter 2's 2.1 shows this same file
 #   fig1_4_ffd_ring.png      one row of the displacement field when the outer
 #                            ring is a free parameter and when it is pinned to 0
 #   fig1_4_ffd_cell.png      the same object fitted with 4, 6 and 8 cells per
@@ -1948,9 +1947,9 @@ def _ffd_lattice_panel(ax, cells: int, size: int = FFD_SCENE,
 def _basis(t):
     """The four cubic B-spline pieces, evaluated pointwise.
 
-    Copied from make_fig2.py: the two scripts are deliberately independent, and
-    chapter 2 keeps its own figure, so neither has to be run for the other to
-    build.
+    This used to be a copy of the one in the second chapter's own script; that
+    script and its figure are gone (chapter 2 now shows this figure), so this is
+    the only copy left.
     """
     t = np.asarray(t, dtype=float)
     t2, t3 = t * t, t * t * t
@@ -2051,8 +2050,8 @@ def fig_ffd_lattice() -> None:
 def fig_ffd_support() -> None:
     """The four cubic pieces and the four taps of one cell.
 
-    Identical in content to chapter 2's fig2_1_bspline_basis.png: section 4.3.2
-    previews the basis, chapter 2 uses it, and the lecture slides want both.
+    Section 4.3.2 previews the basis and chapter 2's 2.1 shows it as its own
+    figure, so both chapters point at this one file.
     """
     t = np.linspace(0, 1, 400)
     B = _basis(t)

@@ -36,7 +36,7 @@ $$
 下面这幅图的 (a) 画出四段基函数，(b) 画出决定单元 $k$ 的那 $4$ 个 tap (锚点 $k-1,\dots,k+2$)，  
 四条曲线在单元 $k$ 上的高度和恒为 $1$:
 
-<img src="img/fig2_1_bspline_basis.png" style="zoom:70%;" />
+<img src="img/fig1_4_ffd_support.png" style="zoom:70%;" />
 
 两张恒等式把这件事说完了 (实测误差均为 $2.2\times10^{-16}$):
 $$
