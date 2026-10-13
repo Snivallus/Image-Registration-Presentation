@@ -62,6 +62,10 @@ section the figure sits in, so section 4's figures are all `fig1_4_*`.
                                        folding threshold against the sufficient
                                        bound, the det J_T histograms, and the
                                        soft penalty's threshold gamma
+  fig1_7_step_size.png                 section 7, self-drawn: section 5's own
+                                       pair, the objective's staircase along the
+                                       initial error, and the three step-size
+                                       rules run from that pair
   fig1_8_framework_recap.png           section 8, self-drawn: section 2's
                                        framework diagram with the section that
                                        answered each cell written into it
@@ -95,6 +99,18 @@ chapter *is* that diagram, so the recap adds a section number and an answer to
 each cell and moves nothing else.  Its captions are measured against their cells
 at build time, since a line that overflows its box is otherwise invisible.  The
 section's closing MIP collage, like the collages of sections 4 and 5, is quoted.
+
+Section 7's figure is section 5's experiment continued: same slice, same
+constructed pair, same joint histogram, so "interpolation artefacts make the
+gradient never vanish" -- the sentence section 7 ends on -- is the roughness
+section 5 had already measured, seen from the optimiser's side.  Its three
+step-size rules share one start, one alpha_0 (twice the basin's half-width, both
+measured) and one stopping rule, because the panel's claim is about how the step
+is chosen and nothing else.  The step is a distance in pixels and the gradient's
+length is divided out to make it one: this objective's slope is 0.05 bit/px out
+where the descent starts and 1.7 bit/px in the basin, so a multiplicative alpha
+would be either too small to leave the flat part or far too large to enter the
+basin.
 
 The six section 4.3.2 figures are computed by `lectures/ffd_registration.py` itself
 (`K.displacement_field`, `K.jacobian`, `K.new_lattice`), not by a re-implementation
@@ -4216,6 +4232,301 @@ def fig_s6_folding_bound() -> None:
     print("wrote fig1_6_folding_bound.png")
 
 
+# --------------------------------------------------- section 7: the step sizes
+#
+# Section 5 measured how rough the objective's estimators are; section 7 has to
+# optimise on the result, so this figure is that experiment seen from the
+# optimiser's side -- same slice, same constructed pair, same joint histogram,
+# same three estimators.  The moving image *is* section 5's panel (a) pair (the
+# slice displaced by S5_SHIFT, with its own noise), so the optimiser's job is to
+# walk that 8.71 px error back to zero, and panel (b) starts from the very pair
+# the reader has already been shown.
+S7_SWEEP = np.arange(-3.0, 12.001, 0.02)     # the cut, in px along the error
+S7_START = float(np.hypot(*S5_SHIFT))        # 8.71 px: how far that pair sits
+S7_UNIT = np.array(S5_SHIFT, dtype=float) / S7_START      # (row, col) direction
+S7_SIGMA = 2.0                               # Parzen width of (b)'s objective
+S7_FD = 0.05                                 # central-difference step, in px
+S7_R = 0.5                                   # the adaptive rule's decay, r
+S7_CAP = 60                                  # iteration cap of every rule
+S7_STOP = 1.0e-3                             # and the stopping rule they share
+S7_ALPHA = 2.0                               # alpha_0, in basin half-widths
+S7_BASIN = 0.1                               # a half-width being where J has
+                                             # risen by this much, in bit
+
+
+def _s7_shift(im, dr, dc, noise, mode="lin"):
+    """`im`'s content moved by (dr, dc) px, read nearest or bilinear.
+
+    `_s5_displace` is exactly this function's bilinear half; the nearest-neighbour
+    half is what makes panel (a)'s staircase.  Both halves carry the *same* noise
+    realisation, or the two curves would differ by more than the one thing the
+    panel is about -- how the sample between two pixels is obtained.
+    """
+    if mode == "lin":
+        return _s5_displace(im, dr, dc, noise=noise)
+    ri = np.round(np.arange(im.shape[0]) - dr).astype(int)
+    ci = np.round(np.arange(im.shape[1]) - dc).astype(int)
+    inside = (((ri >= 0) & (ri < im.shape[0]))[:, None]
+              & ((ci >= 0) & (ci < im.shape[1]))[None, :])
+    out = np.where(inside,
+                   im[np.ix_(np.clip(ri, 0, im.shape[0] - 1),
+                             np.clip(ci, 0, im.shape[1] - 1))].astype(float),
+                   0.0)
+    if noise > 0.0:
+        out = out + np.random.default_rng(S5_SEED).normal(0.0, noise, im.shape)
+    return np.clip(out, 0.0, 255.0)
+
+
+def _s7_objective(base, mask, dr, dc, sigma=0.0, mode="lin"):
+    """-MI of section 5's pair while the moving image sits at (dr, dc) px.
+
+    The sign is section 7's: the optimiser minimises, a similarity enters with a
+    minus in front of it, and panel (a)'s basin is therefore the alignment.
+    """
+    mov = _s7_shift(base, dr, dc, S5_NOISE, mode)
+    p = _s5_joint(base[mask], mov[mask], S5_BINS)
+    p = _s5_smooth(p / p.sum(), sigma)
+    return -(_s5_entropy(p.sum(1)) + _s5_entropy(p.sum(0)) - _s5_entropy(p))
+
+
+def _s7_descent(base, mask, rule: str, alpha0: float) -> dict:
+    """One step-size rule on the smoothed objective, from section 5's pair.
+
+    Every rule gets the same start, the same `alpha0` and the same stopping rule,
+    because the panel's claim is about how the step is *chosen* and nothing else.
+    The gradient's *direction* is what the rules use, and its length is divided
+    out, so that `alpha` is the distance walked per step in pixels -- the only
+    reading of "step size" under which the three rules are comparable at all:
+    this objective's slope is 0.05 bit/px out where the descent starts and 1.7
+    bit/px in the basin, so a multiplicative alpha would be either too small to
+    leave the flat part or far too large to enter the basin.  `alpha0` is then
+    measured from the basin itself (twice its half-width) rather than picked.
+    The gradient is a central difference -- two evaluations per parameter, four
+    per step -- i.e. section 7's first gradient recipe; the analytic one, a single
+    sweep for the whole gradient, is what the panel annotates.
+    """
+    def grad(d):
+        g = np.zeros(2)
+        for k in range(2):
+            step = np.zeros(2)
+            step[k] = S7_FD
+            g[k] = (_s7_objective(base, mask, *(d + step), sigma=S7_SIGMA)
+                    - _s7_objective(base, mask, *(d - step), sigma=S7_SIGMA)
+                    ) / (2.0 * S7_FD)
+        return g
+
+    d = np.array(S5_SHIFT, dtype=float)
+    curve = [_s7_objective(base, mask, *d, sigma=S7_SIGMA)]
+    alphas, flips, stopped = [], [], False
+    alpha, g_prev = alpha0, None
+    for t in range(1, S7_CAP + 1):
+        g = grad(d)
+        if rule == "adaptive":
+            if g_prev is not None and float(g @ g_prev) < 0.0:
+                alpha *= S7_R
+                flips.append(t)
+        elif rule == "decay":
+            alpha = alpha0 / t
+        else:
+            assert rule == "fixed", rule
+        alphas.append(alpha)
+        d = d - alpha * g / float(np.hypot(*g))
+        curve.append(_s7_objective(base, mask, *d, sigma=S7_SIGMA))
+        g_prev = g
+        if abs(curve[-1] - curve[-2]) < S7_STOP:
+            stopped = True
+            break
+    return {"j": np.array(curve), "alpha": np.array(alphas), "flips": flips,
+            "stopped": stopped, "end": d,
+            "evals": 1 + 5 * len(alphas)}      # the start, then 4 + 1 per step
+
+
+def fig_s7_step_size() -> None:
+    """Section 7: what the optimiser walks on, and the three step-size rules.
+
+    One experiment underneath three panels: section 5's pair and section 5's
+    histogram.  (a) cuts the objective along the direction of the initial 8.71 px
+    error, in section 5's three estimators -- the staircase is the jitter the
+    section's last paragraph warns about; (b) runs the three step-size rules from
+    that unregistered pair on the smoothed objective; (c) is the adaptive rule's
+    own decay against the harmonic one, and where the direction turns.
+    """
+    base, mask = _s5_base()
+
+    def cut(s, sigma=0.0, mode="lin"):
+        return _s7_objective(base, mask, S7_UNIT[0] * s, S7_UNIT[1] * s,
+                             sigma=sigma, mode=mode)
+
+    curves = [
+        ("最近邻采样 $+$ 硬分箱",
+         np.array([cut(s, mode="nn") for s in S7_SWEEP])),
+        ("线性内插 $+$ 硬分箱", np.array([cut(s) for s in S7_SWEEP])),
+        (r"线性内插 $+$ Parzen $\sigma=2$",
+         np.array([cut(s, sigma=S7_SIGMA) for s in S7_SWEEP])),
+    ]
+    rough = [_s5_roughness(y) for _, y in curves]
+    levels = [int(np.unique(np.round(y, 9)).size) for _, y in curves]
+    smooth = curves[2][1]
+    i_min = int(np.argmin(smooth))
+    basin = float(smooth[i_min])
+    assert abs(float(S7_SWEEP[i_min])) < 0.5, "the basin must sit at s = 0"
+    assert rough[0] > 10.0 * rough[1], "the NN curve must staircase"
+    assert rough[1] > 1.5 * rough[2], "Parzen smoothing must remove the jitter"
+    assert levels[0] < 0.1 * S7_SWEEP.size, "NN+hard bins must be piecewise flat"
+    assert basin < smooth[-1] - 1.5, "the start must be uphill"
+    assert smooth[0] > basin + 0.3, "the cut must leave the basin on both sides"
+
+    # alpha_0 from the basin itself: its half-width is where J has risen by
+    # S7_BASIN bit, and twice that half-width is a step bound to overshoot --
+    # which is what "a fixed step that is too large" has to mean for the
+    # comparison to say anything at all.
+    rise = np.nonzero(smooth[i_min:] > basin + S7_BASIN)[0]
+    assert rise.size > 0, "the basin must rise on the far side"
+    half = float(S7_SWEEP[i_min + rise[0]] - S7_SWEEP[i_min])
+    alpha0 = S7_ALPHA * half
+    # A harmonic step travels alpha0 * H_t before the cap, so covering the
+    # initial error takes about exp(S7_START / alpha0) steps -- the number the
+    # panel quotes next to the curve that stops early.
+    harmonic = float(np.exp(S7_START / alpha0 - 0.5772))
+    assert harmonic > 1.0e4, "the harmonic rule must be hopelessly slow here"
+
+    runs = {r: _s7_descent(base, mask, r, alpha0)
+            for r in ("fixed", "decay", "adaptive")}
+
+    def tail(run):
+        """Spread of the last three points: what the rule settles into.
+
+        Three and not ten, because the adaptive rule's last ten steps are still
+        its final approach -- the spread there says how fast it is coming in, not
+        whether it has stopped swinging.
+        """
+        return float(np.ptp(run["j"][-3:]))
+
+    assert not runs["fixed"]["stopped"], "a fixed step must not settle"
+    assert runs["decay"]["stopped"], "the harmonic step must settle somewhere"
+    assert tail(runs["fixed"]) > 20.0 * tail(runs["adaptive"]), \
+        "the fixed step must keep swinging where the adaptive one has stopped"
+    assert runs["adaptive"]["j"][-1] < basin + 0.05, \
+        "the adaptive rule must arrive in the basin"
+    assert runs["decay"]["j"][-1] > basin + 1.0, \
+        "the harmonic rule must stop far from the basin"
+    assert runs["adaptive"]["flips"], "the adaptive rule must turn at least once"
+
+    colours = {"nn": "#1f4e9c", "lin": "#d97706", "par": "#15803d"}
+    fig = plt.figure(figsize=(13.8, 7.2), dpi=150)
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 0.88], hspace=0.44,
+                          wspace=0.20)
+    ax_a = fig.add_subplot(gs[0, :])
+    ax_b = fig.add_subplot(gs[1, 0])
+    ax_c = fig.add_subplot(gs[1, 1])
+
+    # ---- (a) the cut
+    ax_a.axvline(0.0, color="0.35", lw=1.0, ls="--")
+    ax_a.axvline(S7_START, color="#b45309", lw=1.0, ls=":")
+    for (label, y), r, n, c in zip(curves, rough, levels, colours.values()):
+        ax_a.plot(S7_SWEEP, y, lw=1.6, color=c,
+                  label="%s (粗糙度 %.4f, %d 个取值)" % (label, r, n))
+    ax_a.set_xlabel("沿初值 $\\to$ 真值方向的位移量 $s$ (像素)", fontsize=10)
+    ax_a.set_ylabel("$J=-\\mathrm{MI}$ (bit)", fontsize=10)
+    ax_a.set_title("(a) 目标函数沿这条方向的样子: 台阶、抖动与一个单谷",
+                   fontsize=11, pad=6)
+    ax_a.grid(alpha=0.3)
+    ax_a.legend(fontsize=8.2, loc="lower right")
+    ax_a.text(0.0, 0.93, " 对齐 $s=0$", transform=ax_a.get_xaxis_transform(),
+              fontsize=9, color="0.3", ha="left", va="top")
+    ax_a.text(S7_START, 0.44, " 初值 $s=%.2f$" % S7_START,
+              transform=ax_a.get_xaxis_transform(), fontsize=9,
+              color="#b45309", ha="left", va="top")
+
+    zoom = (S7_SWEEP >= -0.6) & (S7_SWEEP <= 0.6)
+    jitter = float(np.abs(np.diff(curves[0][1][zoom])).max())
+    ins = ax_a.inset_axes([0.63, 0.52, 0.35, 0.38])
+    for (label, y), c in zip(curves, colours.values()):
+        ins.plot(S7_SWEEP[zoom], y[zoom], lw=1.3, color=c)
+    ins.axhspan(basin, basin + jitter, color="0.55", alpha=0.25)
+    ins.text(0.02, 0.96, "台阶 %.2f bit" % jitter, transform=ins.transAxes,
+             fontsize=7.8, color="0.25", va="top")
+    ins.text(0.42, 0.50, "蓝线的平坦段 $\\nabla J=0$,\n跳变处是尖峰",
+             transform=ins.transAxes, fontsize=7.6, color="0.25", va="center")
+    ins.set_title("谷底放大", fontsize=8.8, pad=4)
+    ins.tick_params(labelsize=7.5)
+    ins.grid(alpha=0.25)
+
+    # ---- (b) the three rules
+    styles = [("fixed", "#b91c1c",
+               "固定步长 $\\alpha_t\\equiv\\alpha_0=%.2f$ px" % alpha0),
+              ("decay", "#1f4e9c", "递减 $\\alpha_t=\\alpha_0/t$"),
+              ("adaptive", "#15803d",
+               "自适应 (方向反号就衰减, $r=0.5$)")]
+    for key, colour, label in styles:
+        run = runs[key]
+        ax_b.plot(np.arange(run["j"].size), run["j"], lw=1.7, color=colour,
+                  label="%s: %d 步, %.0f 次求值"
+                        % (label, run["j"].size - 1, run["evals"]))
+    ax_b.axhline(basin, color="0.4", lw=1.0, ls="--")
+    ax_b.set_ylim(basin - 0.55, None)
+    ax_b.set_xlabel("迭代次数 $t$", fontsize=10)
+    ax_b.set_ylabel("$J=-\\mathrm{MI}$ (bit, Parzen $\\sigma=2$)", fontsize=10)
+    ax_b.set_title("(b) 三类步长 (方向归一化后 $\\alpha_t$ 就是每步走多远):\n"
+                   "同一初值、同一 $\\alpha_0$、同一停止判据", fontsize=10.5,
+                   pad=6)
+    ax_b.grid(alpha=0.3)
+    ax_b.legend(fontsize=8.2, loc="upper right")
+    ax_b.text(0.02, 0.02,
+              "$\\alpha_0=%.2f$ px $=$ 谷底半宽的两倍\n"
+              "递减: 第 $%d$ 步就停了, 离谷底还差 $%.2f$ bit\n"
+              "按 $\\alpha_0 H_t$ 估算要 $10^{%.1f}$ 步才走完 $%.2f$ px"
+              % (alpha0, runs["decay"]["j"].size - 1,
+                 runs["decay"]["j"][-1] - basin, np.log10(harmonic), S7_START),
+              transform=ax_b.transAxes, fontsize=8.2, color="0.3", va="bottom")
+
+    # ---- (c) the step sizes themselves
+    run = runs["adaptive"]
+    t = np.arange(1, run["alpha"].size + 1)
+    ax_c.semilogy(t, run["alpha"], lw=1.7, color="#15803d", marker="o", ms=3.5,
+                  label="自适应 $\\alpha_t$")
+    ax_c.semilogy(t, alpha0 / t, lw=1.4, ls="--", color="#1f4e9c",
+                  label="递减 $\\alpha_0/t$")
+    if run["flips"]:
+        ax_c.semilogy(np.array(run["flips"]),
+                      run["alpha"][np.array(run["flips"]) - 1], "v", ms=7.5,
+                      color="#b91c1c", ls="none",
+                      label="方向反号 (%d 次)" % len(run["flips"]))
+    ax_c.set_xlabel("迭代次数 $t$", fontsize=10)
+    ax_c.set_ylabel("步长 $\\alpha_t$ (像素 $=$ 每步走多远)", fontsize=10)
+    ax_c.set_title("(c) 那条自适应规则: 反号才衰减", fontsize=11, pad=6)
+    ax_c.grid(alpha=0.3, which="both")
+    ax_c.legend(fontsize=8.2, loc="upper right")
+
+    fig.suptitle("优化在这里为什么难: 谷底的台阶与三类步长", fontsize=12.5,
+                 y=0.975, color="0.15")
+    fig.subplots_adjust(left=0.055, right=0.985, top=0.895, bottom=0.105)
+    fig.text(0.5, 0.026,
+             "每步 $5$ 次求值 (中心差分 $2$ 次/参数 $+1$): 本例只有 $2$ 个参数; "
+             "$n=8$ 的 FFD 有 $242$ 个参数 $\\Rightarrow$ 有限差分每步 $484$ 次, "
+             "而解析梯度借 B 样条的局部支撑每步只要 $1$ 次",
+             fontsize=8.6, color="0.3", ha="center", va="bottom")
+    fig.savefig(OUT / "fig1_7_step_size.png", dpi=150, facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_7_step_size.png")
+    print("  (a) 粗糙度 %.4f / %.4f / %.4f bit, 取值数 %s 个 / %d 个采样点, "
+          "谷底台阶 %.4f bit" % (rough[0], rough[1], rough[2], levels,
+                               S7_SWEEP.size, jitter))
+    print("  (a) 谷底半宽 %.4f px (J 上升 %.2f bit 处) $\\Rightarrow$ "
+          "$\\alpha_0$ = %.4f px" % (half, S7_BASIN, alpha0))
+    for key, _, _ in styles:
+        run = runs[key]
+        print("  (b) %-8s %2d 步, %3.0f 次求值, 末值 $J$ = %.4f, 末位置 "
+              "(%.3f, %.3f), 触发停止判据: %s"
+              % (key, run["j"].size - 1, run["evals"], run["j"][-1],
+                 run["end"][0], run["end"][1],
+                 "是" if run["stopped"] else "否 (到迭代上限)"))
+    print("  (b) 递减步长按 $\\alpha_0 H_t$ 估算需约 $10^{%.1f}$ 步才走完 %.2f px"
+          % (np.log10(harmonic), S7_START))
+    print("  (c) 方向反号 %d 次, 在第 %s 步"
+          % (len(runs["adaptive"]["flips"]), runs["adaptive"]["flips"]))
+
+
 FIGURES = {
     "1_registration_concept": fig_registration_concept,
     "1_registration_categories": fig_registration_categories,
@@ -4242,6 +4553,7 @@ FIGURES = {
     "6_bending_energy": fig_s6_bending_energy,
     "6_folding_fields": fig_s6_folding_fields,
     "6_folding_bound": fig_s6_folding_bound,
+    "7_step_size": fig_s7_step_size,
     "8_framework_recap": fig_s8_framework_recap,
 }
 
