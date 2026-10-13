@@ -244,14 +244,16 @@
    CONTENT PAGES §2
    ============================================================ */
 
-/* --- P7: the framework diagram + its five components ------------
-   The diagram is 1890x648 (ratio 2.92), so it is the one figure here that
-   wants the full row width: at 1728 px it is 592 px tall and its 14 pt box
-   titles land at ~27 px, larger than the 24 px body text. It therefore gets
-   its own class instead of .fig-wide, whose 52vh would clamp it to 561 px and
-   throw away 30 px of a row that is not tight to begin with.
+/* --- P7 / P13: full-width band figures -------------------------
+   Two figures are ~2.9 wide and both want the whole row: the section-2
+   framework diagram (1890x648, ratio 2.92) and the section-3 interpolation
+   geometry (1890x645, ratio 2.93). At 1728 px they are 592/590 px tall with
+   their 14 pt box titles and 12 pt panel titles landing at ~27 px and ~25 px,
+   larger than the 24 px body text. They therefore share this class instead of
+   .fig-wide, whose 52vh would clamp them to 561 px and throw away 30 px of a
+   row that is not tight to begin with.
    56vh is only a backstop for a window shorter than the 1920x1080 canvas. */
-.fig-framework {
+.fig-band {
   display: block;
   margin: 0 auto;
   width: auto;
@@ -325,7 +327,9 @@
 }
 .route h4 { font-size: 28px; margin: 0 0 12px; }
 .route p { font-size: 23px; }
-.route .route-en {
+/* The English term, wherever a Chinese term is introduced (§2's three routes,
+   §3's three methods and its interpolation artefacts). */
+.en-term {
   font-family: var(--font-mono);
   font-size: 19px;
   font-weight: 400;
@@ -368,6 +372,73 @@
 .key-col h4 { font-size: 26px; margin: 0 0 10px; }
 .key-col .point-list li { font-size: 22px; line-height: 1.45; }
 .key-col .bottom-note { margin-top: 16px; }
+
+/* ============================================================
+   CONTENT PAGES §3
+   ============================================================ */
+
+/* --- P11: the two readings of I_m -------------------------------
+   Here the symbol itself is the content, so it is display math inside the
+   card instead of inline math in the heading: that is what makes the two
+   cards read as one definition split in two. */
+.def-card { padding: 26px 30px; }
+.def-card .def-eq { margin: 0 0 12px; }
+.slide .def-card .def-eq mjx-container { font-size: 40px !important; }
+.def-card p { font-size: 24px; }
+
+/* --- P12: one band per interpolation method ---------------------- */
+.method-band + .method-band { margin-top: 12px; }
+.method-head { margin: 0; font-size: 27px; font-weight: 600; }
+.method-head b { color: var(--accent); }
+/* 32px, and the display margins pulled in further than the shared rule above:
+   band ③ alone carries the tensor product *and* the three-case kernel, and all
+   three bands plus their headings have to share one 870 px column. Measured:
+   34px with MathJax's default 1em margins ran the page 236 px past the canvas. */
+.slide .method-band .eq-display mjx-container { font-size: 32px !important; }
+.method-band .eq-display { margin: 6px 0 4px; }
+.method-band .eq-display mjx-container[display="true"] { margin: .3em 0 .2em; }
+/* The property lines sit at the caption tier (21px), one step below body text. */
+.method-band > p:last-child { font-size: 21px; }
+
+/* --- P14: the real-scan comparison + what to pick ----------------- */
+.split-compare {
+  grid-template-columns: minmax(0, 1fr) 600px;
+  align-items: center;
+}
+/* Height-capped: this figure is 1.44 wide, so letting it fill its column would
+   push the caption (and the page) past the canvas. 70vh is measured to keep
+   the whole page inside the 984 px content box with room to spare. */
+.fig-compare {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 70vh;
+}
+
+/* --- P15: three places interpolation shows up, plus two caveats --- */
+/* The two notes are different in kind -- one is a property of the objective,
+   the other a sampling rule -- so they are two cards, not one card with two
+   paragraphs. */
+.note-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+.note-pair .card h4 { font-size: 25px; }
+.note-pair .card p { font-size: 22px; }
+
+/* --- P16: the closing displacement field + the key points --------- */
+.fig-fields {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 55vh;
+}
 
 /* ============================================================
    PAGE 2 — TABLE OF CONTENTS
@@ -511,6 +582,15 @@
 .eq-pair { margin: 10px 0 8px; }
 .eq-block { margin: 6px 0; }
 .eq-block mjx-container { font-size: 22px !important; }
+/* MathJax's own stylesheet gives every display container `margin: 1em 0`.
+   At 34-36 px that is 68 px per equation, and page 12 carries four of them:
+   272 px of a 984 px content box, which is what pushed that page 236 px past
+   the canvas. Tightened here so each equation sits close to its own heading
+   and note. The selector's specificity (0,2,1) beats MathJax's (0,1,1), so no
+   !important is needed -- verified by measuring the rendered box. */
+.eq-display mjx-container[display="true"] {
+  margin: .4em 0 .3em;
+}
 
 /* ============================================================
    LISTS
@@ -561,11 +641,15 @@
    ============================================================ */
 .bottom-bar {
   margin-top: 20px;
-  padding: 14px 0 0;
+  padding: 10px 0 0;
   border-top: 1px solid var(--border);
   text-align: center;
 }
 .bottom-bar p { font-size: 24px; }
+/* The key-points bar is on two pages now (6 and 16), and page 16 has a figure
+   above it, so it is kept as short as three items allow. Measured on page 16:
+   23 px items with 6 px gaps and 14 px padding gave 204 px, this gives 170 px. */
+.bottom-bar .point-list li { font-size: 22px; margin-bottom: 4px; }
 
 /* One deck-level footer, outside every .slide: runtime.js updates the first
    .slide-number it finds, so a per-slide footer would only ever number the

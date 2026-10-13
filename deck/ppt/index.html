@@ -251,7 +251,7 @@ MathJax = {
     <p class="kicker">2.1 Components</p>
     <h2 class="h2">配准框架的五个组件</h2>
     <figure class="fig-block mt-s">
-      <img class="fig-framework" src="assets/img/fig1_2_registration_framework.png"
+      <img class="fig-band" src="assets/img/fig1_2_registration_framework.png"
            alt="配准的迭代闭环: 固定图像与浮动图像、图像建模(内插)、坐标变换、代价函数与优化">
     </figure>
     <div class="comp-row mt-s">
@@ -341,17 +341,17 @@ MathJax = {
     <p class="lede mt-s">按相似性怎么算，配准分成三条路线.</p>
     <div class="route-row mt-m">
       <div class="route build-step" data-build="1">
-        <h4>基于灰度 <span class="route-en">iconic</span></h4>
+        <h4>基于灰度 <span class="en-term">iconic</span></h4>
         <p>直接比较两幅图像的灰度，全自动，不需要提取特征.</p>
         <p class="route-cost">代价: 计算量大.</p>
       </div>
       <div class="route build-step" data-build="2">
-        <h4>基于特征或地标 <span class="route-en">geometric</span></h4>
+        <h4>基于特征或地标 <span class="en-term">geometric</span></h4>
         <p>先在两幅图中找出对应点或对应结构，只对这些对应点求误差.</p>
         <p class="route-cost">收益: 快而稳. 代价: 需要可靠的检测算法或人工选点.</p>
       </div>
       <div class="route build-step" data-build="3">
-        <h4>混合 <span class="route-en">hybrid</span></h4>
+        <h4>混合 <span class="en-term">hybrid</span></h4>
         <p>两者同时进入目标函数，例如灰度相似度加上一组地标弹簧.</p>
       </div>
     </div>
@@ -394,12 +394,217 @@ MathJax = {
   </section>
 
   <!-- ============================================================
+       PAGE 11 — 3.1 为什么需要内插
+       docs/ch1_registration_basics.md §3 第 1-4 段, 无配图.
+       文档在这里还有一段 numpy 坐标兑换的 blockquote ($[\mathrm{col}]=x$、
+       $[\mathrm{row}]=n_{\mathrm{row}}-y$); 那是写给实现者的, 归第三部分代码实现,
+       本页不放 —— 于是这一页靠字号与留白撑开.
+  ============================================================ -->
+  <section class="slide" data-title="为什么需要内插" data-section="3">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">3.1 Why</p>
+    <h2 class="h2">为什么需要内插</h2>
+    <p class="lede mt-s">数字图像只在规则格点上给出灰度值，而配准里要取灰度的位置是连续的
+      (位移是实数)，因此必须先把图像从格点延拓到整个定义域.</p>
+    <p class="mt-s"><b>内插</b> (interpolation) 就是用已知格点上的值来估计未知位置的值的过程.</p>
+    <div class="grid g2 mt-m">
+      <div class="card card-accent def-card">
+        <div class="def-eq">$$I_{\mathrm m}(\mathbf i)$$</div>
+        <p class="mb-0">自变量是格点索引 $\mathbf i\in\Omega_{\mathbb Z}$:
+          该格点上的采样值.</p>
+      </div>
+      <div class="card card-accent def-card">
+        <div class="def-eq">$$I_{\mathrm m}(\mathbf x)$$</div>
+        <p class="mb-0">自变量是连续坐标 $\mathbf x\in\Omega_{\mathrm m}$:
+          内插出来的值.</p>
+      </div>
+    </div>
+    <p class="mt-m">同一个符号 $I_{\mathrm m}$ 表示这两件事，靠自变量区分 ——
+      于是 $I_{\mathrm m}\circ T$ 就是把 $T(\mathbf x)$ 处的内插值取出来，
+      整个记号不必再引入新的字母.</p>
+    <p class="bottom-note">下面的内插公式对任意一幅图像都成立，所以简记作 $I$;
+      在配准里这个 $I$ 通常就是浮动图像 $I_{\mathrm m}$.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 12 — 3.2 三种内插方法
+       docs/ch1_registration_basics.md §3 第 5-8 段, 三条公式带.
+       公式里的 $\mathrm d x$ 是正体 d (与维度 $d$ 区分), 照 notation_guide §1.6.
+       文档里双线性那条写的是 \begin{align}; MathJax 在 $$ 里不接 align,
+       本页改用 \begin{aligned}.
+  ============================================================ -->
+  <section class="slide" data-title="三种内插方法" data-section="3">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">3.2 Methods</p>
+    <h2 class="h2">三种内插方法</h2>
+    <!-- 没有引言行: 「区别只在用几个邻近格点、按什么权重」已经由三个方法名与三条公式
+         自己说完了, 而这一页的高度是硬的 (三条公式 + 三个方法名 + 三行性质)。 -->
+    <div class="method-band mt-s">
+      <p class="method-head"><b>①</b> 最邻近内插 <span class="en-term">nearest neighbor</span></p>
+      <div class="eq-display">$$I(\mathbf x) := I(\mathbf i^\star),\qquad
+        \mathbf i^\star := \arg\min_{\mathbf i\in\Omega_{\mathbb Z}}
+        \lVert\mathbf x-\mathbf i\rVert_2$$</div>
+      <p class="mb-0">得到的是分片常值函数，计算最便宜，会在边缘附近产生锯齿状的失真.</p>
+    </div>
+    <div class="method-band">
+      <p class="method-head"><b>②</b> 双线性内插 <span class="en-term">bilinear</span></p>
+      <div class="eq-display">$$\begin{aligned}
+        I(\mathbf x) = &\,(1-{\mathrm d}x)(1-{\mathrm d}y)\,I(x_0,y_0)
+          + {\mathrm d}x(1-{\mathrm d}y)\,I(x_0+1,y_0)\\
+        &+\,(1-{\mathrm d}x){\mathrm d}y\,I(x_0,y_0+1)
+          + {\mathrm d}x\,{\mathrm d}y\,I(x_0+1,y_0+1)
+        \end{aligned}$$</div>
+      <p class="mb-0">取包围 $\mathbf x$ 的 $4$ 个格点，按到 $\mathbf x$ 的距离做线性加权;
+        四个权重之和恒为 $1$，所以结果不会超出这四个格点值的范围. 分层地看，就是先在两条格线上各做一次
+        沿 $x$ 的线性内插，再在两者的结果之间沿 $y$ 内插一次.</p>
+    </div>
+    <div class="method-band">
+      <p class="method-head"><b>③</b> 双三次内插 <span class="en-term">bicubic</span></p>
+      <div class="eq-display">$$I(\mathbf x) = \sum_{l_x=0}^{3}\sum_{l_y=0}^{3}
+        W\big(x-x_{l_x}\big)\,W\big(y-y_{l_y}\big)\,I\big(x_{l_x},y_{l_y}\big),
+        \qquad x_{l_x}=x_0-1+l_x,\quad y_{l_y}=y_0-1+l_y$$</div>
+      <div class="eq-display">$$W(t):=\begin{cases}
+        \frac32|t|^3-\frac52|t|^2+1, & 0\le|t|\le1\\[2pt]
+        -\frac12|t|^3+\frac52|t|^2-4|t|+2, & 1<|t|<2\\[2pt]
+        0, & 2\le|t|
+        \end{cases}$$</div>
+      <p class="mb-0">取 $4\times4=16$ 个格点. $W$ 在 $|t|=1,2$ 处为 $0$ 且一阶导数连续，
+        所以结果是 $C^1$ 的，比双线性光滑，代价是不保持取值范围 —— 强边缘附近会出现过冲.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 13 — 3.3 三种方法的差别一次看完
+       docs/ch1_registration_basics.md §3 第 9-10 段 + fig1_3_interpolation_methods.png
+       (图 1890x645, 比例 2.93, 与 §2 那张流程图同宽比, 共用 .fig-band)
+  ============================================================ -->
+  <section class="slide" data-title="采样几何与权重核" data-section="3">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">3.3 Geometry</p>
+    <h2 class="h2">三种方法的差别一次看完</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-band" src="assets/img/fig1_3_interpolation_methods.png"
+           alt="(a) 采样几何: 双线性用包围 x 的 4 个格点, 双三次用虚线框里的 4x4=16 个; (b) 三种方法的权重核与三次 B 样条核; (c) 一条台阶边上的重建, 双三次出现过冲与下冲">
+    </figure>
+    <div class="card card-warn mt-s">
+      <p>双三次内插与三次 B 样条内插<b>不是一回事</b>: 前者直接对格点值加权求和，
+        后者要先解一组线性方程求出 B 样条系数，再用基函数重建.</p>
+    </div>
+    <p class="bottom-note">如果连二阶导数也要求连续 (例如对灰度求二阶导)，可以改用三次 B 样条内插 ——
+      它的核就是第 $4.3$ 节的 B 样条基，结果是 $C^2$ 的; 图 (b) (c) 里另画的那一条就是它.
+      再往上有 sinc 一类理论上更精确的高阶方法，计算量过大，很少用于配准中的重采样.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 14 — 3.4 同一张扫描件上的对比
+       docs/ch1_registration_basics.md §3 第 11-13 段 + fig1_3_interpolation_comparison.png
+       (图 1710x1185, 比例 1.44, 高度受限, 所以左图右文)
+  ============================================================ -->
+  <section class="slide" data-title="真实扫描件对比" data-section="3">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">3.4 Comparison</p>
+    <h2 class="h2">同一张扫描件上的对比</h2>
+    <div class="split split-compare mt-s">
+      <figure class="fig-block">
+        <img class="fig-compare" src="assets/img/fig1_3_interpolation_comparison.png"
+             alt="同一张扫描件降采样 13 倍再用三种方法放大: (a) 最邻近留下块状台阶, (b) 双线性整体偏模糊, (c) 双三次最清晰">
+        <figcaption>同一张扫描件先按面积平均降采样 $13$ 倍，再用三种方法放大回原尺寸;
+          上行整幅，下行是框出区域的原尺寸局部放大.</figcaption>
+      </figure>
+      <div>
+        <h4>速度与精度的取舍</h4>
+        <ul>
+          <li>最邻近最快最粗糙;</li>
+          <li>双线性快、精度够用，是配准里最常用的选择;</li>
+          <li>三次及以上最精确也最慢.</li>
+        </ul>
+        <div class="card card-warn mt-s">
+          <p>配准里还要多考虑一条: 相似度对参数的导数要用到灰度的空间导数，
+            于是内插的<b>光滑阶数</b>直接决定能不能用解析梯度.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 15 — 3.5 内插出现在哪三个地方
+       docs/ch1_registration_basics.md §3 第 14-16 段, 无配图.
+       「内插伪影」这里只留论断: 它的台阶图归 §7 (fig1_7_step_size 的面板 (a)
+       画的正是这条起伏), 不在这里重复画一张.
+  ============================================================ -->
+  <section class="slide" data-title="内插出现在哪三个地方" data-section="3">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">3.5 Practice</p>
+    <h2 class="h2">内插出现在哪三个地方</h2>
+    <div class="three-up mt-m">
+      <div class="card card-accent">
+        <h4>① 重采样浮动图像</h4>
+        <p class="mb-0">对每个固定格点取一次内插值，得到 $I_{\mathrm m}\circ T$;
+          这是配准里最频繁的操作，它的速度直接决定整个配准的耗时.</p>
+      </div>
+      <div class="card card-accent">
+        <h4>② 计算联合直方图</h4>
+        <p class="mb-0">互信息要统计灰度对
+          $\big(I_{\mathrm f}(\mathbf i),\ I_{\mathrm m}(T(\mathbf i))\big)$ 落在哪个 bin 里.
+          一种做法是<b>部分体积内插</b>: 把双线性的四个权重摊到相邻的四个 bin 上;
+          另一种是按点取值，再用 Gaussian 或三次 B 样条核 (Parzen 窗) 平滑直方图.</p>
+      </div>
+      <div class="card card-accent">
+        <h4>③ 求相似度的梯度</h4>
+        <p class="mb-0">解析梯度里含 $\nabla(I_{\mathrm m}\circ T)$，
+          而连续坐标处的梯度只能由内插提供.</p>
+      </div>
+    </div>
+    <div class="note-pair mt-m">
+      <div class="card card-warn">
+        <h4>内插伪影 <span class="en-term">interpolation artefact</span></h4>
+        <p class="mb-0">内插在改变灰度的同时，也改变了相似度的取值; 它自身的分段结构还会给目标函数
+          叠加以 $1$ 像素为周期的细小起伏，使优化在亚像素尺度上出现局部极值.</p>
+      </div>
+      <div class="card">
+        <h4>采样越界</h4>
+        <p class="mb-0">采样位置落到浮动图像之外时，常用三种处理: 填一个常数 (常取 $0$)、
+          取最近的边界像素、或把这个点排除在相似度之外. 三种做法会改变边界附近的对齐结果，
+          <b>本汇报一律按填 $0$ 处理</b>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 16 — 3.6 形变的最终形式: 位移场 + 本节要点
+       docs/ch1_registration_basics.md §3 第 17-18 段 + fig1_3_displacement_fields.png
+       (图 1650x735, 比例 2.24)
+  ============================================================ -->
+  <section class="slide" data-title="位移场" data-section="3">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">3.6 Displacement</p>
+    <h2 class="h2">形变的最终形式: 位移场</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-fields" src="assets/img/fig1_3_displacement_fields.png"
+           alt="(i) 方块与它弯成的圆; (a) 水平方向位移 u1 与 (b) 垂直方向位移 u2 的两个曲面">
+    </figure>
+    <p class="bottom-note">位移是实数，落点一般不在格点上 —— 这正是本节开头所说的内插问题;
+      下一节讨论这样的位移场由什么模型产生.</p>
+    <div class="bottom-bar mt-s">
+      <h4>本节要点</h4>
+      <ul class="point-list">
+        <li class="build-step" data-build="1">配准要取灰度的位置是连续的 (位移是实数)，
+          所以必须内插; 同一个 $I_{\mathrm m}$ 既指采样值也指内插值，靠自变量区分.</li>
+        <li class="build-step" data-build="2">三种方法按 "用几个邻近格点、按什么权重" 区分:
+          最邻近最快最粗糙，双线性是配准里最常用的选择，三次及以上最精确也最慢.</li>
+        <li class="build-step" data-build="3">光滑阶数决定能不能用解析梯度;
+          分段结构还会在亚像素尺度上留下局部极值; 采样越界一律填 $0$.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================
        单一页脚: 放在 .deck 里、所有 .slide 之外.
        runtime.js 的 go() 只更新 document.querySelector('.slide-number'),
        也就是全页第一个 —— 若把页脚放进某一页, 其余页就再也没有页码了.
   ============================================================ -->
   <div class="deck-footer">
-    <span class="slide-number" data-current="1" data-total="10"></span>
+    <span class="slide-number" data-current="1" data-total="16"></span>
   </div>
 
 </div>
