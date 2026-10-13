@@ -170,11 +170,19 @@
   margin: 0 0 6px 0;
 }
 
-/* Body & description text */
+/* Body & description text.
+   base.css never resets <p>, so the browser default (1em top and bottom, i.e.
+   48 px at 24 px body text) applies. Section 4's pages carry four to six
+   paragraphs each, which made that default the single biggest cost there
+   (page 24 alone spent 174 px on margins); tightening it here helps every page
+   and costs nothing visually, because the paragraphs are separated by real
+   content, not by air. */
 .slide p, .slide li, .slide .dim {
   font-size: 24px;
   line-height: 1.5;
+  margin: 10px 0;
 }
+.slide h2, .slide .h2 { margin-bottom: 8px; }
 
 .slide .lede {
   font-size: 28px;
@@ -439,6 +447,77 @@
   max-width: 100%;
   max-height: 55vh;
 }
+
+/* ============================================================
+   CONTENT PAGES §4
+   ============================================================ */
+
+/* --- figure slots ------------------------------------------------
+   Section 4 has 15 figures whose native ratios run from 0.94 to 3.40, and its
+   pages carry far more text than sections 2 and 3 did, so one cap cannot serve
+   them all: each figure gets the height its own page can spare. The slots are
+   named by the vh they cap at, because that number is the thing being chosen.
+   Every cap is in vh for the same reason as everywhere else: .deck is
+   100vw x 100vh and slides are inset:0, so figures scale with the canvas, and
+   a shorter window clamps the figure instead of pushing it off the slide. */
+.fig-fit { display: block; margin: 0 auto; width: auto; height: auto; max-width: 100%; }
+.fig-h38 { max-height: 38vh; }
+.fig-h42 { max-height: 42vh; }
+.fig-h44 { max-height: 44vh; }
+.fig-h52 { max-height: 52vh; }
+.fig-h58 { max-height: 58vh; }
+.fig-h62 { max-height: 62vh; }
+.fig-h64 { max-height: 64vh; }
+.fig-h72 { max-height: 72vh; }
+.fig-h78 { max-height: 78vh; }
+/* Section 4's display formulas are supporting detail rather than the page's
+   headline (section 2's two bands are), so they step down from 36 px. That is
+   ~17% of their height, which is what several of these pages were over by. */
+.slide .eq-sm mjx-container { font-size: 30px !important; }
+/* Two figures side by side; both are height-capped at the same value so the
+   captions start on one line. */
+.fig-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.fig-pair img {
+  display: block; margin: 0 auto; width: auto; height: auto;
+  max-width: 100%; max-height: 56vh;
+}
+
+/* --- tables ------------------------------------------------------ */
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th, .tbl td {
+  text-align: left;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--border);
+  font-size: 22px;
+  line-height: 1.4;
+  vertical-align: top;
+}
+.tbl th {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: var(--text-3);
+  border-bottom: 2px solid var(--accent);
+}
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl td:first-child { color: var(--text-1); font-weight: 600; }
+/* The nine-row survey on the section's last page: same table, caption tier, so
+   that it, the conclusion and the key-points bar all fit on one page. */
+.tbl-tight th, .tbl-tight td { padding: 6px 16px; font-size: 20px; }
+.tbl-tight th { font-size: 19px; }
+/* The three-row degrees-of-freedom table sits in half a page. */
+.tbl-side { width: auto; min-width: 720px; }
+.tbl-side th, .tbl-side td { font-size: 21px; padding: 8px 20px 8px 0; }
+
+/* --- page-specific splits ---------------------------------------- */
+/* Locally affine: the figure is 818x868, so it is given a fixed column and the
+   two formulas take the rest. */
+.split-la { grid-template-columns: 700px minmax(0, 1fr); align-items: center; }
 
 /* ============================================================
    PAGE 2 — TABLE OF CONTENTS
