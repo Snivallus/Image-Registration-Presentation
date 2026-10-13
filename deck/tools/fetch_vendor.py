@@ -28,7 +28,6 @@ PYODIDE_VERSION = "v0.27.7"
 PYODIDE_BASE = f"https://cdn.jsdelivr.net/pyodide/{PYODIDE_VERSION}/full/"
 REVEAL_VERSION = "5.2.1"
 REVEAL_BASE = f"https://cdn.jsdelivr.net/npm/reveal.js@{REVEAL_VERSION}/"
-MATHJAX_BASE = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/"
 
 DECK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VENDOR = os.path.join(DECK, "vendor")
@@ -59,9 +58,6 @@ REVEAL_FILES = [
     "plugin/notes/notes.js",
     "plugin/math/math.js",
 ]
-
-MATHJAX_FILES = ["tex-svg.js"]
-
 
 def sha256_of(path: str) -> str:
     h = hashlib.sha256()
@@ -182,19 +178,6 @@ def main() -> int:
         rows.append((f"reveal/{rel}", status, size))
         total += size
         print(f"  {rel:34} {status:22} {size/1e6:8.2f} MB")
-
-    # --- MathJax -------------------------------------------------------------
-    print("\n=== MathJax ===")
-    for name in MATHJAX_FILES:
-        dest = os.path.join(VENDOR, "mathjax", name)
-        if args.verify:
-            status = "present" if os.path.exists(dest) else "MISSING"
-            size = os.path.getsize(dest) if os.path.exists(dest) else 0
-        else:
-            status, size = fetch(MATHJAX_BASE + name, dest, force=args.force)
-        rows.append((f"mathjax/{name}", status, size))
-        total += size
-        print(f"  {name:34} {status:22} {size/1e6:8.2f} MB")
 
     # --- Summary -------------------------------------------------------------
     print(f"\n=== total {total/1e6:.1f} MB ===")

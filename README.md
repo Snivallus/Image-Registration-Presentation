@@ -51,7 +51,7 @@
     │   ├── assets/zmic_lab.png              # 右上角图案 (纯白底 + 每页右上角 Logo)
     │   └── assets/cover/                    # 封面图形: mark.jpg (复旦+ZMIC 标识条) + campus-1..4.jpg
     ├── zmic_lab.png                         # 实验室标识原图 (ppt 与模板各自带一份副本)
-    ├── tools/fetch_vendor.py                # 本地化第三方资源 (Pyodide/Reveal/MathJax)
+    ├── tools/fetch_vendor.py                # 本地化第三方资源 (Pyodide/Reveal)
     └── vendor/                              # 下载产物
 ```
 
@@ -222,7 +222,7 @@ uv sync          # 创建 .venv
 ### 3.2 HTML deck 环境 (`deck/`) 
 
 deck 是纯静态站点，不需要 Python 环境.   
-所需第三方资源已全部本地化到 `deck/vendor/` ($38$ MB)，  
+第三方资源本地化到 `deck/vendor/` ($36$ MB)，  
 避免演示现场网络不可靠导致交互演示不稳定. 
 
 | 资源 | 版本 | 大小 |
@@ -230,9 +230,15 @@ deck 是纯静态站点，不需要 Python 环境.
 | Pyodide 运行时 | 0.27.7 | $13.9$ MB |
 | Pyodide 包: numpy 2.0.2 / openblas / scipy 1.14.1 | — | $22.7$ MB |
 | Reveal.js | 5.2.1 | $1.2$ MB |
-| MathJax (tex-svg) | 3 | $2.1$ MB |
 
-`deck/vendor/` 不提交 ($40$ MB 可由固定版本重现).   
+**MathJax 是唯一的例外，它走 CDN (`tex-chtml.js`)，不在 `vendor/` 里.**   
+原先把它本地化成 `vendor/mathjax/tex-svg.js`，但那份 bundle 用的是 SVG 输出，  
+而 SVG 输出会给 `mjx-container > svg` 加 `display:block`，与本模板的排版冲突:   
+行内公式因此占据整行、把句子拆开，行间公式也失去居中余量.   
+换回 CDN 上的 CHTML 输出即恢复正常 (两者的排版行为已在浏览器里逐项实测对比).   
+代价是公式渲染依赖网络: 断网时 `$...$` 会以原始 TeX 文本显示，其余页面不受影响. 
+
+`deck/vendor/` 不提交 ($36$ MB 可由固定版本重现).   
 首次使用或重新 clone 后跑一次:
 
 ```powershell
@@ -245,7 +251,8 @@ uv run python ../deck/tools/fetch_vendor.py --verify    # 只校验
 它会连带 fonttools / pillow / pytz 等一堆依赖.   
 deck 里的结果渲染改用 HTML canvas，  
 这样演示代码保持纯 numpy + scipy，视觉部分交给 JS，体积更小、层次也更清楚.   
-演示前务必离线演练一次: 把网线拔掉，确认 `deck/` 与 `lectures/` 都仍可用. 
+演示前务必离线演练一次: 把网线拔掉，确认 `deck/` 与 `lectures/` 都仍可用，  
+并确认此时公式会退化为原始 TeX (若现场网络不可靠，可改用别处带网络的机器或手机热点). 
 
 
 
