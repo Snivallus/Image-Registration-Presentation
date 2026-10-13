@@ -1564,7 +1564,7 @@ def fig_tps_kernel() -> None:
     axi.set_xticks([0.4, 0.6, 0.8, 1.0])
     axi.set_yticks([-0.010, 0.0])
     axi.tick_params(labelsize=7, pad=1.5)
-    axi.set_title(r"放大: $t\in[0.35,1]$（纵向 $40\times$）", fontsize=8, pad=2.5)
+    axi.set_title(r"放大: $t\in[0.35,1]$ (纵向 $40\times$)", fontsize=8, pad=2.5)
     axi.grid(alpha=0.3)
     for side in axi.spines.values():
         side.set_edgecolor("0.6")
@@ -2050,8 +2050,8 @@ def fig_ffd_support() -> None:
         ax[1].plot(tt, _shifted(tt, s), lw=1.8, label=rf"锚点 ${s}$")
     ax[1].axvspan(0, 1, color="0.86", zorder=0)
     ax[1].text(0.5, 0.70, "单元 $k$", ha="center", fontsize=10)
-    ax[1].set_xlabel(r"锚点坐标（单位：格宽 $h$）")
-    ax[1].set_title(r"(b) 单元 $k$ 的 $4$ 个 tap：锚点 $k-1,\dots,k+2$",
+    ax[1].set_xlabel(r"锚点坐标 (单位: 格宽 $h$)")
+    ax[1].set_title(r"(b) 单元 $k$ 的 $4$ 个 tap: 锚点 $k-1,\dots,k+2$",
                     fontsize=11)
     ax[1].legend(fontsize=9, ncol=2)
     ax[1].grid(alpha=0.3)
@@ -2103,7 +2103,7 @@ def fig_ffd_ring() -> None:
     ax = fig.add_axes([0.065, 0.135, 0.415, 0.745])
     ax.axhline(5.0, color="crimson", lw=2.4, label=r"$I_\Phi$ 全部取 $5$", zorder=3)
     ax.plot(xs, u_pin[-1, :], color="#1f4fa8", lw=1.9,
-            label=r"外圈留 $0$（下边界 $y=1$）", zorder=4)
+            label=r"外圈留 $0$ (下边界 $y=1$)", zorder=4)
     ax.plot(xs, u_pin[:, 0], color="#1f4fa8", lw=0.0, marker="", zorder=4)
     ax.set_xlim(0, size - 1)
     ax.set_ylim(3.2, 5.25)
@@ -2210,7 +2210,7 @@ def fig_ffd_folding() -> None:
         ax.plot(gx_a, gy_a, "o", ms=2.2, mfc="white", mec="0.15", mew=0.5,
                 ls="none", zorder=5)
         ax.set_title(rf"({'ab'[col]}) 位移界 $\delta_c = {amp:.1f}h$"
-                     rf"{'（网格线开始自交）' if ratio > 0 else '（无折叠）'}",
+                     rf"{' (网格线开始自交)' if ratio > 0 else ' (无折叠)'}",
                      fontsize=11, pad=6)
         _ffd_axes(ax, size)
         cb = fig.colorbar(ax.images[0], ax=ax, fraction=0.046, pad=0.03)
@@ -2230,7 +2230,7 @@ def fig_ffd_folding() -> None:
         gx_a, gy_a = _ffd_anchor_xy(cells, size)
         ax.plot(gx_a, gy_a, "o", ms=2.2, mfc="white", mec="0.15", mew=0.5,
                 ls="none", zorder=5)
-        ax.set_title(rf"({'cd'[col]}) $\det\mathbf{{J}}_T$（黑线 $=0$）: "
+        ax.set_title(rf"({'cd'[col]}) $\det\mathbf{{J}}_T$ (黑线 $=0$): "
                      rf"翻面 {ratio * 100:.1f}%，最小 {det.min():+.2f}", fontsize=11, pad=6)
         _ffd_axes(ax, size)
         cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
@@ -2563,8 +2563,8 @@ def fig_ffd_cell() -> None:
         ax.plot(gx_a[inb], gy_a[inb], "o", ms=1.5, mfc="crimson", mec="none",
                 ls="none", zorder=6)
         ax.plot(centre + R * np.cos(th), centre + R * np.sin(th), **FFD_CIRCLE)
-        ax.set_title(rf"({tag[0]}) $n={cells}$（${cells + 3}\times{cells + 3}"
-                     rf"={((cells + 3) ** 2)}$ 个锚点）", fontsize=9.5, pad=6)
+        ax.set_title(rf"({tag[0]}) $n={cells}$ (${cells + 3}\times{cells + 3}"
+                     rf"={((cells + 3) ** 2)}$ 个锚点)", fontsize=9.5, pad=6)
         _ffd_axes(ax, size)
         if row != len(rows) - 1:
             ax.set_xlabel("")
@@ -2704,7 +2704,7 @@ def _draw_tps_row(fig, row: int, size: int, canvas) -> None:
                     xytext=(phi_px[i, 0], phi_px[i, 1]),
                     arrowprops=TPS_ARROW, zorder=7)
     ax.plot(centre + R * np.cos(th), centre + R * np.sin(th), **FFD_CIRCLE)
-    ax.set_title(r"(a) 源图与箭头 $\mathbf{c}_i=\phi_i'-\phi_i$（中心 $0$）",
+    ax.set_title(r"(a) 源图与箭头 $\mathbf{c}_i=\phi_i'-\phi_i$ (中心 $0$)",
                  fontsize=10.5, pad=6)
     _ffd_axes(ax, size)
 
@@ -3231,10 +3231,10 @@ def fig_s5_joint_histogram() -> None:
     gain = np.clip(S5_GAIN[0] * base + S5_GAIN[1], 0.0, 255.0)
     folded = _s5_fold(base)
     cases = [
-        ("(a)", "未配准（平移 $7.4,4.6$ 像素 $+$ 噪声）", displaced),
+        ("(a)", "未配准 (平移 $7.4,4.6$ 像素 $+$ 噪声)", displaced),
         ("(b)", "配准且灰度相同", base.copy()),
         ("(c)", "灰度仿射关系 $0.6\\,I+60$", gain),
-        ("(d)", "灰度类别对应（非单调）", folded),
+        ("(d)", "灰度类别对应 (非单调)", folded),
     ]
 
     fixed = base[mask]
@@ -3261,7 +3261,7 @@ def fig_s5_joint_histogram() -> None:
     bot = [fig.add_subplot(gs[1, k]) for k in range(5)]
 
     top[0].imshow(base, cmap="gray", vmin=0, vmax=255)
-    top[0].set_title("固定图像 $I_{\\rm f}$（T2 脑 MR）\n"
+    top[0].set_title("固定图像 $I_{\\rm f}$ (T2 脑 MR)\n"
                      "来源: Whole Brain Atlas case M 第 $24$ 层", fontsize=9.5)
     for ax, (letter, desc, im) in zip(top[1:], cases):
         ax.imshow(im, cmap="gray", vmin=0, vmax=255)
@@ -3281,11 +3281,11 @@ def fig_s5_joint_histogram() -> None:
         handle = ax.imshow(np.ma.masked_where(p <= 0, p), origin="lower",
                            cmap=cmap, norm=norm, interpolation="nearest",
                            extent=(0, S5_BINS, 0, S5_BINS), aspect="equal")
-        ax.set_xlabel("移动图 $I_{\\rm m}\\circ T$（bin）", fontsize=9.5)
+        ax.set_xlabel("移动图 $I_{\\rm m}\\circ T$ (bin)", fontsize=9.5)
         ax.set_xticks([0, 32, 64])
         ax.tick_params(labelsize=8)
         if k == 0:
-            ax.set_ylabel("固定图 $I_{\\rm f}$（bin）", fontsize=9.5)
+            ax.set_ylabel("固定图 $I_{\\rm f}$ (bin)", fontsize=9.5)
             ax.set_yticks([0, 32, 64])
         else:
             ax.set_yticks([])
@@ -3301,7 +3301,7 @@ def fig_s5_joint_histogram() -> None:
     # filling the cell would sit on the first histogram's y label.
     bot[0].set_axis_off()
     cb = fig.colorbar(handle, cax=bot[0].inset_axes([0.04, 0.06, 0.11, 0.88]))
-    cb.set_label("样本数（对数色标，四格共用）", fontsize=9.5)
+    cb.set_label("样本数 (对数色标，四格共用)", fontsize=9.5)
     cb.ax.tick_params(labelsize=8)
 
     fig.savefig(OUT / "fig1_5_joint_histogram.png", dpi=150, facecolor="white")
@@ -3356,11 +3356,11 @@ def fig_s5_histogram_estimation() -> None:
     fig, axes = plt.subplots(1, 3, figsize=(14.4, 4.3), dpi=150)
     for ax, (title, xname, group), rr, pp in zip(axes, curves, rough, peak):
         for (label, y), value in zip(group, rr):
-            ax.plot(deltas, y, lw=1.7, label="%s（粗糙度 %.4f）" % (label, value))
+            ax.plot(deltas, y, lw=1.7, label="%s (粗糙度 %.4f)" % (label, value))
         ax.axvline(0.0, color="0.35", lw=1.0, ls="--")
         ax.set_title(title, fontsize=11)
-        ax.set_xlabel("平移量 $\\Delta$（像素）", fontsize=10)
-        ax.set_ylabel("MI（bit）", fontsize=10)
+        ax.set_xlabel("平移量 $\\Delta$ (像素)", fontsize=10)
+        ax.set_ylabel("MI (bit)", fontsize=10)
         ax.grid(alpha=0.3)
         ax.legend(fontsize=8.2, loc="upper right")
         ax.text(0.03, 0.95, "峰值 " + " / ".join("%.3f" % v for v in pp),
@@ -3580,7 +3580,7 @@ def _s6_anchor_xy(cells: int, size: int = S6_SCENE):
 def _s6_num(value: float) -> str:
     """A measured value as mathtext, with an exact zero called out as such."""
     if value == 0.0:
-        return r"$0$（精确）"
+        return r"$0$ (精确)"
     if value < 1e-3:
         exp = int(np.floor(np.log10(abs(value))))
         return rf"${value / 10.0 ** exp:.1f}\times10^{{{exp}}}$"
@@ -3615,7 +3615,7 @@ def _s6_cases(cells: int = S6_CELLS, size: int = S6_SCENE):
     rip[..., 1] = S6_RIPPLE_A * np.cos(2 * np.pi * gx / (S6_RIPPLE_CELLS * h))
 
     return ((r"整场平移 $20$ 像素", trans),
-            (r"$15^\circ$ 旋转 $+$ 平移（仿射）", aff),
+            (r"$15^\circ$ 旋转 $+$ 平移 (仿射)", aff),
             (rf"波纹 $A={S6_RIPPLE_A:.0f}$ 像素, 波长 ${S6_RIPPLE_CELLS:.0f}$ 格宽", rip))
 
 
@@ -3777,7 +3777,7 @@ def fig_s6_bending_energy() -> None:
     xpos = np.arange(len(reports))
     width = 0.36
     for off, key, name, colour in (
-            (-width / 2, "mag2", r"$\sum_{\mathbf{i}}\|\mathbf{c}_{\mathbf{i}}\|^2$ (像素$^2$)", "#3b6ea5"),
+            (-width / 3, "mag2", r"$\sum_{\mathbf{i}}\|\mathbf{c}_{\mathbf{i}}\|^2$ (像素$^2$)", "#3b6ea5"),
             (width / 2, "bend", r"$\mathcal{R}_{\mathrm{bend}}$", "#c0392b")):
         vals = np.array([r[key] for r in reports])
         ax.bar(xpos + off, np.maximum(vals, floor), width, bottom=floor,
@@ -3786,12 +3786,14 @@ def fig_s6_bending_energy() -> None:
             ax.text(xi, max(v, floor) * 1.8, _s6_num(v), ha="center", va="bottom",
                     fontsize=9)
     ax.set_yscale("log")
-    ax.set_ylim(floor * 0.8, 1.2e6)
+    # Head-room for the legend: the tallest bar's label already sits at 8.7e4, so
+    # a ceiling of 1.2e6 left the box lying across the middle group's bars.
+    ax.set_ylim(floor * 0.8, 1.0e8)
     ax.set_xticks(xpos)
     ax.set_xticklabels([r"(a) 平移", r"(b) 仿射", r"(c) 波纹"], fontsize=10)
-    ax.set_ylabel("指标取值（对数轴）", fontsize=9.5)
+    ax.set_ylabel("指标取值 (对数轴)", fontsize=9.5)
     ax.set_title("(d) 同一批位移场, 两个指标的排名正好相反", fontsize=10.5, pad=6)
-    ax.legend(fontsize=8, loc="upper center", ncol=2, framealpha=0.95,
+    ax.legend(fontsize=8, loc="upper right", ncol=2, framealpha=0.95,
               columnspacing=1.2, borderpad=0.35)
     ax.grid(axis="y", alpha=0.3)
 
