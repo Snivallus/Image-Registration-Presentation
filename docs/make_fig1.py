@@ -62,6 +62,9 @@ section the figure sits in, so section 4's figures are all `fig1_4_*`.
                                        folding threshold against the sufficient
                                        bound, the det J_T histograms, and the
                                        soft penalty's threshold gamma
+  fig1_8_framework_recap.png           section 8, self-drawn: section 2's
+                                       framework diagram with the section that
+                                       answered each cell written into it
 
 All three section 5 figures run on one real slice of the Whole Brain Atlas
 (`data/aanlib/mr1_024.gif`).  The atlas exports the same slice in T1, PD and T2,
@@ -85,6 +88,13 @@ than to read off a raster.  Every displacement is the lecture kernel's, and the
 montages assert rather than assume: the sampler must reproduce the source under
 the identity field, the unfolded amplitudes must show no mesh crossing on a finer
 probe mesh, and the largest must show one.
+
+Section 8's one self-drawn figure is section 2's diagram again, from the same
+helper and deliberately with no new layout: the section's claim is that the whole
+chapter *is* that diagram, so the recap adds a section number and an answer to
+each cell and moves nothing else.  Its captions are measured against their cells
+at build time, since a line that overflows its box is otherwise invisible.  The
+section's closing MIP collage, like the collages of sections 4 and 5, is quoted.
 
 The six section 4.3.2 figures are computed by `lectures/ffd_registration.py` itself
 (`K.displacement_field`, `K.jacobian`, `K.new_lattice`), not by a re-implementation
@@ -2962,6 +2972,172 @@ def fig_s4_registration_progression() -> None:
 
 
 # --------------------------------------------------- section 2: the framework
+#
+# One diagram, drawn twice: section 2 needs the framework bare, section 8 needs
+# the same cells each carrying the answer some section gave, and both come out of
+# `_framework_diagram`.  Sharing the *drawing* is the point -- section 8's figure
+# exists to say "the chapter is this diagram", so a second copy of the layout
+# would be a second thing to keep in step with that claim.
+#
+# The geometry of the two modes is nevertheless written out mode by mode rather
+# than derived.  Section 2's figure is committed and quoted by the text, and
+# rebuilding it has to reproduce it byte for byte; coordinates computed by
+# arithmetic that merely happens to land on the same floats would be a fragile
+# way to promise that, so only the drawing is shared, not the numbers.
+def _framework_diagram(recap: bool = False):
+    """Draw the registration loop of section 2, bare or answered.
+
+    `recap=False` gives `fig1_2_registration_framework.png`: the five technical
+    components as section 2 introduces them, before any of them is answered.
+    `recap=True` gives `fig1_8_framework_recap.png`: the same topology, each cell
+    grown by the height of its grey answer lines, plus a title, so that the
+    figure also stands on its own as the chapter's closing slide.
+    """
+    BOX_FC, BOX_EC, INK = "#dfe9ee", "0.35", "0.2"
+    # In data units: one 14 pt title line, the gap under it, and one 10.5 pt
+    # answer line at linespacing 1.5.  They place the caption block, which is
+    # centred in its cell -- a title pinned to the top edge reads as a header,
+    # which is not what these cells are.
+    TITLE_H, GAP, LINE_H = 0.24, 0.10, 0.26
+    fitted = []                     # (Text, box) pairs the fit check measures
+
+    def cell(x, y, w, h, text, lines=(), size=14):
+        ax.add_patch(FancyBboxPatch(
+            (x, y), w, h, boxstyle="round,pad=0,rounding_size=0.10",
+            facecolor=BOX_FC, edgecolor=BOX_EC, lw=1.2, zorder=2))
+        if not lines:
+            ax.text(x + w / 2, y + h / 2, text, ha="center", va="center",
+                    fontsize=size, zorder=3)
+            return
+        top = y + h / 2 + (TITLE_H + GAP + LINE_H * len(lines)) / 2
+        head = ax.text(x + w / 2, top, text, ha="center", va="top",
+                       fontsize=size, zorder=3)
+        body = ax.text(x + w / 2, top - TITLE_H - GAP, "\n".join(lines),
+                       ha="center", va="top", fontsize=10.5, color="0.34",
+                       linespacing=1.5, zorder=3)
+        fitted.append((head, (x, y, w, h)))
+        fitted.append((body, (x, y, w, h)))
+
+    def arrow(a, b, style):
+        ax.add_patch(FancyArrowPatch(
+            a, b, arrowstyle="-|>", mutation_scale=13, lw=1.2, color=INK,
+            shrinkA=0.0, shrinkB=0.0, connectionstyle=style, zorder=4))
+
+    fig, ax = plt.subplots(figsize=(12.6, 4.32) if not recap else (12.6, 5.73),
+                           dpi=150)
+    ax.set_xlim(0, 14.6)
+    ax.set_ylim(0, 5.0 if not recap else 6.0)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    fig.subplots_adjust(left=0.005, right=0.995, bottom=0.005,
+                        top=0.995 if not recap else 0.895)
+
+    if not recap:
+        # Section 2's own coordinates, unchanged: the image pair is the two left
+        # cells, and the five components of the section are the six cells.
+        cell(0.20, 3.70, 2.60, 0.90, "固定图像 $I_{\\rm f}$")
+        cell(0.20, 1.95, 2.60, 1.00, "浮动图像 $I_{\\rm m}$")
+        cell(3.35, 1.95, 2.50, 1.00, "图像建模 (内插)")
+        cell(6.10, 3.50, 3.10, 1.05, "代价函数 $\\mathcal{M}$")
+        cell(9.30, 1.95, 1.90, 1.00, "优化")
+        cell(6.10, 0.65, 3.10, 0.95, "坐标变换 $T_\\Phi$")
+
+        arrow((2.80, 4.15), (6.05, 4.15), "arc3,rad=0")       # I_f  -> 代价函数
+        arrow((2.80, 2.30), (3.30, 2.30), "arc3,rad=0")       # I_m  -> 图像建模
+        # This elbow turns under the I_f line: entering the same edge from above
+        # it would cross that line, and a crossing reads as a wrong connection.
+        arrow((4.60, 2.95), (6.05, 3.85), "angle,angleA=90,angleB=0,rad=0")
+        arrow((9.20, 4.00), (10.25, 2.95), "angle,angleA=0,angleB=90,rad=0")
+        arrow((10.25, 1.95), (9.25, 1.10), "angle,angleA=90,angleB=0,rad=0")
+        arrow((6.10, 1.10), (4.95, 1.95), "angle,angleA=0,angleB=90,rad=0")
+        arrow((3.80, 1.95), (14.20, 0.30), "angle,angleA=90,angleB=0,rad=0")
+        arrow((11.20, 2.45), (14.20, 2.45), "arc3,rad=0")
+
+        loop = (7.45, 8.05, 1.95, 3.05, 7.5, 2.50)
+        results = ((14.20, 2.70, "结果: 坐标变换 $T_\\Phi$"),
+                   (14.20, 0.55,
+                    "结果: 形变后的浮动图像 $I_{\\rm m}\\circ T_\\Phi$"))
+        title = None
+    else:
+        # Section 8: same topology, every cell grown so the answer fits under its
+        # title.  The transform cell is section 4's ladder, the interpolation cell
+        # is section 3's three methods, sections 5 and 6 share the objective cell
+        # -- section 2's own text puts the penalty inside component 4 -- and the
+        # optimiser is section 7.  Section 1 appears twice because section 1 is
+        # what names the two images, not what processes them.
+        cell(0.20, 4.65, 2.60, 1.25, "固定图像 $I_{\\rm f}$",
+             ("§1 提供参考格点, 全程不动",))
+        cell(0.20, 2.55, 2.60, 1.35, "浮动图像 $I_{\\rm m}$",
+             ("§1 被重采样的一方",))
+        cell(3.35, 2.55, 2.50, 1.35, "图像建模 (内插)",
+             ("§3 最邻近 / 双线性 / 双三次",))
+        cell(6.10, 4.55, 3.10, 1.35,
+             "代价函数 $J=\\mathcal{M}+\\lambda\\mathcal{R}$",
+             ("§5 相似度: SSD·CC | MI·NMI", "§6 正则化: 弯曲能 + 位移界·软约束"))
+        cell(9.00, 2.55, 2.20, 1.35, "优化",
+             ("§7 梯度下降 / Powell", "多分辨率由粗到细"))
+        cell(6.10, 0.70, 3.10, 1.35, "坐标变换 $T_\\Phi$",
+             ("§4 仿射 → 局部仿射", "TPS / B 样条 FFD"))
+
+        arrow((2.80, 5.28), (6.05, 5.28), "arc3,rad=0")
+        arrow((2.80, 3.10), (3.30, 3.10), "arc3,rad=0")
+        arrow((4.60, 3.90), (6.05, 5.10), "angle,angleA=90,angleB=0,rad=0")
+        arrow((9.20, 5.20), (10.10, 3.90), "angle,angleA=0,angleB=90,rad=0")
+        arrow((10.10, 2.55), (9.25, 1.38), "angle,angleA=90,angleB=0,rad=0")
+        arrow((6.10, 1.38), (4.95, 2.55), "angle,angleA=0,angleB=90,rad=0")
+        arrow((3.80, 2.55), (14.20, 0.30), "angle,angleA=90,angleB=0,rad=0")
+        arrow((11.20, 3.23), (14.20, 3.23), "arc3,rad=0")
+
+        loop = (7.45, 8.05, 2.75, 3.85, 7.5, 3.30)
+        results = ((14.20, 3.48, "结果: 坐标变换 $T_\\Phi$"),
+                   (14.20, 0.55,
+                    "结果: 形变后的浮动图像 $I_{\\rm m}\\circ T_\\Phi$"))
+        title = "§2 的框架图回填: 每一格由哪一节回答"
+
+    # The iteration itself: the loop has neither a start nor an end, so it is
+    # drawn as two arcs with their ends swapped while the curvature keeps its
+    # sign -- together they close into one circle, each with its own head.
+    xl, xr, y0, y1, tx, ty = loop
+    for a, b in (((xl, y0), (xl, y1)), ((xr, y1), (xr, y0))):
+        ax.add_patch(FancyArrowPatch(
+            a, b, arrowstyle="-|>", mutation_scale=15, lw=1.8,
+            color="#d97706", shrinkA=0.0, shrinkB=0.0,
+            connectionstyle="arc3,rad=-1.0", zorder=4))
+    ax.text(tx, ty, "迭代", ha="left", va="center", fontsize=16,
+            color="#b45309", zorder=3)
+
+    # One line each, above its own arrow: a wrapped label would break up the
+    # continuous text the reader is meant to take in at a glance.
+    for x, y, text in results:
+        ax.text(x, y, text, ha="right", va="bottom", fontsize=14)
+
+    if title is not None:
+        fig.suptitle(title, fontsize=12.5, y=0.965, color="0.15")
+
+    if recap:
+        # An answer line is the one thing here that can overflow a cell with no
+        # other symptom: nothing is clipped, the text simply leaves its box.  So
+        # measure every caption against the cell it sits in and fail loudly.
+        fig.canvas.draw()
+        rend = fig.canvas.get_renderer()
+        slack = []
+        for txt, (x, y, w, h) in fitted:
+            bb = txt.get_window_extent(renderer=rend)
+            (px0, py0), (px1, py1) = ax.transData.transform(
+                [(x, y), (x + w, y + h)])
+            slack.append(min(px1 - px0 - bb.width, py1 - py0 - bb.height))
+            assert bb.width <= px1 - px0 - 16, (
+                "caption overflows its cell: %r is %.1f px wide, the cell "
+                "allows %.1f px" % (txt.get_text(), bb.width, px1 - px0 - 16))
+            assert bb.height <= py1 - py0 - 16, (
+                "caption overflows its cell: %r is %.1f px tall, the cell "
+                "allows %.1f px" % (txt.get_text(), bb.height, py1 - py0 - 16))
+        print("figure fig1_8_framework_recap: %d captions, tightest room to the "
+              "cell edge %.0f px" % (len(fitted), min(slack)))
+
+    return fig
+
+
 def fig_s2_framework() -> None:
     """Section 2: the technical components of one registration loop.
 
@@ -2973,68 +3149,26 @@ def fig_s2_framework() -> None:
     the document's own symbols on the boxes, so the loop can be read straight off
     the objective function that follows in section 2.
     """
-    BOX_FC, BOX_EC, INK = "#dfe9ee", "0.35", "0.2"
-
-    def cell(x, y, w, h, text, size=14):
-        ax.add_patch(FancyBboxPatch(
-            (x, y), w, h, boxstyle="round,pad=0,rounding_size=0.10",
-            facecolor=BOX_FC, edgecolor=BOX_EC, lw=1.2, zorder=2))
-        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center",
-                fontsize=size, zorder=3)
-
-    def arrow(a, b, style):
-        ax.add_patch(FancyArrowPatch(
-            a, b, arrowstyle="-|>", mutation_scale=13, lw=1.2, color=INK,
-            shrinkA=0.0, shrinkB=0.0, connectionstyle=style, zorder=4))
-
-    fig, ax = plt.subplots(figsize=(12.6, 4.32), dpi=150)
-    ax.set_xlim(0, 14.6)
-    ax.set_ylim(0, 5.0)
-    ax.set_aspect("equal")
-    ax.axis("off")
-    fig.subplots_adjust(left=0.005, right=0.995, top=0.995, bottom=0.005)
-
-    # The five components of section 2: the image pair is the two left cells.
-    cell(0.20, 3.70, 2.60, 0.90, "固定图像 $I_{\\rm f}$")
-    cell(0.20, 1.95, 2.60, 1.00, "浮动图像 $I_{\\rm m}$")
-    cell(3.35, 1.95, 2.50, 1.00, "图像建模 (内插)")
-    cell(6.10, 3.50, 3.10, 1.05, "代价函数 $\\mathcal{M}$")
-    cell(9.30, 1.95, 1.90, 1.00, "优化")
-    cell(6.10, 0.65, 3.10, 0.95, "坐标变换 $T_\\Phi$")
-
-    arrow((2.80, 4.15), (6.05, 4.15), "arc3,rad=0")           # I_f  -> 代价函数
-    arrow((2.80, 2.30), (3.30, 2.30), "arc3,rad=0")           # I_m  -> 图像建模
-    # This elbow turns under the I_f line: entering the same edge from above it
-    # would cross that line, and a crossing reads as a wrong connection.
-    arrow((4.60, 2.95), (6.05, 3.85), "angle,angleA=90,angleB=0,rad=0")
-    arrow((9.20, 4.00), (10.25, 2.95), "angle,angleA=0,angleB=90,rad=0")
-    arrow((10.25, 1.95), (9.25, 1.10), "angle,angleA=90,angleB=0,rad=0")
-    arrow((6.10, 1.10), (4.95, 1.95), "angle,angleA=0,angleB=90,rad=0")
-    arrow((3.80, 1.95), (14.20, 0.30), "angle,angleA=90,angleB=0,rad=0")
-    arrow((11.20, 2.45), (14.20, 2.45), "arc3,rad=0")
-
-    # The iteration itself: the loop has neither a start nor an end, so it is
-    # drawn as two arcs with their ends swapped while the curvature keeps its
-    # sign -- together they close into one circle, each with its own head.
-    for a, b in (((7.45, 1.95), (7.45, 3.05)), ((8.05, 3.05), (8.05, 1.95))):
-        ax.add_patch(FancyArrowPatch(
-            a, b, arrowstyle="-|>", mutation_scale=15, lw=1.8,
-            color="#d97706", shrinkA=0.0, shrinkB=0.0,
-            connectionstyle="arc3,rad=-1.0", zorder=4))
-    ax.text(7.5, 2.50, "迭代", ha="left", va="center", fontsize=16,
-            color="#b45309", zorder=3)
-
-    # One line each, above its own arrow: a wrapped label would break up the
-    # continuous text the reader is meant to take in at a glance.
-    ax.text(14.20, 2.70, "结果: 坐标变换 $T_\\Phi$", ha="right", va="bottom",
-            fontsize=14)
-    ax.text(14.20, 0.55, "结果: 形变后的浮动图像 $I_{\\rm m}\\circ T_\\Phi$",
-            ha="right", va="bottom", fontsize=14)
-
+    fig = _framework_diagram()
     fig.savefig(OUT / "fig1_2_registration_framework.png", dpi=150,
                 facecolor="white")
     plt.close(fig)
     print("wrote fig1_2_registration_framework.png")
+
+
+def fig_s8_framework_recap() -> None:
+    """Section 8: the wrapper, each cell saying which section filled it in.
+
+    The section's first sentence is that the whole chapter *is* section 2's
+    framework figure; this is that sentence drawn.  It is the only figure of
+    section 8 that the repository draws -- the closing MIP collage is quoted --
+    and it is drawn here, next to section 2's, because the two share
+    `_framework_diagram`.
+    """
+    fig = _framework_diagram(recap=True)
+    fig.savefig(OUT / "fig1_8_framework_recap.png", dpi=150, facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_8_framework_recap.png")
 
 
 # ------------------------------------------- section 5: the similarity measures
@@ -4108,6 +4242,7 @@ FIGURES = {
     "6_bending_energy": fig_s6_bending_energy,
     "6_folding_fields": fig_s6_folding_fields,
     "6_folding_bound": fig_s6_folding_bound,
+    "8_framework_recap": fig_s8_framework_recap,
 }
 
 
