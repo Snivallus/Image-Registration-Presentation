@@ -407,7 +407,9 @@ MathJax = {
 </div>
 
 <script>
-// Build animation for pages with .build-step elements
+// Build animation for pages with .build-step elements.
+// Guarded everywhere: the MutationObserver below also fires while slides are
+// being added/removed, i.e. when there is no active slide at all.
 (function() {
   var currentStep = 0;
   var activeSlide = null;
@@ -415,16 +417,28 @@ MathJax = {
   function resetBuild(slide) {
     activeSlide = slide;
     currentStep = 0;
-    var steps = slide.querySelectorAll('.build-step');
-    steps.forEach(function(s) { s.classList.remove('revealed'); });
+    if (!slide) { return; }
+    slide.querySelectorAll('.build-step').forEach(function(s) {
+      s.classList.remove('revealed');
+    });
   }
 
   function hasBuild(slide) {
-    return slide && slide.querySelectorAll('.build-step').length > 0;
+    return !!slide && slide.querySelectorAll('.build-step').length > 0;
+  }
+
+  function activeSlideEl() {
+    return document.querySelector('.slide.is-active');
+  }
+
+  function syncToActiveSlide() {
+    var slide = activeSlideEl();
+    if (!hasBuild(slide)) { resetBuild(null); }
+    else if (activeSlide !== slide) { resetBuild(slide); }
   }
 
   document.addEventListener('keydown', function(e) {
-    var slide = document.querySelector('.slide.is-active');
+    var slide = activeSlideEl();
     if (!hasBuild(slide)) {
       resetBuild(null);
       return;
@@ -453,13 +467,15 @@ MathJax = {
     }
   }, true);
 
-  new MutationObserver(function() {
-    var s = document.querySelector('.slide.is-active');
-    if (!hasBuild(s)) { resetBuild(null); }
-    else if (activeSlide !== s) { resetBuild(s); }
-  }).observe(document.querySelector('.deck'), {
+  // Observe .deck if it is there; fall back to body so a renamed wrapper
+  // cannot silently disable the reset.
+  var target = document.querySelector('.deck') || document.body;
+  new MutationObserver(syncToActiveSlide).observe(target, {
     attributes: true, subtree: true, attributeFilter: ['class']
   });
+
+  // The observer only fires on later mutations, so seed the state once now.
+  syncToActiveSlide();
 })();
 </script>
 <script src="assets/runtime.js"></script>

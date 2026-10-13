@@ -251,8 +251,9 @@ uv run python ../deck/tools/fetch_vendor.py --verify    # 只校验
 它会连带 fonttools / pillow / pytz 等一堆依赖.   
 deck 里的结果渲染改用 HTML canvas，  
 这样演示代码保持纯 numpy + scipy，视觉部分交给 JS，体积更小、层次也更清楚.   
-演示前务必离线演练一次: 把网线拔掉，确认 `deck/` 与 `lectures/` 都仍可用，  
-并确认此时公式会退化为原始 TeX (若现场网络不可靠，可改用别处带网络的机器或手机热点). 
+演示前演练一次: 现场网络稳定，公式走 CDN 没有问题，  
+因此把网线拔掉时只需确认两件事 —— `deck/` 与 `lectures/` 的交互演示仍可用，  
+而公式按预期退化为原始 TeX (这是已知且已接受的代价，不是故障). 
 
 
 
