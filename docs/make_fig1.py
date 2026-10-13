@@ -47,6 +47,21 @@ section the figure sits in, so section 4's figures are all `fig1_4_*`.
   fig1_5_intensity_change.png          section 5: collage of the pre-contrast,
                                        post-contrast and difference panels of
                                        the 1999 Rueckert paper
+  fig1_6_field_examples.png            section 6, self-drawn: the atlas slice on
+                                       section 6's canvas with a grid painted
+                                       into it, and that same slice resampled by
+                                       the three fields of the next figure
+  fig1_6_bending_energy.png            section 6, self-drawn: what the naive
+                                       ||u||^2 and the bending energy each
+                                       punish, and the wavelength sweep that
+                                       makes the latter a high-pass penalty
+  fig1_6_folding_fields.png            section 6, self-drawn: the checkerboard
+                                       probe's mesh at four amplitudes, over the
+                                       undeformed slice
+  fig1_6_folding_bound.png             section 6, self-drawn: the measured
+                                       folding threshold against the sufficient
+                                       bound, the det J_T histograms, and the
+                                       soft penalty's threshold gamma
 
 All three section 5 figures run on one real slice of the Whole Brain Atlas
 (`data/aanlib/mr1_024.gif`).  The atlas exports the same slice in T1, PD and T2,
@@ -56,6 +71,19 @@ information is invariant under any deterministic per-image grey mapping, so the
 loss has to be geometric.  The slice is therefore used as one real texture and
 never as an already-registered pair: the grey-level relations the joint
 histogram figure contrasts are all constructed, and the figure says so.
+
+Section 6's four figures reuse that same slice and section 4.3.2's geometry.  The
+slice is scaled so its long side fits a 128 x 128 canvas and centred on black --
+no cropping, no aspect change -- and a uniform grid of 8 cells per axis
+(h = 16 px, the canvas section 6's text quotes) is either painted into the image
+or drawn as lines over it.  Which of the two is the whole difference between the
+two montages: in `fig1_6_field_examples` the content is resampled and the painted
+grid goes with it, whereas in `fig1_6_folding_fields` the content stays put and
+only the drawn mesh is pulled by the field -- the reading section 6 states for
+the quoted 2006 figure, and the one that keeps a pathological field legible.
+Every displacement is the lecture kernel's, and both montages assert rather than
+assume: the sampler must reproduce the source under the identity field, the
+unfolded amplitudes must show no mesh crossing, and the largest must show one.
 
 The six section 4.3.2 figures are computed by `lectures/ffd_registration.py` itself
 (`K.displacement_field`, `K.jacobian`, `K.new_lattice`), not by a re-implementation
@@ -3403,6 +3431,136 @@ S6_HIST_AMPS = (1.5, 2.5, 3.0, 4.0)
 S6_GAMMAS = (0.0, 0.5, 1.0)
 S6_KAPPA2 = 2.046392675           # 2000 Choi, per-axis, 2D
 S6_VARKAPPA2 = 1.596416           # ... and the spherical one
+S6_GRID_RGB = (0.99, 0.85, 0.20)  # the grid drawn on the atlas slice
+S6_FOLD_RGB = (0.15, 0.35, 1.00)  # the det J_T = 0 contour on the montage
+S6_GRID_LINES = 13                # lines per axis of the drawn mesh (12 cells)
+
+# One cell of the drawn mesh is 10.7 px, i.e. two thirds of the field's own cell.
+# At the field's own spacing (9 lines, 16 px) the fold cores fall *on* the mesh
+# vertices and never become visible as crossings -- measured, not guessed: at
+# 4.0 cells a 9-line mesh reports 0 crossings while a 13-line mesh reports 96,
+# and neither reports any before that amplitude.
+
+
+def _s6_grid_line_mask(size: int = S6_SCENE,
+                       cells: int = S6_CELLS) -> np.ndarray:
+    """Coverage of the uniform grid the section 6 montages are drawn on.
+
+    Lines sit at x = k h and y = k h in the kernel's frame -- pixel (row, col)
+    sits at (col, size - row) -- so they are the columns and rows whose index is a
+    multiple of the cell width.  The grid is painted *into the image*, which is
+    the point: warping the content carries the grid with it, so a folded area
+    shows up as grid lines crossing, exactly the reading section 6 states for the
+    quoted 2006 figure.
+    """
+    h = size / cells
+    t = np.arange(size, dtype=float)
+    hit = np.isclose(np.mod(t, h), 0.0, atol=1e-9)
+    return hit[None, :] | hit[:, None]
+
+
+def _s6_scene(grid: bool = True) -> np.ndarray:
+    """The atlas slice on section 6's canvas, optionally with the grid on it.
+
+    Same slice as section 5 (`_s5_base`), scaled so its long side fits the
+    128 x 128 canvas and centred on black: no cropping and no aspect change, so
+    the head stays a head.  With `grid` the uniform grid is painted *into* the
+    image, which is what the warped-content montage needs (the grid then moves
+    with the content); the folding montage asks for the bare slice and draws the
+    grid as lines instead, because there the grid is what deforms and the image
+    is not.
+    """
+    base, _ = _s5_base()
+    im = Image.fromarray(np.uint8(np.clip(base, 0.0, 255.0)))
+    scale = S6_SCENE / max(im.size)
+    im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))),
+                   Image.LANCZOS)
+    canvas = Image.new("L", (S6_SCENE, S6_SCENE), 0)
+    canvas.paste(im, ((S6_SCENE - im.width) // 2, (S6_SCENE - im.height) // 2))
+    rgb = np.repeat(np.asarray(canvas, float)[..., None] / 255.0, 3, axis=-1)
+    if grid:
+        rgb[_s6_grid_line_mask()] = S6_GRID_RGB
+    return rgb
+
+
+def _s6_warp(rgb: np.ndarray, disp: np.ndarray) -> np.ndarray:
+    """The kernel's own backward rule, but black outside the field of view.
+
+    Frame and sampling are `lectures/ffd_registration.py::warp`'s exactly: pixel
+    (row, col) sits at (col, size - row), the displacement is *added* to the
+    source coordinate, so a positive u1 samples from the right and moves the
+    content left -- the sign convention of notation_guide.md 1.5 and of section
+    1.3's u = T(x) - x.  The one difference is the boundary: warp() clamps to the
+    edge, which would paint a 20-px smear down two borders of the translation
+    panel, whereas black is what an MR image shows outside the body and what
+    section 5's `_s5_displace` already uses.
+    """
+    size = rgb.shape[0]
+    rows, cols = np.meshgrid(np.arange(size), np.arange(size), indexing="ij")
+    sx = cols + disp[..., 0]
+    sy = (size - rows) + disp[..., 1]
+    coords = np.stack([size - sy, sx], axis=0)
+    out = [map_coordinates(rgb[..., ch], coords, order=1, mode="constant",
+                           cval=0.0) for ch in range(rgb.shape[2])]
+    return np.clip(np.stack(out, axis=-1), 0.0, 1.0)
+
+
+def _s6_checker_at(cells: int, amp_cells: float) -> np.ndarray:
+    """The checkerboard lattice of `_s6_checker`, on the montage's canvas."""
+    return K.displacement_field(_s6_checker(cells, amp_cells),
+                                (S6_SCENE, S6_SCENE))
+
+
+def _s6_segment_crossings(a, b) -> np.ndarray:
+    """Positions where two polylines properly cross, vectorised over segment pairs."""
+    p0, p1 = np.asarray(a)[:-1], np.asarray(a)[1:]
+    q0, q1 = np.asarray(b)[:-1], np.asarray(b)[1:]
+    r = (p1 - p0)[:, None, :]
+    s = (q1 - q0)[None, :, :]
+    qp = q0[None, :, :] - p0[:, None, :]
+
+    def cross(u, v):
+        return u[..., 0] * v[..., 1] - u[..., 1] * v[..., 0]
+
+    denom = cross(r, s)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = cross(qp, s) / denom
+        u = cross(qp, r) / denom
+    hit = (denom != 0.0) & (t > 0.0) & (t < 1.0) & (u > 0.0) & (u < 1.0)
+    i, j = np.nonzero(hit)
+    if i.size == 0:
+        return np.zeros((0, 2))
+    return p0[i] + t[i, j, None] * (p1[i] - p0[i])
+
+
+def _s6_grid_crossings(disp: np.ndarray, cells: int, size: int = S6_SCENE,
+                       tol: float = 1.0) -> int:
+    """How many times the drawn mesh crosses itself away from its own vertices.
+
+    The figure claims "crossing grid lines are folding", so the claim is counted
+    rather than eyeballed: a locally injective map on a convex domain is
+    injective, so a mesh that crosses somewhere other than at its nodes is a mesh
+    whose det J_T went negative.  The nodes themselves have to be excluded --
+    perpendicular lines meet there by construction, and since the polylines are
+    discretised a node usually falls *between* two samples and would otherwise be
+    counted as a proper crossing (the identity field reported 49 of them before
+    this filter existed).
+    """
+    lines = _ffd_grid_lines(disp, cells, size, n_lines=S6_GRID_LINES, n_pts=200)
+    edges = np.linspace(0.0, size, S6_GRID_LINES)
+    gxx, gyy = np.meshgrid(edges, edges)
+    nodes = (_ffd_sample_disp(disp, gxx, gyy) + np.stack([gxx, gyy], axis=-1))
+    nodes = nodes.reshape(-1, 2)
+
+    total = 0
+    for a in lines[0::2]:
+        for b in lines[1::2]:
+            hits = _s6_segment_crossings(np.stack(a, axis=-1), np.stack(b, axis=-1))
+            for p in hits:
+                if float(np.min(np.hypot(nodes[:, 0] - p[0],
+                                         nodes[:, 1] - p[1]))) > tol:
+                    total += 1
+    return total
 
 
 def _s6_anchor_xy(cells: int, size: int = S6_SCENE):
@@ -3459,6 +3617,54 @@ def _s6_cases(cells: int = S6_CELLS, size: int = S6_SCENE):
     return ((r"整场平移 $20$ 像素", trans),
             (r"$15^\circ$ 旋转 $+$ 平移（仿射）", aff),
             (rf"波纹 $A={S6_RIPPLE_A:.0f}$ 像素, 波长 ${S6_RIPPLE_CELLS:.0f}$ 格宽", rip))
+
+
+def fig_s6_field_examples() -> None:
+    """What section 6's three displacement fields do to an image.
+
+    The figure that comes *before* the field/metric figure, because a reader who
+    has only seen colour maps of ||u|| cannot tell what the three fields are
+    doing.  The content is section 5's atlas slice on section 6's canvas with a
+    uniform grid painted into it, and every panel is resampled by the very field
+    figure A draws -- same lattice, same 128 x 128 canvas, same h = 16 px.
+
+    The identity case is checked rather than assumed: the sampler has to return
+    the source unchanged, which is what pins the row <-> y conversion (a negated
+    y is a plausible-looking warp of a plausible-looking image).
+    """
+    size, cells = S6_SCENE, S6_CELLS
+    scene = _s6_scene()
+    identity = K.displacement_field(np.zeros((cells + 3, cells + 3, 2)), (size, size))
+    back = _s6_warp(scene, identity)
+    if float(np.abs(back - scene).max()) > 1e-12:
+        raise AssertionError(
+            "the identity field must resample the scene onto itself exactly, "
+            f"got max |diff| = {np.abs(back - scene).max():.3e}")
+
+    panels = [("(a) 源图 (未施加位移)", scene)]
+    for letter, (title, lat) in zip("bcd", _s6_cases(cells, size)):
+        disp = K.displacement_field(lat, (size, size))
+        panels.append((f"({letter}) {title}", _s6_warp(scene, disp)))
+    grid_kept = [float(np.abs(p - scene).max()) for _, p in panels[1:]]
+    if min(grid_kept) < 0.05:
+        raise AssertionError(
+            f"each field has to move the content visibly, got {grid_kept}")
+    print("  max |warped - source| = " + " ".join(f"{v:.3f}" for v in grid_kept))
+
+    fig = plt.figure(figsize=(13.8, 4.1), dpi=150)
+    gs = fig.add_gridspec(1, 4, left=0.045, right=0.985, top=0.80, bottom=0.115,
+                          wspace=0.16)
+    for k, (title, panel) in enumerate(panels):
+        ax = fig.add_subplot(gs[0, k])
+        ax.imshow(panel, origin="lower", extent=[0, size, 0, size],
+                  interpolation="nearest")
+        ax.set_title(title, fontsize=10.5, pad=6)
+        _ffd_axes(ax, size)
+    fig.suptitle(r"位移场 $\mathbf{u}$ 给的是采样方向, 内容朝它的反方向移动 (§$1.3$)",
+                 fontsize=11.5, y=0.955)
+    fig.savefig(OUT / "fig1_6_field_examples.png", dpi=150, facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_6_field_examples.png")
 
 
 def fig_s6_bending_energy() -> None:
@@ -3633,6 +3839,80 @@ def _s6_det(cells: int, amp_cells: float) -> np.ndarray:
     """det J of the checkerboard field at one amplitude, in cells."""
     return K.jacobian(K.displacement_field(_s6_checker(cells, amp_cells),
                                            (S6_SCENE, S6_SCENE)))
+
+
+def fig_s6_folding_fields() -> None:
+    """The checkerboard probe, drawn as the grid it pulls.
+
+    Figure B measures min det J_T; this figure shows what those numbers mean.
+    The brain is the one the previous montage warps, but here it is *not*
+    resampled: what moves is a uniform grid drawn over it, which is the reading
+    section 6 states for the quoted 2006 figure -- the grid is the image of an
+    even grid pulled by the field, and crossing lines are folding.
+
+    Warping the content instead would be a picture of anatomy being shredded at
+    every amplitude, because a checkerboard's period is only two cells, and then
+    the reader could not tell the two unfolded panels from the two folded ones --
+    the one distinction this figure exists to make.  The folded area is outlined
+    in blue (det J_T = 0) so that "23.1% of the pixels inverted" has a place on
+    the picture.
+    """
+    size, cells = S6_SCENE, S6_CELLS
+    brain = _s6_scene(grid=False)
+    panels = [(r"(a) 源图: 均匀方格", np.zeros((size, size, 2)), None, None)]
+    for letter, amp in zip("bcde", (1.5, 2.5, 3.0, 4.0)):
+        disp = _s6_checker_at(cells, amp)
+        det = _s6_det(cells, amp)
+        folded = float((det <= 0).mean())
+        if (folded > 0.0) != (amp >= 3.0):
+            raise AssertionError(
+                f"{amp} cells folds {folded * 100:.2f}% of the canvas; the montage "
+                f"and figure B's histograms have to agree on where folding starts")
+        crossings = _s6_grid_crossings(disp, cells)
+        # One-sided plus one hard case.  An unfolded map cannot cross itself (a
+        # locally injective map on a convex domain is injective), so that
+        # direction is asserted; whether a *folded* mesh shows the crossing
+        # depends on where the lines fall, which is why the folded area is also
+        # outlined in blue.  The largest amplitude, though, has to show it --
+        # otherwise the figure does not show folding at all.
+        if folded == 0.0 and crossings > 0:
+            raise AssertionError(
+                f"{amp} cells: {crossings} mesh crossings while every det J_T > 0 "
+                f"-- the drawn mesh and det J_T cannot disagree this way")
+        if amp == 4.0 and crossings == 0:
+            raise AssertionError(
+                "the largest amplitude must show the mesh crossing itself; a mesh "
+                "this fine failing to cross means the figure shows no folding")
+        panels.append((rf"({letter}) 位移界 ${amp:.1f}h$", disp, det, folded))
+        tt = np.linspace(0.0, size, 33)
+        uv = _ffd_sample_disp(disp, *np.meshgrid(tt, tt))
+        peak = float(np.hypot(uv[..., 0], uv[..., 1]).max())
+        print(f"  {amp:.1f} cells: min det J = {det.min():+.3f}, "
+              f"folded {folded * 100:.2f}%, mesh crossings {crossings}, "
+              f"the grid moves by up to {peak:.2f} px")
+
+    fig = plt.figure(figsize=(17.0, 4.1), dpi=150)
+    gs = fig.add_gridspec(1, 5, left=0.038, right=0.988, top=0.845, bottom=0.115,
+                          wspace=0.14)
+    for k, (title, disp, det, folded) in enumerate(panels):
+        ax = fig.add_subplot(gs[0, k])
+        ax.imshow(brain, origin="lower", extent=[0, size, 0, size],
+                  interpolation="nearest")
+        for xs, ys in _ffd_grid_lines(disp, cells, size, n_lines=S6_GRID_LINES):
+            ax.plot(xs, ys, color=S6_GRID_RGB, lw=0.9, alpha=0.95, zorder=4)
+        if det is not None:
+            ax.contour(np.linspace(0, size, size), np.linspace(0, size, size), det,
+                       levels=[0.0], colors=[S6_FOLD_RGB], linewidths=1.3, zorder=5)
+            note = "无折叠" if folded == 0.0 else f"翻面 {folded * 100:.1f}%"
+            ax.set_title(f"{title}: {note}", fontsize=10.5, pad=6)
+        else:
+            ax.set_title(title, fontsize=10.5, pad=6)
+        _ffd_axes(ax, size)
+    fig.suptitle(r"方格按位移场 $\mathbf{u}$ 拉动, 图像本身不动 (与本节末段那张引用图同此读法); "
+                 r"蓝线 $= \det\mathbf{J}_T=0$", fontsize=11.5, y=0.965)
+    fig.savefig(OUT / "fig1_6_folding_fields.png", dpi=150, facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_6_folding_fields.png")
 
 
 def fig_s6_folding_bound() -> None:
@@ -3815,7 +4095,9 @@ FIGURES = {
     "5_joint_histogram": fig_s5_joint_histogram,
     "5_histogram_estimation": fig_s5_histogram_estimation,
     "5_intensity_change": fig_s5_intensity_change,
+    "6_field_examples": fig_s6_field_examples,
     "6_bending_energy": fig_s6_bending_energy,
+    "6_folding_fields": fig_s6_folding_fields,
     "6_folding_bound": fig_s6_folding_bound,
 }
 
