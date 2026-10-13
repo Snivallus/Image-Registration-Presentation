@@ -46,9 +46,17 @@
 │   ├── var/traces/                          # 生成的 trace
 │   └── index.html / viewer.html             # edtrace 查看器外壳
 └── deck/                  # HTML 幻灯片: 讲概念 + 交互演示
+    ├── ppt/                                 # 本汇报的 HTML 幻灯片 (汇报本体，在这里撰写)
+    ├── html_template/                       # 学术汇报模板 (样式来源，非本汇报内容)
+    │   └── assets/zmic_lab.png              # 模板右上角图案 (纯白底 + 右上角 Logo)
+    ├── zmic_lab.png                         # 实验室标识原图 (ppt 与模板各自带一份副本)
     ├── tools/fetch_vendor.py                # 本地化第三方资源 (Pyodide/Reveal/MathJax)
     └── vendor/                              # 下载产物
 ```
+
+`deck/ppt/` 由 `deck/html_template/` 复制而来:   
+两套目录结构完全相同，模板提供版式与主题，汇报内容只写在 `deck/ppt/` 里.   
+改动模板的样式时两处要同步 (两份 `assets/zmic_lab.png` 也是同样关系). 
 
 
 
@@ -244,7 +252,8 @@ python -m http.server 8000 --bind 127.0.0.1
 
 | 目标 | URL |
 |---|---|
-| HTML deck (概念 + 交互) | `http://127.0.0.1:8000/deck/` |
+| HTML deck 汇报本体 (`deck/ppt/`) | `http://127.0.0.1:8000/deck/ppt/` |
+| HTML deck 模板 (`deck/html_template/`) | `http://127.0.0.1:8000/deck/html_template/` |
 | edtrace 演示 (代码) | `http://127.0.0.1:8000/lectures/` |
 | 运行某个讲义后查看 | `http://127.0.0.1:8000/lectures/?trace=var/traces/<name>.json` |
 
