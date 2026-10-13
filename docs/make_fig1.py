@@ -1366,7 +1366,7 @@ def fig_tps_folding() -> None:
                 xy=(0.0, TPS_FOLD_DELTA * 0.55), xytext=(0.02, 0.20),
                 fontsize=8.5, color="crimson", ha="left", va="bottom",
                 arrowprops=dict(arrowstyle="->", color="crimson", lw=0.9))
-    ax.set_title(r"(a) 原始: 只把中心点控制点上移", fontsize=11.5, pad=6)
+    ax.set_title(r"(a) 原始图像: 中心点控制点过度上移", fontsize=11.5, pad=6)
     _tps_axes(ax, lim)
 
     # ---- (b) the image of the grid: crossings are the fold.  The flat grid is
@@ -1512,7 +1512,7 @@ def fig_tps_kernel() -> None:
     ax.annotate(r"$d=e^{-1/2}$: $\sigma$ 的最小值", xy=(-t_min * 0.71, -t_min * 0.71),
                 xytext=(-2.10, -1.28), fontsize=9,
                 arrowprops=dict(arrowstyle="->", color="k", lw=0.9))
-    ax.text(-2.10, -2.02, r"只依赖归一离 $d=\|x-\phi_i\|_2$", fontsize=9.5)
+    ax.text(-2.10, -2.02, r"只依赖距离 $d=\|x-\phi_i\|_2$", fontsize=9.5)
     ax.set_aspect("equal")
     ax.set_xlabel(r"$x$ (单位: $h$)", fontsize=11)
     ax.set_ylabel(r"$y$ (单位: $h$)", fontsize=11)
