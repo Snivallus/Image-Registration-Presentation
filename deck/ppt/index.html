@@ -103,12 +103,13 @@ MathJax = {
     <p class="kicker">1.1 Concept</p>
     <h2 class="h2">什么是图像配准</h2>
     <p class="lede mt-s"><b>图像配准</b> (image registration) 是求一个坐标映射 (coordinate map)，
-      把一幅图像映射到另一幅图像上去，使映射后的点与另一幅图像上的点 (近似) 落在同一个解剖位置.</p>
+      <br>把一幅图像映射到另一幅图像上去，
+      <br>使映射后的点与另一幅图像上的点 (近似) 落在同一个解剖位置.</p>
     <figure class="fig-block mt-s">
       <img class="fig-wide" src="assets/img/fig1_1_registration_concept.png"
            alt="固定图像、浮动图像与形变后的浮动图像">
     </figure>
-    <p class="bottom-note">配准让两幅图像进入同一个坐标系，因而可以融合或比较它们携带的信息.</p>
+    <p class="bottom-note">配准让两幅图像进入同一个 "坐标系"，因而可以融合或比较它们携带的信息.</p>
   </section>
 
   <!-- ============================================================
@@ -123,32 +124,25 @@ MathJax = {
     <div class="split split-11-9 mt-s">
       <!-- ===== 左: 术语与两个定义式 ===== -->
       <div>
-        <p class="mb-0">参与配准的两幅图像分别称为<b>固定图像</b> (fixed image) $I_{\mathrm f}$
-          与<b>浮动图像</b> (moving image) $I_{\mathrm m}$.</p>
+        <p>给定坐标变换 $T:\Omega_{\mathrm f}\mapsto\Omega_{\mathrm m}$，图像<b>重采样</b> (resampling) 
+          <br>是指在固定图像坐标上计算浮动图像的灰度值.</p>
         <div class="card card-accent card-tight mt-s">
-          <h4>$I_{\mathrm f}$ 固定图像</h4>
+          <h4>固定图像 (fixed image) $I_{\mathrm f}$</h4>
           <p class="mb-0">提供重采样的参考格点，在整个配准过程中不动.</p>
         </div>
         <div class="card card-accent card-tight mt-s">
-          <h4>$I_{\mathrm m}$ 浮动图像</h4>
-          <p class="mb-0">被重采样，即按 $T$ 指定的位置到它里面逐点取灰度，
-            得到 $I_{\mathrm m}\circ T$.</p>
+          <h4>浮动图像 (moving image) $I_{\mathrm m}$</h4>
+          <p class="mb-0">被重采样，得到 $I_{\mathrm m}\circ T$.</p>
         </div>
-        <p class="mt-s mb-0">记两幅图像的连续定义域为 $\Omega_{\mathrm f}$ 与 $\Omega_{\mathrm m}$，
-          采样格点集合记 $\Omega_{\mathbb Z}$; 待求的坐标映射是固定图像坐标到浮动图像坐标的映射:</p>
-        <div class="eq-pair">
-          $$T:\Omega_{\mathrm f}\mapsto\Omega_{\mathrm m}$$
-          $$\mathbf u(\mathbf x):=T(\mathbf x)-\mathbf x$$
-        </div>
-        <p class="dim mb-0">位移场与坐标映射携带同一个形变信息，
-          区别只在于前者的恒等部分是显式写出来的.</p>
+        <p>我们需要找到一个坐标变换 $T$，
+          <br>让 $I_{\mathrm f}$ 和 $I_{\mathrm m}\circ T$ 在某种度量下尽量近似.</p>
       </div>
       <!-- ===== 右: 控制网格、形变结果与正向位移场 ===== -->
       <figure class="fig-block">
         <img class="fig-fill" src="assets/img/fig1_1_ffd_displacement.png"
              alt="源图像与控制点正向位移、形变后的图像、正向位移场的两个分量与模长">
-        <figcaption>箭头与下排三个场画的是<b>正向</b>位移
-          $\mathbf w(\mathbf x)=T^{-1}(\mathbf x)-\mathbf x$，即内容被搬到何处; 
+        <figcaption>(a) 中的箭头与 (c) (d) (e) 的三个场画的是<b>正向</b>位移
+          $\mathbf w(\mathbf x)=T^{-1}(\mathbf x)-\mathbf x$; 
           (b) 的虚线圆是固定图像的边界.</figcaption>
       </figure>
     </div>
@@ -218,7 +212,7 @@ MathJax = {
             也可以不同 ($2$D 到 $3$D).</li>
         </ul>
         <div class="card card-warn mt-s">
-          <p>本文只讨论<b>维数相同</b>的情形.</p>
+          <p>本汇报只讨论<b>维数相同</b>的情形.</p>
         </div>
       </div>
       <div>
@@ -240,8 +234,6 @@ MathJax = {
         <li class="build-step" data-build="3">位移场 $\mathbf u$ 与坐标映射 $T$ 携带同一个形变信息; 
           按来源分三类，按维数只讨论同维.</li>
       </ul>
-      <p class="dim mt-s mb-0">下一节把这五个技术组件收成一个目标函数 $J(\Phi)$:
-        两幅图像、内插、空间变换模型、相似度度量、优化.</p>
     </div>
   </section>
 

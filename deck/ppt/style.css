@@ -39,10 +39,13 @@
    ============================================================ */
 /* base.css pads 72px top and bottom; every page here starts with the
    kicker + h2 block, so a slightly tighter top keeps the content inside
-   the 1080px canvas while still clearing the logo (top 24 + ~78 = 102). */
+   the 1080px canvas while still clearing the logo (top 24 + ~78 = 102).
+   The bottom is trimmed to 48px as well: the footer sits at bottom 24px and
+   is only ~20px tall, so 48px still clears it, and the 16px bought here go
+   straight to the tallest item on the page (the figure on page 4). */
 .slide {
-  padding-top: 52px;
-  padding-bottom: 64px;
+  padding-top: 48px;
+  padding-bottom: 48px;
 }
 
 /* ============================================================
@@ -189,7 +192,7 @@
   gap: 30px;
   align-items: start;
 }
-.split-11-9 { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
+.split-11-9 { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
 .split-10-12 { grid-template-columns: 660px minmax(0, 1fr); }
 
 /* Figures and their captions */
@@ -205,7 +208,10 @@
   color: var(--text-3);
 }
 /* width/height auto + both max constraints = scale to fit, ratio preserved.
-   base.css already sets img{max-width:100%;display:block}. */
+   base.css already sets img{max-width:100%;display:block}.
+   The max-heights are in vh because the whole deck is: .deck is 100vw x 100vh
+   and every slide is inset:0, so vh keeps the figure proportional to the
+   canvas instead of pinning it to one screen size. */
 .fig-wide,
 .fig-fill {
   display: block;
@@ -214,7 +220,14 @@
   height: auto;
 }
 .fig-wide { max-height: 52vh; }   /* 1880x780 → ratio 2.41, width-limited here */
-.fig-fill { max-height: 58vh; }
+/* Page 4's figure is the tallest thing on its slide and was capped by this
+   value, not by the column width: at 58vh it stopped at 657x570 while its
+   column was 707 wide (50px of width unused). 68vh gives 771x668.
+   At this value the caption runs 9px into the slide's 48px bottom padding, so
+   its box does overlap the footer's band -- but not the page number itself:
+   measured, the caption's last line ends 27px left of it. A longer caption
+   would close that gap, so re-measure if this text grows. */
+.fig-fill { max-height: 68vh; }
 .fig-tall { max-height: 62vh; }   /* 1264x1360 → ratio 0.93, height-limited */
 
 /* A standalone remark, set off from whatever precedes it. Without the bar it

@@ -17,10 +17,11 @@
 
 <img src="img/fig1_1_registration_concept.png" style="zoom:40%;" />
 
-参与配准的两幅图像分别称为**固定图像** (fixed image) $I_{\mathrm f}$ 与**浮动图像** (moving image) $I_{\mathrm m}$.  
+参与配准的两幅图像分别称为**固定图像** (fixed image) $I_{\mathrm f}$ 与**浮动图像** (moving image) $I_{\mathrm m}$.    
+给定坐标变换 $T$，图像**重采样** (resampling) 是指在固定图像坐标上计算浮动图像的灰度值.    
 $I_{\mathrm f}$ 提供重采样的参考格点，在整个配准过程中不动;  
-而 $I_{\mathrm m}$ 被重采样，即按 $T$ 指定的位置到它里面逐点取灰度，得到 $I_{\mathrm m}\circ T$.  
-在此定义下，重采样是对固定格点上的每个坐标，到浮动图像里取该处的灰度值.
+而 $I_{\mathrm m}$ 被重采样，即按 $T$ 指定的位置到它里面逐点取灰度，得到 $I_{\mathrm m}\circ T$.    
+我们需要找到一个坐标变换 $T$，让 $I_{\mathrm f}$ 和 $I_{\mathrm m}\circ T$ 在某种度量下尽量近似.
 
 记两幅图像的连续定义域为 $\Omega_{\mathrm f}$ 与 $\Omega_{\mathrm m}$，采样格点集合记 $\Omega_{\mathbb Z}$ (下标 $\mathbb Z$ 表示格点索引取整数值).  
 待求的坐标映射是固定图像坐标到浮动图像坐标的映射:  
