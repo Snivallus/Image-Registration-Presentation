@@ -22,17 +22,33 @@ section the figure sits in, so section 4's figures are all `fig1_4_*`.
                                        onto its circumcircle by a 17-point TPS,
                                        with the control-point displacements and
                                        both components of the displacement field
+  fig1_4_tps_folding.png               section 4.3.1, self-drawn: the same 17
+                                       points with the centre moved, so the map
+                                       folds
+  fig1_4_ffd_*.png                     section 4.3.2, self-drawn, six figures:
+                                       the control lattice, the B-spline basis and
+                                       the four taps of one cell, the outer ring
+                                       free against pinned, coarse against fine
+                                       lattice, the folding threshold, and TPS
+                                       against FFD for one moved control point
   fig1_4_before_registration.png       section 4: collage of the unregistered
   fig1_4_registration_progression.png  section 4: collages of the three
                                        registration stages and their differences
+
+The six section 4.3.2 figures are computed by `lectures/ffd_registration.py` itself
+(`K.displacement_field`, `K.jacobian`, `K.new_lattice`), not by a re-implementation
+of it, and they reuse section 4.3.1's self-drawn content so that the two halves of
+section 4 show the same object being moved.  Two of them assert rather than assume:
+the folding figure requires the small-displacement case NOT to fold and the large
+one to fold, and the ring figure requires a lattice constant over all of I_Phi to
+give a constant field.
 
 The two collages reproduce panels of the 1999 Rueckert paper -- they are
 *re-arranged*, not redrawn: the running text that the PDF extraction left above
 each panel is cropped off and the panel letters are drawn large enough to read.
 The clinical images themselves are untouched. The other section 4 figures (the
 affine table, the local-affine grid, and the rotation/interpolation pair cropped
-out of the textbook) are all quoted.  The two TPS figures replace an earlier
-TPS/FFD comparison that was withdrawn for looking bad (README section 2.2).
+out of the textbook) are all quoted.
 
 Every figure can be rebuilt on its own with `--only <tag>`, where the tag is the
 part of the file name after `fig1_`: `--only 4_before_registration`.
@@ -1145,7 +1161,14 @@ whole square turning inside out.
 def _tps_source_image(n: int, half: float, lim: float):
     """The content that gets bent: a 9 x 9 grid inside the square, plus three
     shapes so that the deformation is readable in the interior and not only on
-    the boundary.  Returned as an RGB array over [-lim, lim]^2 plus its extent."""
+    the boundary.  Returned as an RGB array over [-lim, lim]^2 plus its extent.
+
+    Everything here is measured in units of `half`, the square's half-side: the
+    TPS_BLOBS centres are given that way, so their radii have to be scaled the
+    same way.  A caller that passes `half` in PIXELS -- `_ffd_canvas` does, with
+    half = 32 -- would otherwise get three single-pixel dots instead of three
+    discs, which is exactly what an earlier version of the section 4.3.2 figures
+    showed.  Section 4.3.1 passes half = 1.0, so its output is unchanged."""
     t = np.linspace(-lim, lim, n)
     X, Y = np.meshgrid(t, t)
     img = np.ones((n, n, 3))
@@ -1155,10 +1178,11 @@ def _tps_source_image(n: int, half: float, lim: float):
         img[(np.abs(X - g) < 0.007 * lim) & inside] = np.array([0.66, 0.66, 0.72])
         img[(np.abs(Y - g) < 0.007 * lim) & inside] = np.array([0.66, 0.66, 0.72])
     for _, (cx, cy), colour in TPS_BLOBS:
-        rad = 0.34 if (cx, cy) == (0.0, 0.0) else (0.20 if cx < 0 else 0.17)
-        img[((X - cx) ** 2 + (Y - cy) ** 2 < rad ** 2) & inside] = np.array(colour)
-    border = inside & ((np.abs(np.abs(X) - half) < 0.012) |
-                       (np.abs(np.abs(Y) - half) < 0.012))
+        rad = (0.34 if (cx, cy) == (0.0, 0.0) else (0.20 if cx < 0 else 0.17)) * half
+        bx, by = cx * half, cy * half
+        img[((X - bx) ** 2 + (Y - by) ** 2 < rad ** 2) & inside] = np.array(colour)
+    border = inside & ((np.abs(np.abs(X) - half) < 0.012 * half) |
+                       (np.abs(np.abs(Y) - half) < 0.012 * half))
     img[border] = np.array([0.08, 0.08, 0.12])
     return img, t
 
@@ -1418,7 +1442,16 @@ def _tps_setup(m: int = 5, n_field: int = 161):
     t = np.linspace(-lim, lim, n_field)
     X, Y = np.meshgrid(t, t)
     P = np.stack([X, Y], axis=-1)
-    W = tps.inverse(P)[0] - P                   # forward field, in half-sides
+    # The FORWARD field T^{-1}(x) - x, which is what the prose and the panel titles
+    # promise.  `tps` is the map the fit produced -- phi_i -> phi_i', the moving
+    # image bent onto the target -- so the guide's T (the map inside I_m o T) is
+    # tps.inverse and T^{-1} is tps itself.  Writing `tps.inverse(P)[0] - P` here
+    # instead plotted T(x) - x, the backward field: on the +x axis at x = 1.19 that
+    # reads -0.390 where the text promises +0.376, so every colour in (c)(d) came
+    # out reversed.  It also broke the one relation the figure can check for
+    # itself -- this field sampled at the 17 control points IS the arrow vector c_i
+    # drawn in (a), and it agrees to 1.1e-15 once the sign is right.
+    W = tps(P) - P                              # forward field, in half-sides
     det = tps.det_jacobian(np.stack(np.meshgrid(np.linspace(-2 * S, 2 * S, 301),
                                                 np.linspace(-2 * S, 2 * S, 301)),
                                     axis=-1))
@@ -1638,6 +1671,1163 @@ def _tps_axes(ax, lim: float) -> None:
         side.set_linewidth(0.8)
 
 
+# ------------------------------------------------- section 4.3.2: the FFD figures
+# Six figures for the free-form-deformation part of section 4:
+#
+#   fig1_4_ffd_lattice.png   the control lattice itself: the domain, the interior
+#                            anchors and the outer ring, and the 4x4 stencil of
+#                            one cell
+#   fig1_4_ffd_support.png   the four cubic B-spline pieces, and the four taps of
+#                            one cell (copied from make_fig2.py: chapter 2 uses
+#                            the same picture, and section 4.3.2 is the preview
+#                            of it)
+#   fig1_4_ffd_ring.png      one row of the displacement field when the outer
+#                            ring is a free parameter and when it is pinned to 0
+#   fig1_4_ffd_cell.png      the same object fitted with 4, 6 and 8 cells per
+#                            axis: what the cell width buys, and where it stops
+#   fig1_4_ffd_folding.png   one cell of displacement away from folding, and the
+#                            same lattice pushed until det J_T goes negative
+#   fig1_4_tps_vs_ffd.png    the same single control point displaced under TPS and
+#                            under FFD -- global support against local support
+#
+# All the numbers come from the same kernel the lecture code uses
+# (lectures/ffd_registration.py): K.new_lattice / K.displacement_field /
+# K.jacobian.  The figures are therefore evidence about the real FFD rather than
+# about a re-implementation of it.  content is sampled with _tps_sample, the
+# bicubic sampler section 4.3.1 already uses and already self-checks.
+#
+# Note on the frame.  K.displacement_field works in pixel units with y up, its
+# field is indexed [row, col] with row 0 at y = H, and _tps_sample takes source
+# coordinates in that same (x right, y up) frame with y = row.  So the figures
+# are drawn on an extent of [0, H] x [0, H] and the anchor (ix, iy) sits at
+# (ix * h, iy * h) -- x = 0 and y = 0 are the bottom-left CORNER of pixel (H-1, 0),
+# not the centre of a pixel.  Getting this half-pixel wrong shifts every control
+# point off the grid lines it is supposed to sit on.
+FFD_SCENE = 128                       # the canvas both the field and the content use
+FFD_CELLS = 8                         # default cells per axis, h = 16 px
+FFD_FIT_CELLS = 16                    # fig1_4_tps_vs_ffd: at 16 cells the
+                                      # boundary reaches 0.49 px of the circle
+FFD_DET_SPAN = 0.6                    # det J panels are drawn on 1 +/- this, so
+                                      # two panels can be compared by eye
+
+
+FFD_MARK = dict(ms=3.0, mfc="white", mec="0.15", mew=0.7, ls="none", zorder=6)
+"""How a control point is marked on this section's field panels."""
+
+FFD_CIRCLE = dict(color="crimson", lw=1.3, alpha=0.85, ls="--", zorder=5)
+"""The circumcircle: the target, drawn over the result so it can be checked."""
+
+TPS_ARROW = dict(arrowstyle="-|>", color="crimson", lw=1.3, shrinkA=0.0,
+                 shrinkB=0.0, mutation_scale=8)
+"""Seventeen of them, so the TPS row can afford heavy arrows."""
+
+FFD_ARROW = dict(arrowstyle="-|>", color="crimson", lw=1.0, shrinkA=0.0,
+                 shrinkB=0.0, mutation_scale=6)
+"""Forty-nine to three hundred and sixty-one, so the FFD arrows are lighter."""
+
+
+def _ffd_lattice(cells: int, interior: tuple[float, float] | None = None,
+                 ring: tuple[float, float] | None = None) -> np.ndarray:
+    """A (cells+3)^2 lattice with the interior and the ring set independently."""
+    lat = K.new_lattice(cells)
+    if interior is not None:
+        lat[1:-1, 1:-1] = interior
+    if ring is not None:
+        lat[0, :] = lat[-1, :] = ring
+        lat[:, 0] = lat[:, -1] = ring
+    return lat
+
+
+def _ffd_anchor_xy(cells: int, size: int = FFD_SCENE):
+    """Pixel coordinates of every anchor, as arrays shaped (cells+3, cells+3).
+
+    Anchor (ix, iy) sits at (ix * h, iy * h) for ix, iy = -1 .. cells+1, so the
+    array index [iy + 1, ix + 1] is what lines up with K's lattice layout.
+    """
+    h = size / cells
+    idx = np.arange(-1, cells + 2)
+    gx, gy = np.meshgrid(idx * h, idx * h)
+    return gx, gy
+
+
+def _ffd_canvas(cells: int, size: int = FFD_SCENE):
+    """A pixel-coordinate grid and a scene rendered on it, both aligned to [0, size].
+
+    The scene comes from section 4.3.1 so that the FFD figures and the TPS figures
+    show the same object being moved -- that is what makes them a set rather than
+    six unrelated pictures.
+
+    `_tps_source_image` draws the square at the CENTRE of whatever extent it is
+    given, so the render necessarily comes back on [-size/2, size/2].  The scene is
+    therefore built on that extent and then shifted by size/2, which puts the
+    content's pixel coordinates on [0, size] and lines them up with
+    `K.displacement_field`, whose pixel (row, col) sits at (col, size - row).
+
+    An earlier version returned the centred axis unshifted, so the content sat a
+    quarter-frame away from the field displacing it; the panels still looked
+    plausible and only the printed statistics exposed it.
+
+    The grid has 2*size+1 points, so gx == t[col] and gy == t[row] exactly and
+    `_tps_sample` needs no interpolation to read the content.
+    """
+    half = size / 2.0
+    n = 2 * size + 1
+    rgb, t = _tps_source_image(n, half / 2.0, half)
+    gx, gy = np.meshgrid(t + half, t + half)
+    if gx.min() < 0.0 or gx.max() > size or gy.min() < 0.0 or gy.max() > size:
+        raise AssertionError(
+            f"content axis escaped [0, size]: {gx.min()} .. {gx.max()}")
+    return gx, gy, rgb, t + half, half
+
+
+def _ffd_det(disp: np.ndarray) -> np.ndarray:
+    """det J of the backward map, straight from the lecture kernel."""
+    return K.jacobian(disp)
+
+
+def _ffd_sample_disp(disp: np.ndarray, gx: np.ndarray, gy: np.ndarray) -> np.ndarray:
+    """Read a displacement field at arbitrary pixel coordinates.
+
+    The field is evaluated on a size x size grid while the content is rendered on
+    a finer 2*size+1 grid (see _ffd_canvas), so the two do not line up index for
+    index. Bilinear interpolation is the right reading here: the field is the
+    thing being sampled, and the figure is about its shape rather than about
+    sub-pixel detail.
+    """
+    from scipy.ndimage import map_coordinates
+    size = disp.shape[0] - 1
+    coords = np.stack([gy / size * (disp.shape[0] - 1),
+                       gx / size * (disp.shape[1] - 1)], axis=0)
+    return np.stack([map_coordinates(disp[..., c], coords, order=1, mode="nearest")
+                     for c in (0, 1)], axis=-1)
+
+
+def _ffd_grid_lines(disp: np.ndarray, cells: int, size: int = FFD_SCENE,
+                    n_lines: int = 17, n_pts: int = 400):
+    """The image of an evenly spaced grid under x -> x + u(x).
+
+    Mapping a polyline forward only needs u at every sample, so no inversion is
+    required -- which is what lets the folding figure be drawn at all, since a
+    folded map has no single-valued inverse.
+
+    The polyline samples are continuous positions in [0, size], not pixel indices,
+    so the displacement is read through the same sampler the content uses. Reading
+    it with `disp[row, col]` instead would silently shift the grid by up to a
+    pixel and, worse, misindex wherever the two grids differ in resolution.
+    """
+    edges = np.linspace(0.0, size, n_lines)
+    u = np.linspace(0.0, size, n_pts)
+    lines = []
+    for g in edges:
+        for fixed, varying in ((0, 1), (1, 0)):
+            pts = np.empty((n_pts, 2))
+            pts[:, fixed] = g
+            pts[:, varying] = u
+            dd = _ffd_sample_disp(disp, pts[:, 0], pts[:, 1])
+            lines.append((pts[:, 0] + dd[:, 0], pts[:, 1] + dd[:, 1]))
+    return lines
+
+
+def _ffd_axes(ax, lim: float) -> None:
+    """Square pixel axes, matching _tps_axes but in pixel units."""
+    ax.set_xlim(0, lim)
+    ax.set_ylim(0, lim)
+    ax.set_aspect("equal")
+    ax.tick_params(labelsize=8)
+    ax.set_xlabel(r"$x$ (像素)", fontsize=9.5)
+    ax.set_ylabel(r"$y$ (像素)", fontsize=9.5)
+    for side in ax.spines.values():
+        side.set_edgecolor("0.72")
+        side.set_linewidth(0.8)
+
+
+def _ffd_lattice_panel(ax, cells: int, size: int = FFD_SCENE,
+                       limits: tuple[float, float] | None = None) -> None:
+    """Draw the domain, the anchors, and the cell boundaries.
+
+    The outer ring is drawn whether or not it is a degree of freedom -- that is
+    the whole subject of fig1_4_ffd_ring -- and it is drawn in a different colour
+    so that the figure says which anchors are inside the image.
+    """
+    h = size / cells
+    lim = size if limits is None else limits[1]
+    ax.add_patch(Rectangle((0, 0), size, size, facecolor="0.965", edgecolor="none",
+                           zorder=0))
+    for k in range(cells + 1):
+        ax.plot([k * h, k * h], [0, size], color="0.82", lw=0.8, zorder=1)
+        ax.plot([0, size], [k * h, k * h], color="0.82", lw=0.8, zorder=1)
+    ax.add_patch(Rectangle((0, 0), size, size, facecolor="none", edgecolor="0.35",
+                           lw=1.2, zorder=2))
+    gx, gy = _ffd_anchor_xy(cells, size)
+    inside = (gx >= 0) & (gx <= size) & (gy >= 0) & (gy <= size)
+    ax.plot(gx[inside], gy[inside], "o", ms=4.2, mfc="white", mec="0.2", mew=1.0,
+            zorder=5, ls="none")
+    ax.plot(gx[~inside], gy[~inside], "o", ms=4.2, mfc="0.72", mec="0.35", mew=0.9,
+            zorder=5, ls="none")
+
+
+def _basis(t):
+    """The four cubic B-spline pieces, evaluated pointwise.
+
+    Copied from make_fig2.py: the two scripts are deliberately independent, and
+    chapter 2 keeps its own figure, so neither has to be run for the other to
+    build.
+    """
+    t = np.asarray(t, dtype=float)
+    t2, t3 = t * t, t * t * t
+    return np.stack([(1 - t) ** 3 / 6, (3 * t3 - 6 * t2 + 4) / 6,
+                     (-3 * t3 + 3 * t2 + 3 * t + 1) / 6, t3 / 6])
+
+
+def _shifted(t, s):
+    """Basis of anchor s evaluated at t.
+
+    Support [s-2, s+2]. Inside cell k (t in [k, k+1]) the tap for anchor s uses
+    piece l = s - k + 1, which is exactly the <=4-tap structure the text uses.
+    """
+    out = np.zeros_like(np.asarray(t, dtype=float))
+    for k in range(int(np.floor(t.min())) - 2, int(np.ceil(t.max())) + 2):
+        m = (t >= k) & (t < k + 1)
+        if not m.any():
+            continue
+        l = s - k + 1
+        if 0 <= l <= 3:
+            out[m] = _basis(t[m] - k)[l]
+    return out
+
+
+def fig_ffd_lattice() -> None:
+    """The control lattice: domain, interior anchors, outer ring, and one cell's
+    sixteen taps."""
+    cells, size = FFD_CELLS, FFD_SCENE
+    h = size / cells
+    gx, gy = _ffd_anchor_xy(cells, size)
+
+    # Which cell to highlight, and its 4x4 stencil.  Cell (5, 3) is off-centre on
+    # purpose: a centred cell would make the stencil look symmetric with the ring,
+    # and the point is precisely that a cell reaches one anchor beyond each side.
+    cx, cy = 5, 3
+    print(f"  lattice: {cells} cells per axis, h = {h:.1f} px, "
+          f"{cells + 3} anchors per axis ({cells + 3}**2 = {(cells + 3) ** 2} total)")
+    print(f"  highlighted cell ({cx}, {cy}) spans x in [{cx * h:.0f}, {(cx + 1) * h:.0f}], "
+          f"y in [{cy * h:.0f}, {(cy + 1) * h:.0f}]; its taps are anchors "
+          f"ix = {cx - 1}..{cx + 2}, iy = {cy - 1}..{cy + 2}")
+
+    fig = plt.figure(figsize=(11.2, 5.0), dpi=150)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.12], left=0.055, right=0.985,
+                          top=0.88, bottom=0.115, wspace=0.20)
+
+    # ---- (a) the whole lattice
+    ax = fig.add_subplot(gs[0])
+    _ffd_lattice_panel(ax, cells, size)
+    pad = 1.7 * h
+    ax.set_xlim(-pad, size + pad)
+    ax.set_ylim(-pad, size + pad)
+    ax.set_aspect("equal")
+    ax.set_title(r"(a) 控制网格: $n_1=n_2=" + f"{cells}$ 个单元，"
+                 r"每维 $n_r+3$ 个锚点", fontsize=11, pad=7)
+    ax.set_xlabel(r"$x$ (像素)", fontsize=9.5)
+    ax.set_ylabel(r"$y$ (像素)", fontsize=9.5)
+    ax.tick_params(labelsize=8)
+    # Labelled in the margins with no leader lines: every route from a margin into
+    # the plot crosses an anchor row, and a crossing leader reads as if it pointed
+    # at whatever it happens to pass over. The grey colour already says which
+    # anchors are outside the image, so the text only has to name that colour.
+    # Both labels go where nothing is drawn: above the top ring row, and in the
+    # axis's own bottom margin.
+    ax.text(size * 0.5, pad * 1.45, "灰色: 外圈锚点，也在 $I_\\Phi$ 内",
+            fontsize=8.8, color="0.35", ha="center", va="center")
+    ax.text(size * 0.5, -pad * 0.95, "细黑框 = 图像边界",
+            fontsize=8.8, color="0.35", ha="center", va="center")
+
+    # ---- (b) one cell and its 16 taps
+    ax = fig.add_subplot(gs[1])
+    _ffd_lattice_panel(ax, cells, size)
+    x0, y0 = cx * h, cy * h
+    ax.add_patch(Rectangle((x0, y0), h, h, facecolor="#f6d9d9", edgecolor="crimson",
+                           lw=1.6, zorder=3))
+    ix = np.arange(cx - 1, cx + 3)
+    iy = np.arange(cy - 1, cy + 3)
+    for a in ix:
+        for b in iy:
+            ax.plot([a * h], [b * h], "o", ms=9.5, mfc="crimson", mec="white",
+                    mew=1.2, zorder=6)
+    ax.add_patch(Rectangle(((cx - 1) * h, (cy - 1) * h), 4 * h, 4 * h,
+                           facecolor="none", edgecolor="crimson", lw=1.1, ls="--",
+                           zorder=4))
+    ax.text(x0 + h / 2, y0 + h / 2, "单元 $j$", ha="center", va="center",
+            fontsize=9.5, color="crimson", zorder=7)
+    ax.set_title(r"(b) 落在单元 $j$ 内的点只用到 $4\times4=16$ 个控制点", fontsize=11, pad=7)
+    ax.set_xlim(x0 - 1.9 * h, x0 + 3.9 * h)
+    ax.set_ylim(y0 - 1.9 * h, y0 + 3.9 * h)
+    ax.set_aspect("equal")
+    ax.set_xlabel(r"$x$ (像素)", fontsize=9.5)
+    ax.tick_params(labelsize=8)
+
+    fig.savefig(OUT / "fig1_4_ffd_lattice.png", dpi=150, facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_4_ffd_lattice.png")
+
+
+def fig_ffd_support() -> None:
+    """The four cubic pieces and the four taps of one cell.
+
+    Identical in content to chapter 2's fig2_1_bspline_basis.png: section 4.3.2
+    previews the basis, chapter 2 uses it, and the lecture slides want both.
+    """
+    t = np.linspace(0, 1, 400)
+    B = _basis(t)
+    sums = np.abs(B.sum(axis=0) - 1.0).max()
+    print(f"  support: max |sum_l B_l(t) - 1| = {sums:.2e}")
+
+    fig, ax = plt.subplots(1, 2, figsize=(10.6, 4.0), dpi=150)
+
+    for l in range(4):
+        ax[0].plot(t, B[l], lw=1.8, label=rf"$B_{l}(t)$")
+    ax[0].set_xlabel(r"单元内归一化坐标 $t$")
+    ax[0].set_ylabel("基函数取值")
+    ax[0].set_title(r"(a) 四段三次 B 样条基，$\sum_{l=0}^{3}B_l(t)\equiv1$",
+                    fontsize=11)
+    ax[0].legend(fontsize=9, ncol=2)
+    ax[0].grid(alpha=0.3)
+    ax[0].set_xlim(0, 1)
+    ax[0].set_ylim(0, 0.72)
+
+    tt = np.linspace(-1.6, 2.6, 1200)
+    for s in (-1, 0, 1, 2):
+        ax[1].plot(tt, _shifted(tt, s), lw=1.8, label=rf"锚点 ${s}$")
+    ax[1].axvspan(0, 1, color="0.86", zorder=0)
+    ax[1].text(0.5, 0.70, "单元 $k$", ha="center", fontsize=10)
+    ax[1].set_xlabel(r"锚点坐标（单位：格宽 $h$）")
+    ax[1].set_title(r"(b) 单元 $k$ 的 $4$ 个 tap：锚点 $k-1,\dots,k+2$",
+                    fontsize=11)
+    ax[1].legend(fontsize=9, ncol=2)
+    ax[1].grid(alpha=0.3)
+    ax[1].set_xlim(-1.6, 2.6)
+    ax[1].set_ylim(0, 0.80)
+
+    fig.tight_layout()
+    fig.savefig(OUT / "fig1_4_ffd_support.png", dpi=170, facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_4_ffd_support.png")
+
+
+def fig_ffd_ring() -> None:
+    """One row of the field: ring free against ring pinned to zero.
+
+    The two cases differ only in the twelve anchors of the outer ring, and the
+    figure exists because that difference is easy to dismiss as a border detail
+    when in fact it decides whether the model can reproduce a pure translation.
+    """
+    cells, size = FFD_CELLS, FFD_SCENE
+    h = size / cells
+
+    lat_free = _ffd_lattice(cells, interior=(0.0, 5.0), ring=(0.0, 5.0))
+    lat_pin = _ffd_lattice(cells, interior=(0.0, 5.0), ring=(0.0, 0.0))
+    u_free = K.displacement_field(lat_free, (size, size))[..., 1]
+    u_pin = K.displacement_field(lat_pin, (size, size))[..., 1]
+
+    # Column means are the honest summary of "the left edge" / "the right edge":
+    # a single pixel at y = 1 sits at t = 1/h inside its cell and is not the
+    # extreme value, so quoting it as "the boundary" understates the falloff.
+    print(f"  ring free:  u2 min {u_free.min():.2f} max {u_free.max():.2f}  "
+          f"(constant to {np.ptp(u_free):.2e})")
+    mid = size // 2
+    print(f"  ring pinned: u2 min {u_pin.min():.2f} max {u_pin.max():.2f}  "
+          f"centre {u_pin[mid, mid]:.2f} | mid-edge left/right "
+          f"{u_pin[mid, 0]:.2f}/{u_pin[mid, -1]:.2f} | column means "
+          f"{u_pin[:, 0].mean():.2f}/{u_pin[:, -1].mean():.2f} | corners "
+          f"{u_pin[0, 0]:.2f}/{u_pin[0, -1]:.2f}/{u_pin[-1, 0]:.2f}/"
+          f"{u_pin[-1, -1]:.2f}")
+    if np.ptp(u_free) > 1e-9:
+        raise AssertionError(
+            f"a lattice constant over all of I_Phi must give a constant field, "
+            f"got a spread of {np.ptp(u_free):.3e}")
+
+    fig = plt.figure(figsize=(11.2, 4.6), dpi=150)
+    xs = np.arange(size)
+
+    # ---- (a) the profile, both cases
+    ax = fig.add_axes([0.065, 0.135, 0.415, 0.745])
+    ax.axhline(5.0, color="crimson", lw=2.4, label=r"$I_\Phi$ 全部取 $5$", zorder=3)
+    ax.plot(xs, u_pin[-1, :], color="#1f4fa8", lw=1.9,
+            label=r"外圈留 $0$（下边界 $y=1$）", zorder=4)
+    ax.plot(xs, u_pin[:, 0], color="#1f4fa8", lw=0.0, marker="", zorder=4)
+    ax.set_xlim(0, size - 1)
+    ax.set_ylim(3.2, 5.25)
+    ax.set_xlabel(r"$x$ (像素)", fontsize=10)
+    ax.set_ylabel(r"垂直位移 $u_2$ (像素)", fontsize=10)
+    ax.set_title(r"(a) 同一行上的位移剖面", fontsize=11.5, pad=8)
+    ax.legend(fontsize=9, loc="center left")
+    ax.grid(alpha=0.3)
+    ax.tick_params(labelsize=8.5)
+    ax.annotate(r"中心仍是 $5.00$", xy=(size / 2, 5.02), xytext=(size * 0.5, 4.74),
+                fontsize=8.6, color="crimson",
+                arrowprops=dict(arrowstyle="->", color="crimson", lw=0.9))
+    # This row is the image's bottom boundary (y = 1), so its two ends are the two
+    # bottom CORNERS -- and the text quotes the two boundary COLUMN MEANS, 4.12 and
+    # 4.27, which are different numbers for different things.  Labelling them "左端
+    # / 右端" invited reading them as the 4.12/4.27 pair; they are not.  The row's
+    # own summary is that it runs 3.59 -> about 4.31 -> 3.72, so the left corner is
+    # pinned noticeably tighter than the right one, which is the asymmetry.
+    ax.annotate(f"左下角 {u_pin[-1, 0]:.2f}", xy=(0.5, u_pin[-1, 0]),
+                xytext=(size * 0.10, 3.62), fontsize=8.6, color="#1f4fa8",
+                arrowprops=dict(arrowstyle="->", color="#1f4fa8", lw=0.9))
+    ax.annotate(f"右下角 {u_pin[-1, -1]:.2f}", xy=(size - 1.5, u_pin[-1, -1]),
+                xytext=(size * 0.60, 3.44), fontsize=8.6, color="#1f4fa8",
+                arrowprops=dict(arrowstyle="->", color="#1f4fa8", lw=0.9))
+    ax.annotate(f"角上最深 {u_pin.min():.2f}", xy=(1.0, u_pin[-2, 1]),
+                xytext=(size * 0.055, 3.30), fontsize=8.6, color="#1f4fa8",
+                arrowprops=dict(arrowstyle="->", color="#1f4fa8", lw=0.9))
+
+    # ---- (b) the field as an image, ring pinned
+    ax = fig.add_axes([0.535, 0.135, 0.335, 0.745])
+    im = ax.imshow(u_pin, origin="lower", extent=[0, size, 0, size], cmap="viridis",
+                   vmin=3.4, vmax=5.05)
+    gx, gy = _ffd_anchor_xy(cells, size)
+    ax.plot(gx, gy, "o", ms=2.6, mfc="white", mec="0.25", mew=0.5, ls="none", zorder=5)
+    ax.set_title(r"(b) 外圈留 $0$ 的整幅 $u_2$", fontsize=11.5, pad=8)
+    ax.set_xlabel(r"$x$ (像素)", fontsize=9.5)
+    ax.set_ylabel(r"$y$ (像素)", fontsize=9.5)
+    ax.tick_params(labelsize=8)
+    cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
+    cb.set_label(r"$u_2$ (像素)", fontsize=9)
+    cb.ax.tick_params(labelsize=8)
+
+    fig.savefig(OUT / "fig1_4_ffd_ring.png", dpi=150, facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_4_ffd_ring.png")
+
+
+def _ffd_checker_lattice(cells: int, amplitude: float):
+    """The classic folding probe: neighbouring anchors pushed opposite ways.
+
+    Each anchor's displacement is +/- amplitude in both components, with the sign
+    alternating like a checkerboard.  This is the configuration the text's
+    displacement bound is about, and it is the one lectures/test_ffd.py already
+    uses, so the figure and the test cannot drift apart.
+    """
+    lat = np.zeros((cells + 3, cells + 3, 2))
+    for i in range(cells + 3):
+        for j in range(cells + 3):
+            s = 1.0 if (i + j) % 2 == 0 else -1.0
+            lat[i, j] = [s * amplitude, s * amplitude]
+    return lat
+
+
+def fig_ffd_folding() -> None:
+    """One cell of displacement is safe; more than that folds."""
+    size, cells = FFD_SCENE, FFD_CELLS
+    h = size / cells
+    gx, gy, rgb, t, half = _ffd_canvas(size)
+
+    reports = []
+    for amplitude in (2.5 * h, 4.0 * h):
+        lat = _ffd_checker_lattice(cells, amplitude)
+        disp = K.displacement_field(lat, (size, size))
+        det = _ffd_det(disp)
+        ratio = float((det <= 0).mean())
+        reports.append((amplitude / h, disp, det, ratio))
+        print(f"  amplitude {amplitude / h:.1f} cells ({amplitude:.1f} px): "
+              f"det J_T in [{det.min():.3f}, {det.max():.3f}], "
+              f"inverted {ratio * 100:.3f}%")
+    if reports[0][3] > 0.0:
+        raise AssertionError(
+            "the 2.5-cell case is supposed to stay unfolded; if it now folds, the "
+            "figure no longer shows a threshold")
+    if reports[1][3] <= 0.0:
+        raise AssertionError(
+            "the 4.0-cell case is supposed to fold; increase the amplitude")
+
+    # A proper 2x2 grid.  Placing four axes by hand left the top row's x-label
+    # colliding with the bottom row's title, so a gridspec does the spacing and
+    # both rows carry titles and labels.
+    vmax_det = max(float(np.abs(det).max()) for _, _, det, _ in reports)
+    fig = plt.figure(figsize=(10.2, 6.4), dpi=150)
+    gs = fig.add_gridspec(2, 2, left=0.085, right=0.935, top=0.925, bottom=0.075,
+                          wspace=0.26, hspace=0.34)
+    for col, (amp, disp, det, ratio) in enumerate(reports):
+        # ---- top row: the field, with the grid image on top
+        ax = fig.add_subplot(gs[0, col])
+        v = float(np.abs(disp).max())
+        ax.imshow(disp[..., 1], origin="lower", extent=[0, size, 0, size],
+                  cmap="coolwarm", vmin=-v, vmax=v)
+        for xs, ys in _ffd_grid_lines(disp, cells, size):
+            ax.plot(xs, ys, color="k", lw=0.5, alpha=0.55, zorder=4)
+        gx_a, gy_a = _ffd_anchor_xy(cells, size)
+        ax.plot(gx_a, gy_a, "o", ms=2.2, mfc="white", mec="0.15", mew=0.5,
+                ls="none", zorder=5)
+        ax.set_title(rf"({'ab'[col]}) 位移界 $\delta_c = {amp:.1f}h$"
+                     rf"{'（网格线开始自交）' if ratio > 0 else '（无折叠）'}",
+                     fontsize=11, pad=6)
+        _ffd_axes(ax, size)
+        cb = fig.colorbar(ax.images[0], ax=ax, fraction=0.046, pad=0.03)
+        cb.set_label(r"$u_2$ (像素)", fontsize=8.5)
+        cb.ax.tick_params(labelsize=7)
+
+        # ---- bottom row: det J_T, diverging and CENTRED ON ZERO.  The centre is
+        # what makes the sign readable: coolwarm's 0 end is BLUE, so mapping
+        # "unfolded" to 0.0 painted every unfolded panel blue while the caption
+        # said blue meant det < 0.  With vmin = -vmax = 0 the neutral colour is a
+        # positive value and the sign lives in which half of the map is used.
+        ax = fig.add_subplot(gs[1, col])
+        im = ax.imshow(det, origin="lower", extent=[0, size, 0, size], cmap="coolwarm",
+                       vmin=-vmax_det, vmax=vmax_det)
+        ax.contour(np.linspace(0, size, size), np.linspace(0, size, size), det,
+                   levels=[0.0], colors="k", linewidths=1.6)
+        gx_a, gy_a = _ffd_anchor_xy(cells, size)
+        ax.plot(gx_a, gy_a, "o", ms=2.2, mfc="white", mec="0.15", mew=0.5,
+                ls="none", zorder=5)
+        ax.set_title(rf"({'cd'[col]}) $\det\mathbf{{J}}_T$（黑线 $=0$）: "
+                     rf"翻面 {ratio * 100:.1f}%，最小 {det.min():+.2f}", fontsize=11, pad=6)
+        _ffd_axes(ax, size)
+        cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
+        cb.set_label(r"$\det\mathbf{J}_T$", fontsize=8.5)
+        cb.ax.tick_params(labelsize=7)
+        cb.ax.axhline(0.0, color="k", lw=1.2)
+
+    fig.savefig(OUT / "fig1_4_ffd_folding.png", dpi=150, facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_4_ffd_folding.png")
+
+
+def cell_weights(pos: np.ndarray, cells: int, cell_size: float):
+    """Cell index and the four cubic weights for 1-D positions `pos`.
+
+    The same convention as `ffd_registration.displacement_field`: a point in cell
+    j uses taps l = 0..3, which are the anchors j + l - 1.  Written out here rather
+    than imported because the kernel does not expose it, and the figures need the
+    mapping explicitly in order to build a least-squares system.
+    """
+    t = np.asarray(pos, dtype=float) / cell_size
+    cell = np.floor(t).astype(np.int64)
+    return cell, K.cubic_bspline_weights(t - cell)
+
+
+def _ffd_circle_target(size: int, square_half: float):
+    """The FORWARD field of the square -> circumcircle deformation, on the canvas.
+
+    This is section 4.3.1's thin-plate spline: the same 17 control points, the same
+    map.  The two rows of fig1_4_tps_vs_ffd are then two parameterisations of ONE
+    deformation rather than two different ones.
+
+    The obvious alternative -- the radial map, which is exact by construction -- is
+    worse here, and why is the point of the figure.  A radial map carries the
+    square's boundary radius rho(theta) = s / max(|cos|, |sin|), whose derivative
+    jumps by 2R at each of the four corners.  A Cartesian tensor-product B-spline
+    can only round that crease off over one cell, so its error is proportional to
+    h: measured on the boundary, a radial target fitted with 16 x 16 cells lands
+    1.28 px off, 24 x 24 lands 0.94 px off, 48 x 48 lands 0.53 px off, and it
+    never converges at a usable lattice size.  The TPS field is analytic, the
+    lattice reproduces it to 0.09 px, and what is left -- 0.49 px -- is the TPS
+    map's own distance from the circle: it pins 16 boundary points, and between
+    them the boundary bulges out by 0.46 px.
+
+    Neither is exact, and neither can be.  Mapping a square onto a circle has a
+    genuine singularity at every corner (the conformal map has a z^(1/2) one
+    there), so an exactly circular boundary forces a corner into the displacement
+    field -- precisely the thing a 16 x 16 lattice cannot represent.  Exactness and
+    smoothness are not both available; the figure shows the smooth one and prints
+    what it costs.
+
+    The p = 8 superellipse of `fig_displacement_fields` would be wrong here either
+    way: it is smooth, but it reads 41.50 where the square is at 45.25, so a map
+    built on it drives the four corners 3.8 px past the circumcircle.  That figure
+    draws a surface and needs the smoothness; this one is checked against the
+    circle section 4.3.1 defines.
+
+    Positions, not array indices.  The kernel's convention is that pixel (row, col)
+    sits at (col, size - row) -- `warp` and `displacement_field` both say so.  Using
+    (col + 0.5, size - row) was wrong by half a pixel, and the fit is sensitive
+    enough to show it: a lattice refitted from its own output came back different
+    by 4.0 instead of 1e-12.
+    """
+    centre = size / 2.0
+    cols, rows = np.arange(size), np.arange(size)
+    X, Y = np.meshgrid(cols.astype(float), (size - rows).astype(float))
+    phi, phi_prime, _ = tps_square_to_circle(5)
+    tps = TPS(phi, phi_prime)
+    q = np.stack([(X - centre) / square_half, (Y - centre) / square_half], axis=-1)
+    mapped = tps(q)
+    return ((mapped[..., 0] - q[..., 0]) * square_half,
+            (mapped[..., 1] - q[..., 1]) * square_half, X, Y)
+
+
+def _ffd_weight_matrix(px: np.ndarray, py: np.ndarray, cells: int,
+                       size: int) -> np.ndarray:
+    """B-spline weights: one row per point, one column per control point.
+
+    This is `displacement_field` written as a matrix, so a lattice can be *solved
+    for* rather than evaluated.  It has to agree with the kernel exactly, and it is
+    checked that way: `K.displacement_field` of a random lattice, pushed through
+    this matrix and back with lstsq, returns the same lattice to 3.6e-12.  The
+    check is what caught the half-pixel frame error -- with (col + 0.5, size - row)
+    the same round trip came back different by 4.0.
+
+    Point positions, not array indices -- see `_ffd_circle_target`.
+    """
+    cell_w = size / cells
+    cx, bx = cell_weights(px, cells, cell_w)
+    cy, by = cell_weights(py, cells, cell_w)
+    W = np.zeros((px.size, (cells + 3) ** 2))
+    rows = np.arange(px.size)
+    for l in range(4):
+        for k in range(4):
+            # Same clip as displacement_field, for the same reason.
+            idx = (np.clip(cy + k, 0, cells + 2) * (cells + 3)
+                   + np.clip(cx + l, 0, cells + 2))
+            W[rows, idx] += by[k] * bx[l]
+    return W
+
+
+def _ffd_fit_to_circle(cells: int, size: int, square_half: float):
+    """Least-squares fit of the control lattice to the square -> circle map.
+
+    Exact interpolation is not an option: the TPS figure pins 17 control points,
+    and 17 constraints cannot determine (cells + 3)^2 parameters.  Projecting the
+    whole field instead leaves a residual of 0.09 px, and the square's boundary
+    lands 0.49 px off the circumcircle -- almost all of which is the target map's
+    own deviation, not the lattice's.  The figure prints both numbers rather than
+    leaving the eye to guess.
+    """
+    wx, wy, X, Y = _ffd_circle_target(size, square_half)
+    W = _ffd_weight_matrix(X.ravel(), Y.ravel(), cells, size)
+    b = np.stack([wx.ravel(), wy.ravel()], axis=1)
+    # Without a penalty the projection is ill-conditioned enough to be useless:
+    # at 16 x 16 cells it puts det J_T as low as -0.49 (the map folds) and the
+    # forward map can no longer be inverted at all (closed-loop error 6.6e+02 px).
+    # The penalty is the kernel's own bending energy, scaled to the data term.
+    D = _ffd_second_difference(cells + 3)
+    lam = 1e-3 * W.shape[0] / D.shape[0]
+    A = np.vstack([W, np.sqrt(lam) * D])
+    rhs = np.vstack([b, np.zeros((D.shape[0], 2))])
+    sol, *_ = np.linalg.lstsq(A, rhs, rcond=None)
+    lat = sol.reshape(cells + 3, cells + 3, 2)
+    bend = float(((D @ sol) ** 2).sum())
+    if abs(bend - K.bending_energy(lat)) > 1e-9 * max(bend, 1.0):
+        raise AssertionError(
+            "the fit's second-difference penalty is not K.bending_energy, so the "
+            "regulariser in the figure would not be the lecture's")
+    return lat, float(np.abs(W @ sol - b).max())
+
+
+def _ffd_second_difference(n: int) -> np.ndarray:
+    """The operator whose squared norm is `K.bending_energy`, for one component.
+
+    D a sums the second differences of an (n, n) lattice along both axes; applied
+    to the (n*n, 2) stack of both components, ||D a||^2 is exactly the kernel's
+    bending energy, which `_ffd_fit_to_circle` checks rather than assumes.
+    """
+    rows = 2 * n * (n - 2)
+    D = np.zeros((rows, n * n))
+    k = 0
+    for i in range(n - 2):
+        for j in range(n):
+            D[k, (i + 2) * n + j] = 1.0
+            D[k, (i + 1) * n + j] = -2.0
+            D[k, i * n + j] = 1.0
+            k += 1
+    for i in range(n):
+        for j in range(n - 2):
+            D[k, i * n + j + 2] = 1.0
+            D[k, i * n + j + 1] = -2.0
+            D[k, i * n + j] = 1.0
+            k += 1
+    return D
+
+
+def _ffd_field_at(lat: np.ndarray, cells: int, size: int, xs, ys):
+    """The lattice's own field at arbitrary positions, straight from the basis.
+
+    Reading the raster `displacement_field` returns with map_coordinates instead
+    would clamp outside the pixel grid, and the Newton inversion below probes a
+    quarter of a pixel past wherever it currently stands.  The basis is exact
+    anywhere the anchors reach, so it is used directly and nothing in the FFD row
+    is clamped.
+    """
+    shape = np.shape(xs)
+    W = _ffd_weight_matrix(np.asarray(xs, dtype=float).ravel(),
+                           np.asarray(ys, dtype=float).ravel(), cells, size)
+    v = W @ lat.reshape(-1, 2)
+    return v[:, 0].reshape(shape), v[:, 1].reshape(shape)
+
+
+def _ffd_invert(lat: np.ndarray, cells: int, size: int, xs, ys, iterations: int = 60):
+    """Phi^{-1} at the positions (xs, ys), by Newton with a difference Jacobian.
+
+    The lattice holds the FORWARD field, so panels (e), (g) and (h) need no
+    inversion at all -- they are the lattice.  Rendering (f) does: `warp` resamples
+    at x + u(x) and therefore wants the backward map.  For this deformation the
+    inverse never leaves the canvas (the preimage of (0, 64) is (18.75, 64), and
+    the canvas corners are fixed points), so the iteration only ever evaluates the
+    field where the fit actually constrains it.
+
+    Everything is in physical coordinates.  `disp[row, col]` belongs to the
+    position (col, size - row); using the array index AS the position is a y-flip,
+    and that flip is what once made the centre of a radial map -- a fixed point --
+    appear to move 6 px.
+
+    Returns the source positions and the closed-loop error max |Phi(Phi^{-1}) - q|.
+    """
+    qx = np.asarray(xs, dtype=float)
+    qy = np.asarray(ys, dtype=float)
+    px, py = qx.copy(), qy.copy()
+    step = 0.25
+    for _ in range(iterations):
+        wx, wy = _ffd_field_at(lat, cells, size, px, py)
+        rx, ry = px + wx - qx, py + wy - qy
+        if np.hypot(rx, ry).max() < 1e-11:
+            break
+        w1x, w1y = _ffd_field_at(lat, cells, size, px + step, py)
+        w2x, w2y = _ffd_field_at(lat, cells, size, px, py + step)
+        a11 = 1.0 + (w1x - wx) / step
+        a21 = (w1y - wy) / step
+        a12 = (w2x - wx) / step
+        a22 = 1.0 + (w2y - wy) / step
+        det = a11 * a22 - a12 * a21
+        det = np.where(np.abs(det) < 1e-9, 1e-9, det)
+        px = px - (a22 * rx - a12 * ry) / det
+        py = py - (-a21 * rx + a11 * ry) / det
+    wx, wy = _ffd_field_at(lat, cells, size, px, py)
+    residual = float(np.hypot(px + wx - qx, py + wy - qy).max())
+    return px, py, residual
+
+
+def _ffd_square_boundary_points(square_half: float, centre: float, n_per_edge: int = 400):
+    """Points on the square's boundary, as positions in the canvas frame."""
+    u = np.linspace(-square_half, square_half, n_per_edge, endpoint=False)
+    pts = np.concatenate([
+        np.stack([u, np.full_like(u, square_half)], 1),
+        np.stack([np.full_like(u, square_half), -u], 1),
+        np.stack([-u, np.full_like(u, -square_half)], 1),
+        np.stack([np.full_like(u, -square_half), u], 1)])
+    return pts[:, 0] + centre, pts[:, 1] + centre
+
+
+FFD_CELL_SET = (4, 6, 8)
+"""The three lattices fig1_4_ffd_cell compares, in cells per axis.
+
+Measured on the section 4.3.1 map: 4 cells land the square's boundary 2.771 px off
+the circumcircle -- a rounded square, not a circle; 6 cells land it 1.940 px off;
+8 cells 0.540 px.  Sixteen cells give 0.488 px, and that 0.488 is the TARGET's own
+0.478 px, so there is nothing left to see after 8 and nothing to draw at 16.
+"""
+
+
+def fig_ffd_cell() -> None:
+    """What the cell width buys on the section 4.3.1 map, and where it stops.
+
+    All three rows fit the SAME target by least squares -- the thin-plate spline of
+    section 4.3.1, the one the TPS row of fig1_4_tps_vs_ffd draws -- so the rows
+    differ in exactly one thing, the cell width.  (An earlier version projected an
+    artificial Gaussian bump instead.  That showed the cell width too, but it said
+    nothing about the deformation the section is actually about, and it could not
+    show where the returns stop.)
+
+    The returns stop early.  4 cells to 8 takes the square's boundary from 2.77 px
+    off the circumcircle to 0.54 px, and that IS visible: at 4 the boundary is a
+    rounded square.  8 cells to 16 takes it to 0.49 px, which is not, because
+    0.48 px is the target's own distance from the circle -- it pins only 16
+    boundary points and bulges out between them.  A finer lattice keeps improving
+    the FIELD (the fit residual falls from 0.382 px at 8 cells to 0.086 px at 16)
+    but not the thing the eye is judging.
+    """
+    size = FFD_SCENE
+    centre, half_side = size / 2.0, size / 4.0
+    R = half_side * np.sqrt(2.0)
+    gx, gy, rgb, t, _ = _ffd_canvas(size)
+    bx, by = _ffd_square_boundary_points(half_side, centre)
+
+    rows = []
+    for cells in FFD_CELL_SET:
+        lat, fit = _ffd_fit_to_circle(cells, size, half_side)
+        fwd = K.displacement_field(lat, (size, size))   # the lattice IS this field
+        det = _ffd_det(fwd)
+        ex, ey = _ffd_field_at(lat, cells, size, bx, by)
+        border = np.hypot(bx + ex - centre, by + ey - centre) - R
+        sx, sy, inv = _ffd_invert(lat, cells, size, gx, gy)
+        inside = (sx >= 0) & (sx <= size) & (sy >= 0) & (sy <= size)
+        warped = np.where(inside[..., None],
+                          np.clip(_tps_sample(rgb, t, np.stack([sx, sy], -1)), 0, 1),
+                          1.0)
+        rows.append(dict(cells=cells, lat=lat, fwd=fwd, det=det, warped=warped,
+                         fit=fit, bmax=float(np.abs(border).max()),
+                         brms=float(np.sqrt((border ** 2).mean())), inv=inv))
+        print(f"  n = {cells:2d} ({cells + 3}x{cells + 3} = {(cells + 3) ** 2:3d} "
+              f"anchors, h = {size / cells:5.2f} px): field fit {fit:6.3f} px | "
+              f"boundary {np.abs(border).max():6.3f} px off the circle "
+              f"(rms {np.sqrt((border ** 2).mean()):.3f}) | inversion {inv:.1e} | "
+              f"det J in [{det.min():.3f}, {det.max():.3f}]")
+
+    # The figure's whole content is a comparison, so the comparison is asserted.
+    if min(r["det"].min() for r in rows) <= 0.0:
+        raise AssertionError("one of the three lattices folds; the figure says none do")
+    if rows[0]["bmax"] < 1.5:
+        raise AssertionError(
+            f"the {rows[0]['cells']}-cell lattice is only {rows[0]['bmax']:.3f} px off "
+            f"the circle, so the figure no longer shows that a coarse one fails")
+    if rows[-1]["bmax"] > 1.0:
+        raise AssertionError(
+            f"the {rows[-1]['cells']}-cell lattice is {rows[-1]['bmax']:.3f} px off "
+            f"the circle, so the figure no longer shows that 8 cells suffice")
+
+    fig = plt.figure(figsize=(14.6, 8.6), dpi=150)
+    # Seven gridspec columns: four panel columns, and a narrow colourbar column
+    # after each of the last three.  Reserving them is what keeps the panel columns
+    # the same width in all three rows -- `fig.colorbar(ax=[three axes])` does NOT
+    # span a gridspec block, it shrinks whichever axes it picks, and the middle row
+    # came out narrower than the other two.
+    gs = fig.add_gridspec(3, 7, width_ratios=[1.0, 1.0, 0.055, 1.0, 0.055, 1.0, 0.055],
+                          left=0.045, right=0.965, top=0.945, bottom=0.055,
+                          wspace=0.24, hspace=0.40)
+    panel_col = (0, 1, 3, 5)
+    # One colour scale per column, shared by the three rows: with three rows on
+    # screen the only way to compare them is the colour, and a per-row scale would
+    # hide the coarse lattice's overshoot (it reaches 28 px where the target does
+    # 13) behind a rescaled axis.
+    m_w = max(float(np.abs(r["fwd"]).max()) for r in rows)
+    norm_det = TwoSlopeNorm(vcenter=1.0,
+                            vmin=min(float(r["det"].min()) for r in rows),
+                            vmax=max(float(r["det"].max()) for r in rows))
+    th = np.linspace(0.0, 2.0 * np.pi, 400)
+    handle = {}
+    for row, d in enumerate(rows):
+        cells = d["cells"]
+        gx_a, gy_a = _ffd_anchor_xy(cells, size)
+        inb = (gx_a >= 0) & (gx_a <= size) & (gy_a >= 0) & (gy_a <= size)
+        tag = "abcdefghijkl"[row * 4:(row + 1) * 4]
+
+        # ---- the result, the lattice, and where each control point goes
+        ax = fig.add_subplot(gs[row, panel_col[0]])
+        ax.imshow(d["warped"], extent=[0, size, 0, size], origin="lower",
+                  interpolation="bilinear")
+        for iy, ix in zip(*np.nonzero(inb)):
+            dx, dy = d["lat"][iy, ix]
+            if np.hypot(dx, dy) < 0.6:
+                continue
+            ax.annotate("", xy=(gx_a[iy, ix] + dx, gy_a[iy, ix] + dy),
+                        xytext=(gx_a[iy, ix], gy_a[iy, ix]),
+                        arrowprops=FFD_ARROW, zorder=7)
+        ax.plot(gx_a[inb], gy_a[inb], "o", ms=1.5, mfc="crimson", mec="none",
+                ls="none", zorder=6)
+        ax.plot(centre + R * np.cos(th), centre + R * np.sin(th), **FFD_CIRCLE)
+        ax.set_title(rf"({tag[0]}) $n={cells}$（${cells + 3}\times{cells + 3}"
+                     rf"={((cells + 3) ** 2)}$ 个锚点）", fontsize=9.5, pad=6)
+        _ffd_axes(ax, size)
+        if row != len(rows) - 1:
+            ax.set_xlabel("")
+
+        # ---- two views of the field the lattice holds
+        for col, (data, cmap, vmin, vmax, key, title) in enumerate([
+                (d["fwd"][::-1, :, 1], "coolwarm", -m_w, m_w, "w2",
+                 rf"({tag[1]}) $w_2$ (像素)"),
+                (np.abs(d["fwd"][::-1]).max(axis=-1), "magma", 0.0, m_w, "abs",
+                 rf"({tag[2]}) $\|\mathbf{{w}}\|$ (像素)")]):
+            ax = fig.add_subplot(gs[row, panel_col[1 + col]])
+            im = ax.imshow(data, extent=[0, size, 0, size], origin="lower",
+                           cmap=cmap, vmin=vmin, vmax=vmax)
+            ax.plot(gx_a[inb], gy_a[inb], "o", ms=1.3, mfc="white", mec="none",
+                    ls="none", zorder=6)
+            ax.set_title(title, fontsize=9.5, pad=6)
+            _ffd_axes(ax, size)
+            ax.set_ylabel("")
+            if row != len(rows) - 1:
+                ax.set_xlabel("")
+            handle[key] = im
+
+        # ---- the cost, on the scale shared by all three rows
+        ax = fig.add_subplot(gs[row, panel_col[3]])
+        im = ax.imshow(d["det"][::-1], extent=[0, size, 0, size], origin="lower",
+                       cmap="PRGn", norm=norm_det)
+        ax.plot(gx_a[inb], gy_a[inb], "o", ms=1.3, mfc="white", mec="none",
+                ls="none", zorder=6)
+        ax.set_title(rf"({tag[3]}) $\det\mathbf{{J}}_T$", fontsize=9.5, pad=6)
+        _ffd_axes(ax, size)
+        ax.set_ylabel("")
+        if row != len(rows) - 1:
+            ax.set_xlabel("")
+        handle["det"] = im
+
+    # No labels on the bars: the column titles carry the quantity and the
+    # unit, and a label here would run into the next column.
+    for cax_col, key in ((2, "w2"), (4, "abs"), (6, "det")):
+        cb = fig.colorbar(handle[key], cax=fig.add_subplot(gs[:, cax_col]))
+        cb.ax.tick_params(labelsize=7)
+
+    fig.savefig(OUT / "fig1_4_ffd_cell.png", dpi=150, facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_4_ffd_cell.png")
+
+
+def _field_at_positions(field: np.ndarray, size: int, x, y) -> np.ndarray:
+    """Read a field drawn on the 2*size+1 content grid, at pixel positions.
+
+    `_ffd_canvas` samples the content at positions 0, 0.5, ..., size, so a
+    position p is array index p / size * 2 * size with no half-pixel anywhere: the
+    grid's samples ARE the positions.  Reading the field by integer index instead
+    would shift it by up to half a pixel.
+    """
+    from scipy.ndimage import map_coordinates
+    n = field.shape[0] - 1
+    c = np.stack([np.asarray(y, dtype=float) / size * n,
+                  np.asarray(x, dtype=float) / size * n])
+    return np.stack([map_coordinates(field[..., ch], c, order=1, mode="nearest")
+                     for ch in (0, 1)], axis=-1)
+
+
+def _tps_vs_ffd_axes(fig, row: int):
+    """The four panel axes of one row of fig1_4_tps_vs_ffd.
+
+    Four columns: the geometry, the deformed result, and the two views of the
+    field.  The figure is wide because each panel still has to read as a square --
+    the panels are equal-aspect, so a narrower row would simply shrink them.
+    """
+    base = 0.930 - row * 0.478
+    return [fig.add_axes([x, base - 0.345, 0.185, 0.345])
+            for x in (0.050, 0.280, 0.510, 0.740)]
+
+
+def _draw_tps_row(fig, row: int, size: int, canvas) -> None:
+    """The TPS row: the source, the result, and the field that produced it.
+
+    The arrows are c_i = phi_i' - phi_i -- precisely the configuration
+    fig1_4_tps_warp draws -- and the field panels show w(x) = T^{-1}(x) - x, the map
+    those arrows come from, so w(phi_i) = c_i holds to 3.6e-14 and the two halves
+    of the row cannot describe two different maps.  An earlier version drew, at
+    those same points, the BACKWARD field T^{-1}(x) - x, which is a different
+    quantity: at the zero-displacement corner (-1, -1) it reads [+7.8, +1.9] px.
+    """
+    gx, gy, rgb, t, _ = canvas
+    half = size / 2.0                    # the canvas half-width, in pixels
+    half_side = half / 2.0               # the scene's square half-side
+    centre = half
+    R = half_side * np.sqrt(2.0)
+
+    phi, phi_prime, _ = tps_square_to_circle(5)
+    tps = TPS(phi, phi_prime)
+    c = (phi_prime - phi) * half_side
+    phi_px = phi * half_side + centre
+    phi_prime_px = phi_prime * half_side + centre
+    q = np.stack([(gx - centre) / half_side, (gy - centre) / half_side], axis=-1)
+    u = (tps(q) - q) * half_side         # [row, col, (u1, u2)], in pixels
+
+    err_fit = float(np.abs(tps(phi) - phi_prime).max())
+    err_arrow = float(np.abs(_field_at_positions(u, size, phi_px[:, 0],
+                                                 phi_px[:, 1]) - c).max())
+    # The result panel is the same map read backwards: T^{-1} at every output
+    # pixel.  Newton converges on the whole canvas here, so the panel and the
+    # fields above really are one map seen from its two sides.
+    src, inv_res = tps.inverse(q)
+    warped = np.clip(_tps_sample(rgb, t, np.stack(
+        [src[..., 0] * half_side + centre, src[..., 1] * half_side + centre], -1)),
+        0.0, 1.0)
+    print(f"  TPS row: 17 control points, max |T(phi_i)-phi_i'| = {err_fit:.2e}, "
+          f"field sampled at them is c_i to {err_arrow:.2e} px, "
+          f"max |c_i| = {np.abs(c).max():.2f} px, max |w| = {np.abs(u).max():.2f} px, "
+          f"Newton residual {inv_res:.2e}")
+    if err_fit > 1e-9:
+        raise AssertionError("TPS does not interpolate its own control points")
+    if err_arrow > 0.05:
+        raise AssertionError(
+            "the arrows are not the field's values at the control points; the TPS "
+            "row would be showing two different maps in one row")
+    if inv_res > 1e-9:
+        raise AssertionError(f"the result panel is not the inverse of the field "
+                             f"panels: Newton residual {inv_res:.2e}")
+
+    axes = _tps_vs_ffd_axes(fig, row)
+    th = np.linspace(0.0, 2.0 * np.pi, 400)
+    m = float(np.abs(u).max())
+
+    # ---- (a) the source, the control points, their displacement, and the target
+    ax = axes[0]
+    ax.imshow(rgb, extent=[0, size, 0, size], origin="lower",
+              interpolation="bilinear")
+    ax.plot(phi_px[:, 0], phi_px[:, 1], "o", ms=3.4, mfc="crimson", mec="white",
+            mew=0.8, ls="none", zorder=6)
+    for i in range(len(phi)):
+        if np.hypot(c[i, 0], c[i, 1]) < 1e-9:
+            continue                     # the centre control point does not move
+        ax.annotate("", xy=(phi_px[i, 0] + c[i, 0], phi_px[i, 1] + c[i, 1]),
+                    xytext=(phi_px[i, 0], phi_px[i, 1]),
+                    arrowprops=TPS_ARROW, zorder=7)
+    ax.plot(centre + R * np.cos(th), centre + R * np.sin(th), **FFD_CIRCLE)
+    ax.set_title(r"(a) 源图与箭头 $\mathbf{c}_i=\phi_i'-\phi_i$（中心 $0$）",
+                 fontsize=10.5, pad=6)
+    _ffd_axes(ax, size)
+
+    # ---- (b) the deformed result, with where the control points ended up
+    ax = axes[1]
+    ax.imshow(warped, extent=[0, size, 0, size], origin="lower",
+              interpolation="bilinear")
+    ax.plot(phi_prime_px[:, 0], phi_prime_px[:, 1], "o", ms=3.2, mfc="none",
+            mec="crimson", mew=1.3, ls="none", zorder=6)
+    ax.plot(centre + R * np.cos(th), centre + R * np.sin(th), **FFD_CIRCLE)
+    ax.set_title(r"(b) 形变结果 $I_{\mathrm{m}}\circ T$: 正方形弯成外接圆",
+                 fontsize=10.5, pad=6)
+    _ffd_axes(ax, size)
+
+    # ---- (c)(d) two views of the one field that did it
+    ax = axes[2]
+    ax.imshow(u[..., 1], extent=[0, size, 0, size], origin="lower",
+              cmap="coolwarm", vmin=-m, vmax=m)
+    ax.plot(phi_px[:, 0], phi_px[:, 1], **FFD_MARK)
+    ax.set_title(r"(c) 正向位移场 $w_2$", fontsize=10.5, pad=6)
+    _ffd_axes(ax, size)
+    cb = fig.colorbar(ax.images[0], ax=ax, fraction=0.046, pad=0.025)
+    cb.set_label(r"$w_2$ (像素)", fontsize=8.5)
+    cb.ax.tick_params(labelsize=7)
+
+    ax = axes[3]
+    ax.imshow(np.abs(u).max(axis=-1), extent=[0, size, 0, size], origin="lower",
+              cmap="magma", vmin=0.0, vmax=m)
+    ax.plot(phi_px[:, 0], phi_px[:, 1], **FFD_MARK)
+    ax.set_title(r"(d) $\|\mathbf{w}\|$", fontsize=10.5, pad=6)
+    _ffd_axes(ax, size)
+    cb = fig.colorbar(ax.images[0], ax=ax, fraction=0.046, pad=0.025)
+    cb.set_label(r"$\|\mathbf{w}\|$ (像素)", fontsize=8.5)
+    cb.ax.tick_params(labelsize=7)
+
+
+def _draw_ffd_row(fig, row: int, size: int, canvas) -> None:
+    """The FFD row: the same job done with a lattice of control points.
+
+    The lattice holds the FORWARD displacement -- where each control point goes --
+    so the arrows of (e) and the fields of (g)(h) are the lattice itself, with no
+    inversion anywhere.  Rendering (f) needs the backward map, recovered by
+    solving Phi(p) = x.  That keeps the row self-consistent: the picture the
+    arrows promise and the picture (f) shows come from one lattice.
+
+    This is the reverse of the usual presentation, where the lattice holds the
+    backward field and the forward one has to be recovered.  Here the forward one
+    is the one with a clean domain: it is what the arrows mean, it stays finite
+    over the whole canvas, and every point the inversion visits is inside the
+    canvas -- whereas the backward field near the canvas edge is an extrapolation
+    the lattice was never fitted to.
+    """
+    gx, gy, rgb, t, _ = canvas
+    half_side = size / 4.0
+    centre = size / 2.0
+    cells = FFD_FIT_CELLS
+    R = half_side * np.sqrt(2.0)
+
+    lat, fit_resid = _ffd_fit_to_circle(cells, size, half_side)
+    # The lattice IS the forward field, so these are the numbers the panels show.
+    fwd = K.displacement_field(lat, (size, size))         # [row, col, (u1, u2)]
+    det = _ffd_det(fwd)
+    src_x, src_y, inv_res = _ffd_invert(lat, cells, size, gx, gy)
+    sampled = np.clip(_tps_sample(rgb, t, np.stack([src_x, src_y], -1)), 0.0, 1.0)
+    # Near the canvas edge the preimage of a pixel leaves the canvas, and there the
+    # basis `_ffd_weight_matrix` builds is a clamped extension rather than the
+    # field that was fitted.  Those pixels are painted white instead, which costs
+    # nothing as long as the band holds no content -- the source is white outside
+    # the square -- and that is asserted rather than assumed.
+    inside = (src_x >= 0.0) & (src_x <= size) & (src_y >= 0.0) & (src_y <= size)
+    if not inside.all():
+        far = np.maximum(np.abs(src_x - centre), np.abs(src_y - centre))
+        bad = (far <= half_side + 2.0) & ~inside
+        if bad.any():
+            raise AssertionError(
+                f"{int(bad.sum())} output pixels would read image content through a "
+                f"position where the lattice's basis is clamped, not fitted")
+    warped = np.where(inside[..., None], sampled, 1.0)
+
+    # Where the square's boundary actually lands, measured on the continuous field
+    # rather than on the raster, so the number is not a pixel-grid artefact.
+    bx, by = _ffd_square_boundary_points(half_side, centre)
+    wx, wy = _ffd_field_at(lat, cells, size, bx, by)
+    b_err = np.hypot(bx + wx - centre, by + wy - centre) - R
+    print(f"  FFD row: {cells}x{cells} lattice, field fit residual "
+          f"{fit_resid:.3f} px | the square's boundary lands {np.abs(b_err).max():.3f} "
+          f"px off the circumcircle (rms {np.sqrt((b_err ** 2).mean()):.3f}) | "
+          f"inversion residual {inv_res:.2e} | forward field reaches "
+          f"{np.abs(fwd).max():.2f} px | det J in [{det.min():.3f}, {det.max():.3f}] "
+          f"| preimages span [{min(src_x.min(), src_y.min()):.2f}, "
+          f"{max(src_x.max(), src_y.max()):.2f}]")
+    if np.abs(b_err).max() > 1.0:
+        raise AssertionError(
+            f"the FFD result is {np.abs(b_err).max():.2f} px away from the "
+            f"circumcircle; the figure would be claiming a circle it does not draw")
+    if det.min() <= 0.0:
+        raise AssertionError("the fitted lattice folds somewhere on the canvas")
+
+
+    gx_a, gy_a = _ffd_anchor_xy(cells, size)
+    inside = (gx_a >= 0) & (gx_a <= size) & (gy_a >= 0) & (gy_a <= size)
+    axes = _tps_vs_ffd_axes(fig, row)
+    th = np.linspace(0.0, 2.0 * np.pi, 400)
+
+    # ---- (e) the source, the regular control grid, and where each point goes
+    ax = axes[0]
+    ax.imshow(rgb, extent=[0, size, 0, size], origin="lower",
+              interpolation="bilinear")
+    ax.plot(gx_a[inside], gy_a[inside], "o", ms=1.6, mfc="crimson", mec="none",
+            ls="none", zorder=6)
+    for iy, ix in zip(*np.nonzero(inside)):
+        dx, dy = lat[iy, ix]
+        if np.hypot(dx, dy) < 0.6:
+            continue
+        ax.annotate("", xy=(gx_a[iy, ix] + dx, gy_a[iy, ix] + dy),
+                    xytext=(gx_a[iy, ix], gy_a[iy, ix]),
+                    arrowprops=FFD_ARROW, zorder=7)
+    ax.plot(centre + R * np.cos(th), centre + R * np.sin(th), **FFD_CIRCLE)
+    ax.set_title(rf"(e) 源图与 ${cells}\times{cells}$ 控制点网格: 箭头 "
+                 rf"$\mathbf{{w}}(\mathbf{{p}})$", fontsize=10.5, pad=6)
+    _ffd_axes(ax, size)
+
+    # ---- (f) the result: the same map, read backwards
+    ax = axes[1]
+    ax.imshow(warped, extent=[0, size, 0, size], origin="lower",
+              interpolation="bilinear")
+    ax.plot(centre + R * np.cos(th), centre + R * np.sin(th), **FFD_CIRCLE)
+    ax.set_title(r"(f) 形变结果: 正方形弯成外接圆", fontsize=10.5, pad=6)
+    _ffd_axes(ax, size)
+
+    # ---- (g)(h) the forward field itself, flipped into the drawing frame
+    m = float(np.abs(fwd).max())
+    for col, (data, cmap, lo, title, label) in enumerate([
+            (fwd[::-1, :, 1], "coolwarm", -m, r"(g) 正向位移场 $w_2$",
+             r"$w_2$ (像素)"),
+            (np.abs(fwd[::-1]).max(axis=-1), "magma", 0.0, r"(h) $\|\mathbf{w}\|$",
+             r"$\|\mathbf{w}\|$ (像素)")]):
+        ax = axes[2 + col]
+        ax.imshow(data, extent=[0, size, 0, size], origin="lower", cmap=cmap,
+                  vmin=lo, vmax=m)
+        ax.plot(gx_a[inside], gy_a[inside], "o", ms=1.4, mfc="white", mec="none",
+                ls="none", zorder=6)
+        ax.set_title(title, fontsize=10.5, pad=6)
+        _ffd_axes(ax, size)
+        cb = fig.colorbar(ax.images[0], ax=ax, fraction=0.046, pad=0.025)
+        cb.set_label(label, fontsize=8.5)
+        cb.ax.tick_params(labelsize=7)
+
+
+def fig_tps_vs_ffd() -> None:
+    """Both rows bend the square onto its circumcircle; only the basis differs.
+
+    TPS and FFD are shown doing the SAME job on the SAME object, so the only thing
+    that varies between the rows is how the displacement is parameterised.  Each
+    row carries the source with its control points and their displacements, the
+    deformed result, the vertical component of the FORWARD displacement field, and
+    its magnitude.  Both rows show the forward field: it is the one the arrows
+    mean, and it is the one whose domain covers the figure.
+
+    The TPS centre control point is left where it is: bending a square onto its
+    circumcircle needs the 16 boundary points only, and moving the centre as well
+    is a different demonstration (that is fig1_4_tps_folding).
+    """
+    size = FFD_SCENE
+    print(f"figure fig1_4_tps_vs_ffd: canvas {size} px, square half-side "
+          f"{size / 4.0:.1f} px, target radius {size / 4.0 * np.sqrt(2.0):.2f} px")
+    canvas = _ffd_canvas(size)
+    fig = plt.figure(figsize=(15.0, 7.2), dpi=150)
+    _draw_tps_row(fig, 0, size, canvas)
+    _draw_ffd_row(fig, 1, size, canvas)
+    fig.savefig(OUT / "fig1_4_tps_vs_ffd.png", dpi=150, facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_4_tps_vs_ffd.png")
+
+
 # ------------------------------------------------------- section 4: the collages
 SRC4 = ROOT / "materials" / "reference" / "image" / "1999_rueckert"
 
@@ -1728,6 +2918,12 @@ FIGURES = {
     "4_tps_kernel": fig_tps_kernel,
     "4_tps_warp": fig_tps_warp,
     "4_tps_folding": fig_tps_folding,
+    "4_ffd_lattice": fig_ffd_lattice,
+    "4_ffd_support": fig_ffd_support,
+    "4_ffd_ring": fig_ffd_ring,
+    "4_ffd_cell": fig_ffd_cell,
+    "4_ffd_folding": fig_ffd_folding,
+    "4_tps_vs_ffd": fig_tps_vs_ffd,
     "4_before_registration": fig_s4_before_registration,
     "4_registration_progression": fig_s4_registration_progression,
 }

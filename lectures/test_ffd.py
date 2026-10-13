@@ -100,6 +100,74 @@ def test_single_control_point_is_local():
     check("influence is local (far corner untouched)", far == 0.0, f"far = {far:.3e}")
 
 
+def test_constant_lattice_is_exact_at_the_border():
+    """A constant lattice must give that constant at EVERY pixel, border included.
+
+    This is the identity the whole parameterisation rests on -- zero parameters
+    must mean the identity, everywhere -- and the border is where it can quietly
+    break. The last row sits at y = h exactly, one cell edge past the last cell, so
+    its weights have to be read off cell n - 1 at t = 1 rather than off a phantom
+    cell n at t = 0. Both readings describe the same spline and both are correct
+    *provided* the four taps still land inside the lattice, which is the property
+    under test here: partition of unity plus in-range taps.
+
+    The lattice has to be uniform over the ring as well, or the ring's being a
+    free parameter would show up here as a genuine boundary falloff and the test
+    would be measuring the wrong thing.
+    """
+    size, n = 128, 8
+    lat = new_lattice(n)
+    lat[:] = [5.0, -3.0]
+    d = displacement_field(lat, (size, size))
+    err = float(np.abs(d[..., 0] - 5.0).max())
+    err_y = float(np.abs(d[..., 1] + 3.0).max())
+    check("uniform lattice -> u1 == 5.0 at every pixel", err < 1e-9,
+          f"max|u1 - 5| = {err:.2e}")
+    check("uniform lattice -> u2 == -3.0 at every pixel", err_y < 1e-9,
+          f"max|u2 + 3| = {err_y:.2e}")
+    # Name the offending edges explicitly, so a regression says where to look.
+    check("top row of a uniform lattice is not a stripe",
+          float(np.abs(d[0, :, 0] - 5.0).max()) < 1e-9,
+          f"row 0 max|u1 - 5| = {np.abs(d[0, :, 0] - 5.0).max():.2e}")
+    check("last column of a uniform lattice is not a stripe",
+          float(np.abs(d[:, -1, 0] - 5.0).max()) < 1e-9,
+          f"col -1 max|u1 - 5| = {np.abs(d[:, -1, 0] - 5.0).max():.2e}")
+
+
+def test_outer_ring_anchor_is_read():
+    """A displaced ring anchor must reach into the image.
+
+    The ring is a free parameter, so its displacement is part of the deformation;
+    discarding it anywhere is as wrong as pinning it to zero. Anchor (-1, 0) is
+    the sharpest probe available: it sits at x = -h, so its support is x in
+    [0, 2h) and the left border is the only place it reaches. At the bottom-left
+    pixel the weight is B_0(1/h) * B_1(0), not B_0(0) * B_0(0) -- row h-1 sits at
+    y = 1, so the y factor is B_0(1/h), while x = 0 sits exactly on cell 0's lower
+    edge, where the ix = -1 anchor is weighted by B_1(0) = 2/3.
+    """
+    size, n = 128, 8
+    lat = new_lattice(n)
+    lat[RING - 1, RING, 1] = 100.0          # anchor (ix, iy) = (-1, 0)
+    d = displacement_field(lat, (size, size))[..., 1]
+    cell = size / n
+    # The weight is the x weight times the y weight (tensor product). Both axes
+    # index the anchor through `cell + l - 1`, so the anchor (ix, iy) = (-1, 0)
+    # is tap l = 1, k = 0. Read off the helper's own vector instead of writing
+    # closed forms by hand: at t = 0 it is [B_1, B_0, ...], because entry j
+    # belongs to the anchor at cell corner j - 1, so bx[1] = B_1(0) = 2/3 is what
+    # weights the ix = -1 anchor. Its y factor is by[0] = B_0(1/h), since the
+    # bottom row sits at y = 1 and not at y = 0.
+    bx = cubic_bspline_weights(np.array([0.0 / cell]))[:, 0]
+    by = cubic_bspline_weights(np.array([1.0 / cell]))[:, 0]
+    want = 100.0 * float(by[0] * bx[1])
+    got = float(d[size - 1, 0])             # bottom-left pixel, i.e. (x, y) = (0, 1)
+    check("ring anchor (-1, 0) moves the left border", abs(got - want) < 1e-9,
+          f"u2[0, 1] = {got:.6f}, expected B_0(1/h)*B_1(0)*100 = {want:.6f}")
+    check("its support stops at 2 cells",
+          float(np.abs(d[:, int(2 * cell):]).max()) == 0.0,
+          f"max beyond 2h = {np.abs(d[:, int(2 * cell):]).max():.2e}")
+
+
 # ---------------------------------------------------------------- metrics
 
 def test_ssd_zero_and_positive():
@@ -404,7 +472,9 @@ def main() -> int:
         ("B-spline basis", [test_basis_partition_of_unity,
                             test_identity_lattice_gives_zero_field,
                             test_lattice_is_exactly_the_parameter_set,
-                            test_single_control_point_is_local]),
+                            test_single_control_point_is_local,
+                            test_constant_lattice_is_exact_at_the_border,
+                            test_outer_ring_anchor_is_read]),
         ("metrics", [test_ssd_zero_and_positive,
                      test_bending_energy_ignores_translation,
                      test_nmi_is_maximised_by_the_right_alignment]),
