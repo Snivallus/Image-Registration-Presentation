@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GPU 加速的 Turyn 型序列搜索算法 · 答辩</title>
+<title>图像配准与自由形变 · 汇报</title>
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" id="theme-link" href="assets/themes/academic-paper.css">
@@ -26,7 +26,8 @@ MathJax = {
   <section class="slide" data-title="封面">
     <!-- 封面图形: 左上 复旦+ZMIC 标识条, 右上 四张校园照片, 通栏细线.
          版式取自老师指定的封面页 (画布 1280x832 -> 1920x1080, 即 1.5 倍等比).
-         本页隐藏 .slide-logo: 右上角让给校园照片, 且标识条自带 ZMIC 标识. -->
+         本页隐藏 .slide-logo: 右上角让给校园照片, 且标识条自带 ZMIC 标识.
+         不设指导老师一行, 只在标题下留三名人名占位符. -->
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <img class="cover-mark" src="assets/cover/mark.jpg" alt="复旦大学与 ZMIC 标识">
     <div class="cover-campus-strip" role="img" aria-label="复旦大学校园照片">
@@ -36,378 +37,231 @@ MathJax = {
       <img src="assets/cover/campus-4.jpg" alt="复旦大学校园">
     </div>
     <div class="cover-rule"></div>
-    <h1 class="h1 anim-fade-up">foo<br>bar</h1>
-    <div class="cover-people mt-l">
-      <div class="person left">
-        <div class="av"></div>
-        <div>
-          <b>xxx</b>
-          <span class="title-line">人工智能</span>
-        </div>
+    <div class="cover-center">
+      <h1 class="h1 anim-fade-up">图像配准与自由形变</h1>
+      <div class="cover-names anim-fade-up">
+        <span>xxx</span><i>·</i><span>xxx</span><i>·</i><span>xxx</span>
       </div>
-      <div class="person right">
-        <div class="av"></div>
-        <div>
-          <b>xxx</b>
-          <span class="title-line">教授 · 指导老师</span>
-        </div>
-      </div>
-    </div>
-    <div class="deck-footer">
-      <span class="slide-number" data-current="1" data-total="10"></span>
     </div>
   </section>
 
   <!-- ============================================================
-       PAGE 2 — 研究背景
+       PAGE 2 — 目录
+       三部分各占一栏, 按 -> 逐栏出现.
+       第一部分的小节已定 (第一章 8 节), 第 1 节是本轮要讲的那一节, 故高亮.
+       第二部分 (自由形变) 与第三部分 (代码实现) 连小节名都还没定, 留占位符;
+       三部分的讲述人也都是占位符.
   ============================================================ -->
-  <section class="slide" data-title="研究背景">
+  <section class="slide" data-title="目录">
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
-    <h2 class="h2">研究背景</h2>
-    <div class="grid g2 mt-s">
-      <!-- ===== 左半部分 ===== -->
-      <div>
-        <h4>Hadamard 矩阵</h4>
-        <p>定义: 由 $\pm 1$ 构成的方阵，其行向量两两正交.
-          $$
-          H =
-          \begin{bmatrix}
-          + & + & + & +\\
-          + & + & - & -\\
-          + & - & + & -\\
-          + & - & - & +
-          \end{bmatrix}
-          $$
-        </p>
-        <div class="hadamard-quote">
-          <div class="av-hadamard"></div>
-          <div>
-            <div class="hadamard-name">Jacques Hadamard (1893)</div>
-            <div>"所有 4 的倍数阶都存在 Hadamard 矩阵!"</div>
-          </div>
+    <p class="kicker">Contents</p>
+    <h2 class="h2">目录</h2>
+    <div class="toc mt-m">
+      <div class="toc-col is-active build-step" data-build="1">
+        <div class="toc-head">
+          <span class="toc-part">第一部分</span>
+          <h3>基础知识</h3>
         </div>
-        <p class="mt-s">Turyn 构造法:
-          <br>&emsp;&emsp; $\mathrm{TT}(n)$&ensp; → $12n-4$ 阶 Hadamard 矩阵
-          <br>&emsp;&emsp; $\mathrm{TT}(36)$ → $428$ 阶 Hadamard 矩阵
-          <br>&emsp;&emsp; $\mathrm{TT}(56)$ → $668$ 阶 Hadamard 矩阵 (美好愿景)</p>
-      </div>
-      <!-- ===== 右半部分 ===== -->
-      <div class="build-step" data-build="1">
-        <h4>Turyn 型序列</h4>
-        <p>非周期自相关函数:
-          $$N_A(s) = \sum_{i=0}^{n-1-s} a_i a_{i+s}$$
-        </p>
-        <p>Turyn 型序列由四个满足 Turyn 条件的 $\{\pm1\}$ 序列构成
-          $$
-          \begin{aligned}
-          X &= +++\;+\\
-          Y &= ++-\;+\\
-          Z &= ++-\;-\\
-          W &= +-+
-          \end{aligned}
-          $$
-        </p>
-        <p>Turyn 条件:
-          $$N_X(s) + N_Y(s) + 2N_Z(s) + 2N_W(s) = 0$$
-        </p>
-      </div>
-    </div>
-    <!-- ===== 底部 ===== -->
-    <div class="bottom-bar build-step" data-build="2">
-      <p><strong>London & Kotsireas (2025)</strong>: 耗费 $230$ 个 CPU 年才找到一组 $44$ 阶的 Turyn 型序列</p>
-      <p class="mt-s"><strong>本文算法</strong>: 借助 GPU 的强大并行能力来充分利用此组合搜索问题的高度可并行性</p>
-    </div>
-  </section>
-
-  <!-- ============================================================
-       PAGE 3 — 理论基础
-  ============================================================ -->
-  <section class="slide" data-title="理论基础">
-    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
-    <p class="kicker">Theoretical Basis</p>
-    <h2 class="h2">理论基础</h2>
-    <div class="grid g2 mt-s">
-      <!-- ===== 左半部分 ===== -->
-      <div>
-        <h4>Turyn 型序列 $(X,Y,Z,W)$ 的基本性质</h4>
-        <ol>
-          <li>Turyn 条件:
-            $$ N_X(s) + N_Y(s) + 2N_Z(s) + 2N_W(s) = 0 $$
-          </li>
-          <li>$n$ 为偶数:
-            $$ n \equiv 0 \pmod{2}$$
-          </li>
-          <li>序列和约束:
-            $$ x^2 + y^2 + 2z^2 + 2w^2 = 6n-2 $$
-          </li>
-          <li>对称性约束:
-            $$ x_i x_{n-1-i} + y_i y_{n-1-i} = 0 $$
-          </li>
+        <ol class="toc-list">
+          <li class="is-current"><b>第 1 节</b> 配准问题与术语</li>
+          <li><b>第 2 节</b> 配准框架</li>
+          <li><b>第 3 节</b> 图像内插</li>
+          <li><b>第 4 节</b> 变换模型</li>
+          <li><b>第 5 节</b> 相似度度量</li>
+          <li><b>第 6 节</b> 正则化</li>
+          <li><b>第 7 节</b> 优化</li>
+          <li><b>第 8 节</b> 小结</li>
         </ol>
+        <div class="toc-speaker">讲述人 <b>xxx</b></div>
       </div>
-      <!-- ===== 右半部分 ===== -->
-      <div class="build-step" data-build="1">
-        <h4>Fourier 频谱剪枝</h4>
-        <p>序列 $A$ 的功率函数:
-          $$ f_A(\theta) = \Bigl|\sum_{j=0}^{n-1} a_j \exp(\mathrm{i} j\theta)\Bigr|^2
-           = N_A(0) + 2\sum_{s=1}^{n-1} N_A(s)\cos(s\theta) $$
-        </p>
-        <p>功率恒等式:
-          $$ f_X(\theta) + f_Y(\theta) + 2f_Z(\theta) + 2f_W(\theta) = 6n-2 $$
-        </p>
-        <p>由于功率函数非负，故功率恒等式给出剪枝条件:
-          $$f_X(\theta) + f_Y(\theta) \le 6n-2,$$
-          $$f_Z(\theta) + f_W(\theta) \le 3n-1 $$
-        </p>
-        <p class="mt-s">离散采样验证: 在 $(0,\pi]$ 上等距采样，
-          <br>计算各采样点处的功率函数值，剪去越界候选.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================================================
-       PAGE 4 — 现有 CPU 搜索算法
-  ============================================================ -->
-  <section class="slide" data-title="现有算法">
-    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
-    <h2 class="h2">现有 CPU 搜索算法</h2>
-    <div class="mt-s" style="text-align:center;">
-      <img src="fig/architecture-1.png" alt="CPU 搜索算法流程" style="display:block;margin:0 auto;max-width:90%;max-height:45vh;object-fit:contain;">
-    </div>
-    <div class="grid g2 mt-m">
-      <div class="card card-accent">
-        <h4>瓶颈</h4>
-        <ul>
-          <li>自相关验证涉及大量整数乘法</li>
-          <li>大量可并行的任务被放在 CPU 上串行执行</li>
-        </ul>
-      </div>
-      <div class="card card-accent">
-        <h4>代价</h4>
-        <ul>
-          <li>$n=36$ 阶: $\sim 200$ CPU 小时</li>
-          <li>$n=44$ 阶: $\sim 230$ CPU 年 $\sim 2 \times 10^{6}$ CPU 小时</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================================================
-       PAGE 5 — GPU 加速的混合搜索框架
-  ============================================================ -->
-  <section class="slide" data-title="本文算法">
-    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
-    <h2 class="h2">GPU 加速的混合搜索框架</h2>
-    <div class="mt-s" style="text-align:center;">
-      <img src="fig/architecture-2.png" alt="GPU 混合搜索架构" style="display:block;margin:0 auto;max-width:90%;max-height:60vh;object-fit:contain;">
-    </div>
-    <div class="grid g2 mt-m">
-      <div class="card card-accent">
-        <h4>CPU 端</h4>
-        <ul>
-          <li><strong>guided_search</strong>: 组织搜索，多 GPU 调度</li>
-          <li><strong>trivial_search</strong>: 回溯搜索 $(X,Y)$，分批提交</li>
-        </ul>
-      </div>
-      <div class="card card-accent">
-        <h4>GPU 端</h4>
-        <ul>
-          <li><strong>combinatorial_enumerator</strong>: 生成 $(Z,W)$ 候选</li>
-          <li><strong>turyn_validator</strong>: 批量验证 Turyn 条件</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================================================
-       PAGE 6 — 关键改进
-  ============================================================ -->
-  <section class="slide" data-title="关键改进">
-    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
-    <h2 class="h2">关键改进</h2>
-    <div class="grid g2 mt-s">
-      <!-- ===== 左半部分 ===== -->
-      <div>
-        <h4>自相关函数的位表示</h4>
-        <p class="mb-0">$\{\pm1\}$ 的乘法 vs. $\{0,1\}$ 的异或:</p>
-        <div class="eq-block">
-          $$
-          \begin{array}{c|c|c}
-          \times & - & +\\ \hline
-          - & + & -\\
-          + & - & +
-          \end{array}
-          \qquad\quad
-          \begin{array}{c|c|c}
-          \oplus & 0 & 1\\ \hline
-          0 & 0 & 1\\
-          1 & 1 & 0
-          \end{array}
-          $$
+      <div class="toc-col build-step" data-build="2">
+        <div class="toc-head">
+          <span class="toc-part">第二部分</span>
+          <h3>理论方法</h3>
         </div>
-        <p>将 $\{\pm1\}$ 序列映射为 $\{0,1\}$ 位序列:
-          $$ b_i = (a_i+1)/2 $$
-        </p>
-        <p>复杂度: $O(n)$ 整数乘法 $\rightarrow$ $O(1)$ 位运算
-          $$
-          \begin{aligned}
-          N_A(s)
-          &= \sum_{i=0}^{n-1-s} a_i a_{i+s} \\
-          &= \sum_{i=0}^{n-1-s} \bigl[1 - 2(b_i \oplus b_{i+s})\bigr] \\
-          &= (n-s) - 2\sum_{i=0}^{n-1-s} (b_i \oplus b_{i+s}) \\
-          &= (n-s) - 2\operatorname{popcount}\bigl((B \oplus (B \gg s)) \mathbin{\&} M_{n-s}\bigr)
-          \end{aligned}
-          $$
-        </p>
+        <div class="toc-tbd">小节目录待定</div>
+        <div class="toc-speaker">讲述人 <b>xxx</b></div>
       </div>
-      <!-- ===== 右半部分 ===== -->
-      <div class="build-step" data-build="1">
-        <h4>组合数编码</h4>
-        <p>枚举所有 $C(m,r)$ 个候选序列:</p>
-        <div class="eq-block">
-          $$
-          \begin{array}{ccc}
-          \hline
-          k & \{c_1,c_2\} & \text{二进制序列}\\ \hline
-          0 & \{0,1\} & 00011\\
-          1 & \{0,2\} & 00101\\
-          2 & \{1,2\} & 00110\\
-          3 & \{0,3\} & 01001\\
-          4 & \{1,3\} & 01010\\
-          5 & \{2,3\} & 01100\\
-          6 & \{0,4\} & 10001\\
-          7 & \{1,4\} & 10010\\
-          8 & \{2,4\} & 10100\\
-          9 & \{3,4\} & 11000\\ \hline
-          \end{array}
-          $$
+      <div class="toc-col build-step" data-build="3">
+        <div class="toc-head">
+          <span class="toc-part">第三部分</span>
+          <h3>代码实现</h3>
         </div>
-        <p>每个 GPU 线程以全局索引作为组合数编码 $k$，<br>独立解码出序列位表示，无需原子操作.</p>
-        <p>充分利用 GPU 特性: warp 内 $32$ 个线程执行相同逻辑.</p>
+        <div class="toc-tbd">小节目录待定</div>
+        <div class="toc-speaker">讲述人 <b>xxx</b></div>
       </div>
     </div>
   </section>
 
   <!-- ============================================================
-       PAGE 7 — 实验结果
+       PAGE 3 — 1.1 配准是什么
+       docs/ch1_registration_basics.md §1 第 1-3 段 + fig1_1_registration_concept.png
+       (图 1880x780, 比例 2.41, 适合整行宽幅)
   ============================================================ -->
-  <section class="slide" data-title="实验结果">
+  <section class="slide" data-title="配准概念">
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
-    <h2 class="h2">实验结果</h2>
-    <div class="grid g2 mt-s">
-      <!-- ===== 左半部分 ===== -->
-      <div>
-        <h4>预实验结果</h4>
-        <img src="fig/pre-experiment.png" alt="预实验结果" style="display:block;margin:0 auto;width:100%;max-height:72vh;object-fit:contain;">
-      </div>
-      <!-- ===== 右半部分 ===== -->
-      <div class="build-step" data-build="1">
-        <h4>实验结果</h4>
-        <img src="fig/experiment.png" alt="实验结果" style="display:block;margin:0 auto;width:100%;max-height:72vh;object-fit:contain;">
-      </div>
-    </div>
-    <!-- ===== 底部 ===== -->
-    <div class="bottom-bar build-step" data-build="2">
-        <p><strong>Amdahl 定律</strong>: &ensp;瓶颈在串行回溯 $(X,Y)$</p>
-        <p><strong>根本解决方案</strong>: &ensp;将 $(X,Y)$ 也改造为 GPU 并行枚举</p>
-    </div>
+    <p class="kicker">1.1 Concept</p>
+    <h2 class="h2">什么是图像配准</h2>
+    <p class="lede mt-s"><b>图像配准</b> (image registration) 是求一个坐标映射 (coordinate map)，
+      把一幅图像映射到另一幅图像上去，使映射后的点与另一幅图像上的点 (近似) 落在同一个解剖位置.</p>
+    <figure class="fig-block mt-s">
+      <img class="fig-wide" src="assets/img/fig1_1_registration_concept.png"
+           alt="固定图像、浮动图像与形变后的浮动图像">
+    </figure>
+    <p class="bottom-note">配准让两幅图像进入同一个坐标系，因而可以融合或比较它们携带的信息.</p>
   </section>
 
   <!-- ============================================================
-       PAGE 8 — 改进方案： (X,Y) 并行化
+       PAGE 4 — 1.2 术语与位移场
+       docs/ch1_registration_basics.md §1 第 4-8 段
+       配图由 deck/ppt/code/make_fig_displacement.py 生成 (deck 专用, 不在 docs/img 里)
   ============================================================ -->
-  <section class="slide" data-title="改进方案">
+  <section class="slide" data-title="术语与位移场">
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
-    <h2 class="h2">改进方案</h2>
-    <div class="mt-s" style="text-align:center;">
-      <img src="fig/architecture-3.png" alt="改进架构" style="display:block;margin:0 auto;max-width:90%;max-height:62vh;object-fit:contain;">
-    </div>
-    <div class="grid g2 mt-m">
-      <div class="card card-accent">
-        <h4>将 $(X,Y)$ 串行回溯改造为 GPU 并行枚举</h4>
-        <p>枚举 $X,Y$ → 独立剪枝 → 对称性检验 → 联合剪枝</p>
-      </div>
-      <div class="card card-accent">
-        <h4>对称性约束的位表示</h4>
-        <p>定义线性映射 $\varphi(a) = (a+1)/2$:
-          <br>$$(\varphi(x_i) \oplus \varphi(x_{n-1-i})) \oplus (\varphi(y_i) \oplus \varphi(y_{n-1-i})) = \text{True}$$
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================================================
-       PAGE 9 — 改进方案的实验结果
-  ============================================================ -->
-  <section class="slide" data-title="新实验结果">
-    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
-    <h2 class="h2">改进方案的实验结果</h2>
-    <div class="grid g2 mt-s">
+    <p class="kicker">1.2 Terminology</p>
+    <h2 class="h2">术语与位移场</h2>
+    <div class="split split-11-9 mt-s">
+      <!-- ===== 左: 术语与两个定义式 ===== -->
       <div>
-        <img src="fig/console.png" alt="程序调试信息" style="display:block;margin:0 auto;width:100%;max-height:64vh;object-fit:contain;">
-      </div>
-      <div>
-        <img src="fig/experiment_revised.png" alt="耗时对比表格" style="display:block;margin:0 auto;width:100%;max-height:64vh;object-fit:contain;">
-        <div class="bottom-bar">
-          <p>加速效果显著，但随着 $n$ 增大，<br>搜索耗时仍呈指数增长，增长速度不容乐观.</p>
+        <p class="mb-0">参与配准的两幅图像分别称为<b>固定图像</b> (fixed image) $I_{\mathrm f}$
+          与<b>浮动图像</b> (moving image) $I_{\mathrm m}$.</p>
+        <div class="card card-accent card-tight mt-s">
+          <h4>$I_{\mathrm f}$ 固定图像</h4>
+          <p class="mb-0">提供重采样的参考格点，在整个配准过程中不动.</p>
         </div>
+        <div class="card card-accent card-tight mt-s">
+          <h4>$I_{\mathrm m}$ 浮动图像</h4>
+          <p class="mb-0">被重采样，即按 $T$ 指定的位置到它里面逐点取灰度，
+            得到 $I_{\mathrm m}\circ T$.</p>
+        </div>
+        <p class="mt-s mb-0">记两幅图像的连续定义域为 $\Omega_{\mathrm f}$ 与 $\Omega_{\mathrm m}$，
+          采样格点集合记 $\Omega_{\mathbb Z}$; 待求的坐标映射是固定图像坐标到浮动图像坐标的映射:</p>
+        <div class="eq-pair">
+          $$T:\Omega_{\mathrm f}\mapsto\Omega_{\mathrm m}$$
+          $$\mathbf u(\mathbf x):=T(\mathbf x)-\mathbf x$$
+        </div>
+        <p class="dim mb-0">位移场与坐标映射携带同一个形变信息，
+          区别只在于前者的恒等部分是显式写出来的.</p>
       </div>
+      <!-- ===== 右: 控制网格、形变结果与正向位移场 ===== -->
+      <figure class="fig-block">
+        <img class="fig-fill" src="assets/img/fig1_1_ffd_displacement.png"
+             alt="源图像与控制点正向位移、形变后的图像、正向位移场的两个分量与模长">
+        <figcaption>箭头与下排三个场画的是<b>正向</b>位移
+          $\mathbf w(\mathbf x)=T^{-1}(\mathbf x)-\mathbf x$，即内容被搬到何处; 
+          (b) 的虚线圆是固定图像的边界.</figcaption>
+      </figure>
     </div>
   </section>
 
   <!-- ============================================================
-       PAGE 10 — 总结与展望
+       PAGE 5 — 1.3 三类配准
+       docs/ch1_registration_basics.md §1 第 9-11 段 + fig1_1_registration_categories.png
+       (图 1264x1360, 比例 0.93, 竖图占左栏)
   ============================================================ -->
-  <section class="slide" data-title="总结与展望">
+  <section class="slide" data-title="三类配准">
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
-    <p class="kicker">Summary and Future Work</p>
-    <h2 class="h2">总结与展望</h2>
-    <div class="grid g2 mt-s">
-      <!-- ===== 左半部分 ===== -->
+    <p class="kicker">1.3 Categories</p>
+    <h2 class="h2">按图像来源分三类</h2>
+    <div class="split split-10-12 mt-s">
+      <figure class="fig-block">
+        <img class="fig-fill fig-tall" src="assets/img/fig1_1_registration_categories.png"
+             alt="三类配准各举一例: 同一受试者两次扫描、CT 与 MR、图谱与个体">
+        <figcaption>三类各举一例: (a) 与 (b) 是同一受试者的两次扫描，
+          (c) 与 (d) 是同一受试者的 CT 与 MR，(e) 与 (f) 是图谱与个体受试者.</figcaption>
+      </figure>
       <div>
-        <h4>本文贡献</h4>
-        <ul>
-          <li>位运算简化自相关: $O(n)$ 整数乘法 $\rightarrow$ $O(1)$ 位运算</li>
-          <li>将串行回溯改造为组合数编码枚举，提高其并行程度</li>
-          <li>将 Fourier 频谱剪枝和 Turyn 条件验证并行化</li>
-        </ul>
-      </div>
-      <!-- ===== 右半部分 ===== -->
-      <div>
-        <h4>未来展望</h4>
-        <ul>
-          <li>改进分支排序启发式 (自适应采样、多级联预热)</li>
-          <li>探索机器学习方法辅助搜索</li>
-        </ul>
-      </div>
-    </div>
-    <!-- ===== 底部 ===== -->
-    <div class="bottom-bar">
-      <h4>用 AI 解决数学猜想?</h4>
-      <p class="mt-s">2026 年 5 月 20 日，GPT 成功证伪了单位距离猜想</p>
-      <div style="display:flex;justify-content:center;margin-top:10px">
-        <div style="display:flex;align-items:center;gap:14px">
-          <img src="fig/timothy_growers.jpg" alt="Growers" style="width:100px;height:100px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);flex-shrink:0">
+        <div class="cat build-step" data-build="1">
+          <div class="cat-no">①</div>
           <div>
-            <div style="font-weight:600;color:var(--text-1);font-size:22px">菲尔茨奖得主</div>
-            <div style="color:var(--accent);font-family:var(--font-mono);font-size:22px">Timothy Growers</div>
+            <h4>同一受试者不同时间</h4>
+            <p class="mb-0">监测病灶变化、对比增强前后; 形变主要来自呼吸、心跳、
+              体位与患者移动.</p>
           </div>
         </div>
-      </div>
-      <div style="text-align:center;font-size:22px;line-height:1.55;color:var(--text-1);font-style:italic;margin-top:8px">
-        "这个证明是四大级的数学成果，甚至是准菲尔茨奖级别的成果!"
+        <div class="cat build-step" data-build="2">
+          <div class="cat-no">②</div>
+          <div>
+            <h4>不同模态</h4>
+            <p class="mb-0">CT 与 MR、PET 与 CT 之间; 两幅图的灰度不再有稳定的对应关系，
+              逐像素比较失效，需要互信息一类度量.</p>
+          </div>
+        </div>
+        <div class="cat build-step" data-build="3">
+          <div class="cat-no">③</div>
+          <div>
+            <h4>不同受试者或人群</h4>
+            <p class="mb-0">建立图谱、做群体分析; 形变最大，
+              也最需要约束来防止出现非物理的形变.</p>
+          </div>
+        </div>
+        <p class="bottom-note mt-m">三类看重的技术完全不同，
+          后面几节会看到它们各自把哪一种相似度度量推上前台.</p>
       </div>
     </div>
   </section>
+
+  <!-- ============================================================
+       PAGE 6 — 1.4 维数与本节要点
+       docs/ch1_registration_basics.md §1 第 12-13 段 + 本节小结
+  ============================================================ -->
+  <section class="slide" data-title="维数与要点">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">1.4 Dimensions</p>
+    <h2 class="h2">维数与本节要点</h2>
+    <div class="grid g2 mt-s">
+      <div>
+        <h4>图像的维度</h4>
+        <ul>
+          <li>可以是 $2$D、$3$D，也可以带时间维 (即 $3$D$+$t，常记 $4$D).</li>
+          <li>两幅图像的维数可以相同 (如 $2$D 到 $2$D、$3$D 到 $3$D)，
+            也可以不同 ($2$D 到 $3$D).</li>
+        </ul>
+        <div class="card card-warn mt-s">
+          <p>本文只讨论<b>维数相同</b>的情形.</p>
+        </div>
+      </div>
+      <div>
+        <h4>配准的产物</h4>
+        <ul>
+          <li>变换本身 $T$; </li>
+          <li>变换后的图像，即重采样后的浮动图像 $I_{\mathrm m}\circ T$; </li>
+          <li>或者两者都给.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="bottom-bar mt-l">
+      <h4>本节要点</h4>
+      <ul class="point-list">
+        <li class="build-step" data-build="1">配准是求一个坐标映射，
+          让两幅图像的解剖位置对上.</li>
+        <li class="build-step" data-build="2">固定图像 $I_{\mathrm f}$ 提供参考格点、全程不动，
+          浮动图像 $I_{\mathrm m}$ 被重采样.</li>
+        <li class="build-step" data-build="3">位移场 $\mathbf u$ 与坐标映射 $T$ 携带同一个形变信息; 
+          按来源分三类，按维数只讨论同维.</li>
+      </ul>
+      <p class="dim mt-s mb-0">下一节把这五个技术组件收成一个目标函数 $J(\Phi)$:
+        两幅图像、内插、空间变换模型、相似度度量、优化.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       单一页脚: 放在 .deck 里、所有 .slide 之外.
+       runtime.js 的 go() 只更新 document.querySelector('.slide-number'),
+       也就是全页第一个 —— 若把页脚放进某一页, 其余页就再也没有页码了.
+  ============================================================ -->
+  <div class="deck-footer">
+    <span class="slide-number" data-current="1" data-total="6"></span>
+  </div>
 
 </div>
 
-<div style="position:fixed;bottom:12px;left:12px;font-size:11px;color:#484f5866;z-index:100;pointer-events:none">
+<div class="key-hint">
   S 演讲者视图 · T 切换主题 · ← → 翻页 · F 全屏
 </div>
 
 <script>
-// Build animation for pages with .build-step elements.
+// Build animation for slides with .build-step elements.
 // Guarded everywhere: the MutationObserver below also fires while slides are
 // being added/removed, i.e. when there is no active slide at all.
 (function() {

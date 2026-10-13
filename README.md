@@ -47,7 +47,13 @@
 │   └── index.html / viewer.html             # edtrace 查看器外壳
 └── deck/                  # HTML 幻灯片: 讲概念 + 交互演示
     ├── ppt/                                 # 本汇报的 HTML 幻灯片 (汇报本体，在这里撰写)
-    ├── html_template/                       # 学术汇报模板 (样式来源，非本汇报内容)
+    │   ├── index.html                       # $6$ 页: 封面 + 目录 + §$1$ 的四页
+    │   ├── style.css                        # 本汇报的版式 (已与模板各自独立)
+    │   ├── assets/img/                      # 本 deck 用到的全部插图 ($36$ 张, 见 §$2.3$)
+    │   ├── assets/zmic_lab.png              # 右上角图案 (纯白底 + 每页右上角 Logo)
+    │   ├── assets/cover/                    # 封面图形: mark.jpg (复旦+ZMIC 标识条) + campus-1..4.jpg
+    │   └── code/make_fig_displacement.py    # 生成 assets/img/fig1_1_ffd_displacement.png
+    ├── html_template/                       # 学术汇报模板 (样式来源，非本汇报内容; 已冻结)
     │   ├── assets/zmic_lab.png              # 右上角图案 (纯白底 + 每页右上角 Logo)
     │   └── assets/cover/                    # 封面图形: mark.jpg (复旦+ZMIC 标识条) + campus-1..4.jpg
     ├── zmic_lab.png                         # 实验室标识原图 (ppt 与模板各自带一份副本)
@@ -55,15 +61,20 @@
     └── vendor/                              # 下载产物
 ```
 
-`deck/ppt/` 由 `deck/html_template/` 复制而来:   
-两套目录结构完全相同，模板提供版式与主题，汇报内容只写在 `deck/ppt/` 里.   
-改动模板的样式时两处要同步 (两份 `assets/zmic_lab.png` 与 `assets/cover/` 也是同样关系).   
+`deck/ppt/` 由 `deck/html_template/` 复制而来，但两者**已经脱钩**:   
+模板保留自己那份可运行的示例页与样式，`deck/ppt/` 承载本汇报的内容，两份 `index.html` 不再逐字节一致.   
+还保持同源的只有**通用样式与共享资源**: `assets/base.css`、`assets/themes/`、`assets/fonts.css`、   
+`assets/animations/`、`assets/runtime.js`、`assets/zmic_lab.png` 与 `assets/cover/` —— 改这些时两处仍应对齐.   
+`style.css` 与 `index.html` 各自独立: `deck/ppt/style.css` 只留本汇报用到的规则，   
+原先按模板示例页 `data-title` 匹配的每页规则、Hadamard 引用块、指向 `fig/jacques_hadamard.jpg` 的 `url()`   
+都已删掉；模板自己那份 `fig/` 仍然可用，删掉的只是 `deck/ppt/fig/` (本汇报不用它). 
 
 封面 (第 $1$ 页) 的图形来自老师指定的另一份汇报的封面页:   
 左上「复旦 $+$ ZMIC」标识条、右上四张复旦校园照片、一条通栏细线，  
 原版画布是 $1280\times832$，本 deck 是 $1920\times1080$，故所有尺寸按 $1.5$ 倍等比换算.   
-封面刻意不带 `.slide-logo` (右上角让给校园照片，且标识条自带 ZMIC 标识)，  
-也不带 `.kicker` (标识条已在视觉上承担该角色)；第 $2$ 页起两者恢复. 
+封面刻意不带 `.slide-logo` (右上角让给校园照片，且标识条自带 ZMIC 标识)；第 $2$ 页起恢复.   
+标题区是**居中**的一块: 主标题「图像配准与自由形变」，下面一行三名人名占位符 (`xxx`)，   
+这是老师定下的封面页原结构 (左学生 / 右指导老师) 的替换结果 —— 三名人名对应汇报的三个部分. 
 
 
 
@@ -182,6 +193,57 @@ lectures\.venv\Scripts\python.exe docs\make_fig1.py     # 重写 docs/img/fig1_*
 
 第三部分 (代码实现) 待写.
 
+
+
+### 2.3 HTML deck 的页面规划 (`deck/ppt/`)
+
+目前 $6$ 页，覆盖第一章 §$1$ (配准问题与术语):
+
+| 页 | 内容 | 配图 |
+|---|---|---|
+| $1$ | 封面: 居中主标题「图像配准与自由形变」$+$ 三名人名占位符 | 标识条、四张校园照片 |
+| $2$ | 目录: 三部分各一栏，第一部分列出 $8$ 节且高亮第 $1$ 节 | — |
+| $3$ | §$1$ 什么是图像配准 | `fig1_1_registration_concept.png` |
+| $4$ | §$1$ 术语与位移场 | `fig1_1_ffd_displacement.png` (自绘, 见下) |
+| $5$ | §$1$ 按图像来源分三类 | `fig1_1_registration_categories.png` |
+| $6$ | §$1$ 维数与本节要点 | — |
+
+目录上第一部分的 $8$ 个小节是实写的，第二、三部分的小节、以及三部分的讲述人都是占位符 (`xxx`)；   
+封面也不设指导老师一行，只在标题下留三名人名. 第 $2$、$5$、$6$ 页用 `.build-step` 逐条揭示 (按 `→`). 
+
+`deck/ppt/assets/img/` 里放本 deck 用到的**全部**插图 ($36$ 张 $= $ `docs/img/` 的 $35$ 张 $+$ 下面这张自绘)，   
+于是 `deck/ppt/` 是一个自包含目录；`docs/img/` 仍是那些图的唯一真相源 (复制时逐个校验过 SHA256 一致). 
+
+`fig1_1_ffd_displacement.png` 是**本 deck 专用**的图，不在 `docs/img/` 里 —— 它服务于讲台，不服务于文档.   
+由 `deck/ppt/code/make_fig_displacement.py` 生成:
+
+```powershell
+lectures\.venv\Scripts\python.exe deck\ppt\code\make_fig_displacement.py
+```
+
+它**不重画**任何东西: 直接 `import` `docs/make_fig1.py`，用它的常量与 `_content` / `_rigid_inv` / `_morph` /   
+`_affine_u` / `_target_u` / `_fit_lattice` 复现 §$1$ 那张概念图的**同一个形变** (同一个三角形、同一份最小二乘点阵)，   
+所以第 $4$ 页的 (b) 与第 $3$ 页的 (c) 是同一个形变，而不是长得像的两个；`docs/` 一个文件都不用改.   
+五格是 (a) 源图像与规则控制网格上的控制点位移、(b) 形变结果、(c)(d) 正向位移的两个分量、(e) 它的模长.   
+正向位移 $\mathbf w(\mathbf x)=T^{-1}(\mathbf x)-\mathbf x$ 由牛顿法反解 $T(\mathbf p)=\mathbf p+\mathbf u(\mathbf p)$ 得到   
+(差分 Jacobian，双线性采样 —— 与 `warp` 同一套插值). 构建时两条断言把这件事钉住:   
+闭环残差 $1.3\times10^{-11}$ 像素，以及 $\det\mathbf J_{T^{-1}}\cdot\det\mathbf J_T$ 与 $1$ 的中位偏差 $2.1\times10^{-4}$.   
+后者是唯一能抓住"反解写成了镜像或换错了坐标系"的检查 —— 镜像的反解同样能解开它自己的方程，   
+却会把这个乘积变成 $-1$；两条断言都在写文件之前跑，失败就不出图. 
+
+图上的字号是**按投影定的**，不是按印刷定的: 该图在页面上只占约 $657\times570$ 像素 (原生 $2108\times1828$，缩放 $0.31$)，   
+所以面板标题取 $15$ pt、刻度取 $11$ pt，刻度只标 $0/200/400/600$. 早先按印刷尺寸取 $9.5/7.5$ pt 的那一版，   
+观众看到的是约 $9$ 像素高的字 —— 而幻灯片正文是 $24$ 像素，等于图注白印. 
+
+> 三处踩过的坑记在这里. 一是 `\mathbf w` 不带花括号会被 mathtext 判为未知符号，`make_fig1.py` 一律写 `\mathbf{w}`；   
+> 二是 $2$D 画布上 `make_fig1._world()` 用的是"窗口坐标"($x=\mathrm{col}-300$)，而 `K.displacement_field` /   
+> `K.warp` 用的是数组坐标 —— 两者差一个 $(300,300)$ 的平移. 位移场是位置之差，本身与平移无关，   
+> 但**取场的位置**有关: 这一点是实测钉住的 (按窗口坐标解释时 $|\Delta|$ 均值 $1.7$ 像素，按数组坐标解释时 $63.8$ 像素).   
+> 三是 $2$ 行 $5$ 格的排版本身有约束: 上图标题的字号受下排标题高度的限制，   
+> 下排标题又必须避开上排的 $x$ 刻度标签，于是行间距 $0.72$ 英寸是这两条的下界，不是随手取的数. 
+
+
+
 汇报要求 (`主题要求_Deform_FFD_Reg.pptx`):
 > 讲解基础知识要点:   
 > 配准概念和实现配准的框架; Bending energy 等正则化项的概念、定义和计算; 
@@ -222,8 +284,8 @@ uv sync          # 创建 .venv
 ### 3.2 HTML deck 环境 (`deck/`) 
 
 deck 是纯静态站点，不需要 Python 环境.   
-第三方资源本地化到 `deck/vendor/` ($36$ MB)，  
-避免演示现场网络不可靠导致交互演示不稳定. 
+第三方资源本地化到 `deck/vendor/` ($36$ MB)，让交互演示不依赖现场网络；  
+插图也全部自带一份 (`deck/ppt/assets/img/`，$36$ 张)，所以 `deck/ppt/` 可以整目录拷走. 
 
 | 资源 | 版本 | 大小 |
 |---|---|---|
@@ -411,4 +473,26 @@ $x$ 沿列索引方向 (向右), $y=H-\text{row}$ (向上), 原点在图像左�
 仿射旋转 $\max|\Delta|=1.98\times10^{-11}$、仿射缩放 $1.94\times10^{-11}$、局部仿射 $1.22\times10^{-10}$,  
 三者**无一个像素差超过 $10^{-6}$**, 即**图一张都不用重画**, 只需按新帧改写用例常数 (平移量按宽高互换, `cx/cy` 互换).  
 配套改动: 内核 `warp` 的取样与 `jacobian` 的行方向导数取负、作业脚本的坐标基准与区域区间、`test_ffd.py` 增加一条锁住 $u_2$ 符号的断言.
+
+
+
+
+### 5.5 HTML deck 的三条渲染不变量
+
+都是在本机用 headless Edge 实测的，不是从代码读出来的:
+`--dump-dom` 给的是**跑完 JS 之后**的 DOM，所以可以在页面里注入一段探针，
+逐页报出 `window.onerror`、MathJax 的 `mjx-merror` 计数、以及有没有元素越出 $1920\times1080$.
+
+| 不变量 | 实测 | 说明 |
+|---|---|---|
+| 页码 | 第 $1$–$6$ 页分别是 `1/6`…`6/6` | `runtime.js` 的 `go()` 只更新 `document.querySelector('.slide-number')`，即**全页第一个**；所以页脚必须是 `.deck` 里唯一一个、且在所有 `.slide` 之外. 模板那份把页脚写在某一页里，于是除那一页外都没有页码，而那一页的号码又跟着当前页走. |
+| 行间公式居中 | 偏移 $0.0$ 像素 | `mjx-container[display="true"]` 撑满父容器，居中由它自己的 `text-align:center` 完成 (`chtml.displayAlign='center'`)，所以父容器多宽都不影响. |
+| 内容越界 | $0$ 处 | `.slide` 是 `overflow:hidden`，越界的内容会被**静静裁掉**而不报错，所以这一条必须显式量，不能靠眼睛. |
+
+同一套探针还确认了两件事: 六页的 `window.onerror` 全为 $0$，`mjx-merror` 全为 $0$.
+
+> 一处容易误判的地方: `.overview` 的缩略图是 `.slide` 元素**克隆**出来的，
+> 所以 `document.querySelectorAll('.slide').length` 是 $12$ 而不是 $6$ —— 统计真实页数要用 `.deck > .slide`.
+> 早先有一次在缩略图里量到 `mjx-merror`，误以为是正文公式出错；实际上正文那 $6$ 页始终是 $0$.
+
 
