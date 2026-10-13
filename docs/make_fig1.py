@@ -9,6 +9,9 @@ section the figure sits in, so section 4's figures are all `fig1_4_*`.
                                        the fixed grid points through a real warp
   fig1_1_registration_categories.png   the three registration categories of
                                        section 1, three rows of two panels
+  fig1_2_registration_framework.png    section 2, self-drawn: the five technical
+                                       components as one loop, with the document's
+                                       own symbols on the cells
   fig1_2_mapping_direction.png         section 2: forward mapping (scan the input
                                        pixels) against backward mapping (scan the
                                        output grid points), same T both ways
@@ -34,6 +37,25 @@ section the figure sits in, so section 4's figures are all `fig1_4_*`.
   fig1_4_before_registration.png       section 4: collage of the unregistered
   fig1_4_registration_progression.png  section 4: collages of the three
                                        registration stages and their differences
+  fig1_5_joint_histogram.png           section 5, self-drawn: the fixed image
+                                       and four moving images with the four
+                                       joint histograms they form, on one shared
+                                       logarithmic scale
+  fig1_5_histogram_estimation.png      section 5, self-drawn: what the bin
+                                       count, the sampling/binning and Parzen
+                                       smoothing do to MI(delta)
+  fig1_5_intensity_change.png          section 5: collage of the pre-contrast,
+                                       post-contrast and difference panels of
+                                       the 1999 Rueckert paper
+
+All three section 5 figures run on one real slice of the Whole Brain Atlas
+(`data/aanlib/mr1_024.gif`).  The atlas exports the same slice in T1, PD and T2,
+but those exports are not framed identically -- the T1 and T2 of one slice share
+less mutual information than two neighbouring T2 slices do, and mutual
+information is invariant under any deterministic per-image grey mapping, so the
+loss has to be geometric.  The slice is therefore used as one real texture and
+never as an already-registered pair: the grey-level relations the joint
+histogram figure contrasts are all constructed, and the figure says so.
 
 The six section 4.3.2 figures are computed by `lectures/ffd_registration.py` itself
 (`K.displacement_field`, `K.jacobian`, `K.new_lattice`), not by a re-implementation
@@ -98,10 +120,12 @@ matplotlib.use("Agg")
 import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import TwoSlopeNorm
-from matplotlib.patches import Circle, Rectangle
+from matplotlib.colors import LogNorm, TwoSlopeNorm
+from matplotlib.patches import (Circle, FancyArrowPatch, FancyBboxPatch,
+                                Rectangle)
 from PIL import Image, ImageDraw, ImageFont
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import (binary_erosion, binary_fill_holes, gaussian_filter,
+                           label, map_coordinates)
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "lectures"))
@@ -2908,9 +2932,466 @@ def fig_s4_registration_progression() -> None:
     print("wrote fig1_4_registration_progression.png %s" % (out.size,))
 
 
+# --------------------------------------------------- section 2: the framework
+def fig_s2_framework() -> None:
+    """Section 2: the technical components of one registration loop.
+
+    Self-drawn rather than quoted.  What this replaces was a crop of figure 3.5
+    of the reference thesis, and its two input labels read "Reference Image" and
+    "Floating Image" -- exactly the two terms that `materials/notation_guide.md`
+    section 2 rules out (the document's terms are fixed image and moving image,
+    and `p(f, m)` keeps the letter f for the *fixed* image).  Redrawing also puts
+    the document's own symbols on the boxes, so the loop can be read straight off
+    the objective function that follows in section 2.
+    """
+    BOX_FC, BOX_EC, INK = "#dfe9ee", "0.35", "0.2"
+
+    def cell(x, y, w, h, text, size=14):
+        ax.add_patch(FancyBboxPatch(
+            (x, y), w, h, boxstyle="round,pad=0,rounding_size=0.10",
+            facecolor=BOX_FC, edgecolor=BOX_EC, lw=1.2, zorder=2))
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center",
+                fontsize=size, zorder=3)
+
+    def arrow(a, b, style):
+        ax.add_patch(FancyArrowPatch(
+            a, b, arrowstyle="-|>", mutation_scale=13, lw=1.2, color=INK,
+            shrinkA=0.0, shrinkB=0.0, connectionstyle=style, zorder=4))
+
+    fig, ax = plt.subplots(figsize=(12.6, 4.32), dpi=150)
+    ax.set_xlim(0, 14.6)
+    ax.set_ylim(0, 5.0)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    fig.subplots_adjust(left=0.005, right=0.995, top=0.995, bottom=0.005)
+
+    # The five components of section 2: the image pair is the two left cells.
+    cell(0.20, 3.70, 2.60, 0.90, "固定图像 $I_{\\rm f}$")
+    cell(0.20, 1.95, 2.60, 1.00, "浮动图像 $I_{\\rm m}$")
+    cell(3.35, 1.95, 2.50, 1.00, "图像建模 (内插)")
+    cell(6.10, 3.50, 3.10, 1.05, "代价函数 $\\mathcal{M}$")
+    cell(9.30, 1.95, 1.90, 1.00, "优化")
+    cell(6.10, 0.65, 3.10, 0.95, "坐标变换 $T_\\Phi$")
+
+    arrow((2.80, 4.15), (6.05, 4.15), "arc3,rad=0")           # I_f  -> 代价函数
+    arrow((2.80, 2.30), (3.30, 2.30), "arc3,rad=0")           # I_m  -> 图像建模
+    # This elbow turns under the I_f line: entering the same edge from above it
+    # would cross that line, and a crossing reads as a wrong connection.
+    arrow((4.60, 2.95), (6.05, 3.85), "angle,angleA=90,angleB=0,rad=0")
+    arrow((9.20, 4.00), (10.25, 2.95), "angle,angleA=0,angleB=90,rad=0")
+    arrow((10.25, 1.95), (9.25, 1.10), "angle,angleA=90,angleB=0,rad=0")
+    arrow((6.10, 1.10), (4.95, 1.95), "angle,angleA=0,angleB=90,rad=0")
+    arrow((3.80, 1.95), (14.20, 0.30), "angle,angleA=90,angleB=0,rad=0")
+    arrow((11.20, 2.45), (14.20, 2.45), "arc3,rad=0")
+
+    # The iteration itself: the loop has neither a start nor an end, so it is
+    # drawn as two arcs with their ends swapped while the curvature keeps its
+    # sign -- together they close into one circle, each with its own head.
+    for a, b in (((7.45, 1.95), (7.45, 3.05)), ((8.05, 3.05), (8.05, 1.95))):
+        ax.add_patch(FancyArrowPatch(
+            a, b, arrowstyle="-|>", mutation_scale=15, lw=1.8,
+            color="#d97706", shrinkA=0.0, shrinkB=0.0,
+            connectionstyle="arc3,rad=-1.0", zorder=4))
+    ax.text(7.5, 2.50, "迭代", ha="left", va="center", fontsize=16,
+            color="#b45309", zorder=3)
+
+    # One line each, above its own arrow: a wrapped label would break up the
+    # continuous text the reader is meant to take in at a glance.
+    ax.text(14.20, 2.70, "结果: 变换 $T_\\Phi$", ha="right", va="bottom",
+            fontsize=14)
+    ax.text(14.20, 0.55, "结果: 形变后的浮动图像 $I_{\\rm m}\\circ T_\\Phi$",
+            ha="right", va="bottom", fontsize=14)
+
+    fig.savefig(OUT / "fig1_2_registration_framework.png", dpi=150,
+                facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_2_registration_framework.png")
+
+
+# ------------------------------------------- section 5: the similarity measures
+# All three section 5 figures run on one real slice: the Whole Brain Atlas' case
+# M, slice 24, T2-weighted.  The atlas exports that same slice in T1, PD and T2,
+# but the three exports are not framed identically.  Measured: the T1 and T2 of
+# one slice share LESS mutual information (0.580 bit at 32 bins) than two
+# *neighbouring* T2 slices do (0.909 bit), and mutual information is invariant
+# under any deterministic per-image grey-level mapping -- so the loss cannot be
+# an intensity effect, the two exports are geometrically offset.  The slice is
+# therefore used as one real texture, never as an already-registered pair.
+AANLIB = ROOT / "data" / "aanlib"
+S5_SLICE = AANLIB / "mr1_024.gif"
+S5_URL = "http://www.med.harvard.edu/AANLIB/cases/caseM/mr1/024.gif"
+S5_BINS = 64                   # bins per axis of every joint histogram
+S5_SHIFT = (7.4, 4.6)          # panel (a): displacement of the moving image
+S5_NOISE = 3.0                 # panel (a): the moving image's own noise, in grey
+S5_SEED = 0                    # ... and the seed that makes it reproducible
+S5_PAD = 10                    # background margin kept around the head, in px
+S5_GAIN = (0.60, 60.0)         # panel (c): I_m = a I_f + b
+S5_FOLD = 80.0                 # panel (d): where the folded grey map turns over
+
+
+def _s5_base():
+    """The atlas slice cropped to the head, plus the mask every metric runs on.
+
+    The mask is the head region eroded by eight pixels, so that a point inside
+    it is still inside the head after the largest displacement any panel applies
+    (panel (a)'s 7.4 px).  That is the overlap-of-content mask a registration
+    run would use, and it keeps the figure's readings about the grey-level
+    relation rather than about the tissue-against-background band which the
+    displacement alone would add.  All four panels share this one mask, which is
+    what makes their readings comparable at all.  The crop keeps a margin of
+    background around the head (the mask is unaffected by it) so that panel (a)
+    does not have its shift band cut into the scalp.
+    """
+    if not S5_SLICE.exists():
+        raise FileNotFoundError(
+            "%s is missing.\nFetch it from %s (Whole Brain Atlas, case M, slice "
+            "24, T2-weighted); the atlas' terms are quoted in README 2.2."
+            % (S5_SLICE, S5_URL))
+    im = np.asarray(Image.open(S5_SLICE).convert("L"), float)
+    head = binary_fill_holes(gaussian_filter(im, 4) > 8)
+    lab, _ = label(head)
+    sizes = np.bincount(lab.ravel())
+    sizes[0] = 0
+    head = lab == sizes.argmax()
+    r = np.where(head.any(1))[0]
+    c = np.where(head.any(0))[0]
+    window = (slice(max(r[0] - S5_PAD, 0), min(r[-1] + 1 + S5_PAD, im.shape[0])),
+              slice(max(c[0] - S5_PAD, 0), min(c[-1] + 1 + S5_PAD, im.shape[1])))
+    return im[window], binary_erosion(head, iterations=8)[window]
+
+
+def _s5_displace(im, dr: float, dc: float, noise: float = 0.0) -> np.ndarray:
+    """`im` resampled with its content moved by (dr, dc) pixels.
+
+    The shift is fractional and the sample between two pixels is interpolated,
+    because a real second acquisition is not the first one translated by a whole
+    number of pixels -- an integer shift would be a pure array copy with no
+    resampling in it at all.  Outside the field of view the sample is black,
+    which is what an MR image shows outside the body anyway.  The noise is the
+    other half of the same point: two acquisitions of one slice never share a
+    noise realisation, so the moving image is given its own.
+    """
+    rows = np.arange(im.shape[0]) - dr
+    cols = np.arange(im.shape[1]) - dc
+    rr, cc = np.meshgrid(rows, cols, indexing="ij")
+    out = map_coordinates(im, [rr, cc], order=1, mode="constant", cval=0.0)
+    if noise > 0.0:
+        out = out + np.random.default_rng(S5_SEED).normal(0.0, noise, im.shape)
+    return np.clip(out, 0.0, 255.0)
+
+
+def _s5_joint(f, g, nbins=S5_BINS, pv=False) -> np.ndarray:
+    """The joint histogram of a pair, in samples (fractional when `pv`).
+
+    With `pv` each sample is spread over the two neighbouring bins of each axis
+    with the weights of linear interpolation -- the partial-volume binning
+    section 5's second bullet is about.  Without it a sample lands in exactly
+    one cell, which is what makes the measure a staircase in the shift.
+    """
+    step = 255.0 / nbins
+    tf, tg = f / step, g / step
+    if not pv:
+        fq = np.clip(tf.astype(int), 0, nbins - 1)
+        gq = np.clip(tg.astype(int), 0, nbins - 1)
+        counts = np.bincount(fq * nbins + gq, minlength=nbins * nbins)
+        return counts.reshape(nbins, nbins).astype(float)
+    f0 = np.floor(tf).astype(int)
+    g0 = np.floor(tg).astype(int)
+    wf = np.where(f0 >= nbins, 0.0, tf - f0)
+    wg = np.where(g0 >= nbins, 0.0, tg - g0)
+    f0 = np.clip(f0, 0, nbins - 1)
+    g0 = np.clip(g0, 0, nbins - 1)
+    f1 = np.clip(f0 + 1, 0, nbins - 1)
+    g1 = np.clip(g0 + 1, 0, nbins - 1)
+    counts = np.zeros(nbins * nbins)
+    for a, wa in ((f0, 1.0 - wf), (f1, wf)):
+        for b, wb in ((g0, 1.0 - wg), (g1, wg)):
+            counts += np.bincount(a * nbins + b, weights=wa * wb,
+                                  minlength=nbins * nbins)
+    return counts.reshape(nbins, nbins)
+
+
+def _s5_entropy(p) -> float:
+    q = p[p > 0]
+    return float(-(q * np.log2(q)).sum())
+
+
+def _s5_measures(f, g, nbins=S5_BINS, pv=False) -> dict:
+    """SSD, CC, MI and NMI of one pair, on one bin grid."""
+    p = _s5_joint(f, g, nbins, pv)
+    p = p / p.sum()
+    hf, hg, hfg = _s5_entropy(p.sum(1)), _s5_entropy(p.sum(0)), _s5_entropy(p)
+    return {"ssd": float(np.mean((f - g) ** 2)),
+            "cc": float(np.corrcoef(f, g)[0, 1]),
+            "mi": hf + hg - hfg, "nmi": (hf + hg) / hfg,
+            "hf": hf, "hg": hg}
+
+
+def _s5_smooth(p, sigma: float) -> np.ndarray:
+    """Parzen smoothing of a joint histogram; `sigma` is in bins."""
+    if sigma <= 0.0:
+        return p
+    k = np.exp(-0.5 * (np.arange(-6, 7) / sigma) ** 2)
+    k /= k.sum()
+    p = np.apply_along_axis(lambda v: np.convolve(v, k, "same"), 0, p)
+    p = np.apply_along_axis(lambda v: np.convolve(v, k, "same"), 1, p)
+    p = np.clip(p, 0.0, None)
+    return p / p.sum()
+
+
+def _s5_shift(im, delta: float, mode: str = "lin") -> np.ndarray:
+    """`im` resampled on its own grid with the content displaced by `delta` px.
+
+    `mode` is how the sample between two pixels is obtained: "nn" rounds to the
+    nearer pixel, "lin" interpolates.  Both are what section 3 called the
+    sampling step, and section 5's second bullet is about the difference.
+    """
+    w = im.shape[1]
+    xs = np.arange(w) - delta
+    if mode == "nn":
+        return im[:, np.clip(np.round(xs), 0, w - 1).astype(int)]
+    x0 = np.floor(xs)
+    t = xs - x0
+    return ((1.0 - t) * im[:, np.clip(x0, 0, w - 1).astype(int)]
+            + t * im[:, np.clip(x0 + 1, 0, w - 1).astype(int)])
+
+
+def _s5_mi_curve(base, mask, deltas, nbins=S5_BINS, sigma=0.0, mode="lin",
+                 pv=False) -> np.ndarray:
+    """MI as the moving image slides along one axis, at fixed binning."""
+    fixed = base[mask]
+    out = []
+    for d in deltas:
+        p = _s5_joint(fixed, _s5_shift(base, d, mode)[mask], nbins, pv)
+        p = _s5_smooth(p / p.sum(), sigma)
+        out.append(_s5_entropy(p.sum(1)) + _s5_entropy(p.sum(0))
+                   - _s5_entropy(p))
+    return np.array(out)
+
+
+def _s5_roughness(y) -> float:
+    """rms of the second difference: how much a curve jitters, in bit."""
+    return float(np.sqrt((np.diff(y, 2) ** 2).mean()))
+
+
+def _s5_fold(im, hinge: float = S5_FOLD) -> np.ndarray:
+    """A non-monotone grey-level assignment: below the hinge the levels are
+    stretched onto [0, 255], above it they are folded back down.
+
+    This is the one construction that separates mutual information from the
+    correlation coefficient.  A continuous INJECTIVE map on an interval is
+    necessarily monotone, and a monotone map keeps CC near one -- measured,
+    even a strong gamma (exponent 0.35) still reads CC +0.893 while MI only
+    drops from 5.500 to 4.818.  A fold is not injective, so two grey levels
+    share an output: CC collapses, while MI stays near its ceiling because the
+    mapping is still a deterministic function of the fixed image's intensity --
+    which is exactly what "the grey levels correspond by class" means.
+    """
+    return np.where(im <= hinge, 255.0 * im / hinge,
+                    255.0 * (255.0 - im) / (255.0 - hinge))
+
+
+def fig_s5_joint_histogram() -> None:
+    """Section 5: what each similarity measure assumes about the grey levels.
+
+    Row one is the fixed image and the four moving images, row two the four
+    joint histograms they form with it, on one shared logarithmic colour scale:
+    with a shared scale "registered" reads directly as "concentrated".
+    """
+    base, mask = _s5_base()
+    displaced = _s5_displace(base, *S5_SHIFT, noise=S5_NOISE)
+    gain = np.clip(S5_GAIN[0] * base + S5_GAIN[1], 0.0, 255.0)
+    folded = _s5_fold(base)
+    cases = [
+        ("(a)", "未配准（平移 $7.4,4.6$ 像素 $+$ 噪声）", displaced),
+        ("(b)", "配准且灰度相同", base.copy()),
+        ("(c)", "灰度仿射关系 $0.6\\,I+60$", gain),
+        ("(d)", "灰度类别对应（非单调）", folded),
+    ]
+
+    fixed = base[mask]
+    readings = [_s5_measures(fixed, im[mask]) for _, _, im in cases]
+    r = readings
+    assert any(abs(v - round(v)) > 0.05 for v in S5_SHIFT), \
+        "a whole-pixel shift would be an array copy, not a resampling"
+    assert S5_NOISE > 0.0, "the moving image must carry its own noise"
+    assert r[0]["mi"] < 0.15 * r[1]["mi"], "the misregistered panel must lose MI"
+    assert r[1]["ssd"] == 0.0, "identical images must have zero SSD"
+    assert r[2]["cc"] > 0.999, "an affine grey relation must keep CC at one"
+    assert r[2]["ssd"] > 500.0, "and yet SSD must be far from zero there"
+    assert r[3]["cc"] < 0.4, "a folded grey relation must break CC"
+    assert r[3]["mi"] > 0.85 * r[1]["mi"], "the fold must not cost much MI"
+    assert r[3]["ssd"] > r[2]["ssd"], "the fold must also break SSD"
+    probe = np.array([[0.0, S5_FOLD, 255.0]])
+    f = _s5_fold(probe)
+    assert f[0, 1] > f[0, 0] and f[0, 1] > f[0, 2], "the fold must turn over"
+
+    fig = plt.figure(figsize=(16.2, 7.6), dpi=150)
+    gs = fig.add_gridspec(2, 5, height_ratios=[1.0, 1.15],
+                          hspace=0.22, wspace=0.16)
+    top = [fig.add_subplot(gs[0, k]) for k in range(5)]
+    bot = [fig.add_subplot(gs[1, k]) for k in range(5)]
+
+    top[0].imshow(base, cmap="gray", vmin=0, vmax=255)
+    top[0].set_title("固定图像 $I_{\\rm f}$（T2 脑 MR）\n"
+                     "来源: Whole Brain Atlas case M 第 $24$ 层", fontsize=9.5)
+    for ax, (letter, desc, im) in zip(top[1:], cases):
+        ax.imshow(im, cmap="gray", vmin=0, vmax=255)
+        ax.set_title("%s %s" % (letter, desc), fontsize=10.5)
+    for ax in top:
+        ax.set_xticks([])
+        ax.set_yticks([])
+
+    ps = [_s5_joint(fixed, im[mask]) for _, _, im in cases]
+    vmax = max(p.max() for p in ps)
+    vmin = max(vmax * 1e-3, 1.0)
+    norm = LogNorm(vmin=vmin, vmax=vmax)
+    cmap = matplotlib.colormaps["magma"].copy()
+    cmap.set_bad("0.93")
+    handle = None
+    for k, (ax, p, read) in enumerate(zip(bot[1:], ps, readings)):
+        handle = ax.imshow(np.ma.masked_where(p <= 0, p), origin="lower",
+                           cmap=cmap, norm=norm, interpolation="nearest",
+                           extent=(0, S5_BINS, 0, S5_BINS), aspect="equal")
+        ax.set_xlabel("移动图 $I_{\\rm m}\\circ T$（bin）", fontsize=9.5)
+        ax.set_xticks([0, 32, 64])
+        ax.tick_params(labelsize=8)
+        if k == 0:
+            ax.set_ylabel("固定图 $I_{\\rm f}$（bin）", fontsize=9.5)
+            ax.set_yticks([0, 32, 64])
+        else:
+            ax.set_yticks([])
+        ax.text(0.03, 0.97,
+                "SSD %.0f\nCC %+.3f\nMI %.3f\nNMI %.3f"
+                % (read["ssd"], read["cc"], read["mi"], read["nmi"]),
+                transform=ax.transAxes, va="top", ha="left", fontsize=8.5,
+                bbox=dict(fc="white", ec="0.65", alpha=0.88, pad=2.5))
+
+    # The bar lives in a slim inset at the left of its own reserved cell, with
+    # its ticks and label on the right.  fig.colorbar(ax=[...]) would instead
+    # shrink only the axes it is given and break the column alignment, and a bar
+    # filling the cell would sit on the first histogram's y label.
+    bot[0].set_axis_off()
+    cb = fig.colorbar(handle, cax=bot[0].inset_axes([0.04, 0.06, 0.11, 0.88]))
+    cb.set_label("样本数（对数色标，四格共用）", fontsize=9.5)
+    cb.ax.tick_params(labelsize=8)
+
+    fig.savefig(OUT / "fig1_5_joint_histogram.png", dpi=150, facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_5_joint_histogram.png")
+    for (letter, desc, _), read in zip(cases, readings):
+        print("  %s %-22s SSD %8.0f  CC %+.3f  MI %.3f  NMI %.3f  H(f) %.3f"
+              % (letter, desc, read["ssd"], read["cc"], read["mi"],
+                 read["nmi"], read["hf"]))
+
+
+def fig_s5_histogram_estimation() -> None:
+    """Section 5, the three implementation bullets: bins, sampling, smoothing.
+
+    Each panel is MI as the moving image slides, at a fixed alignment of the
+    other two knobs, and each legend carries the rms of the curve's second
+    difference -- the jitter that a gradient-based optimiser has to walk on
+    (section 7's "interpolation artefacts make the gradient never vanish").
+    """
+    base, mask = _s5_base()
+    # Symmetric about the true alignment, so that the maximum sits inside the
+    # panel rather than on its edge.
+    deltas = np.arange(-2.0, 2.001, 0.02)
+
+    curves = [
+        ("(a) bin 的划分", "bin 数",
+         [(r"%d bin" % n, _s5_mi_curve(base, mask, deltas, nbins=n))
+          for n in (8, 32, 256)]),
+        ("(b) 采样与分箱", "方式",
+         [("最近邻采样 $+$ 硬分箱",
+           _s5_mi_curve(base, mask, deltas, mode="nn")),
+          ("线性内插 $+$ 硬分箱", _s5_mi_curve(base, mask, deltas)),
+          ("线性内插 $+$ 部分体积分箱",
+           _s5_mi_curve(base, mask, deltas, pv=True))]),
+        ("(c) 直方图平滑", "Parzen 核 $\\sigma$",
+         [(r"$\sigma=%g$ bin" % s,
+           _s5_mi_curve(base, mask, deltas, sigma=s))
+          for s in (0.0, 0.5, 1.0, 2.0)]),
+    ]
+
+    rough = [[_s5_roughness(y) for _, y in group] for _, _, group in curves]
+    peak = [[float(y.max()) for _, y in group] for _, _, group in curves]
+    nn_distinct = len(np.unique(np.round(curves[1][2][0][1], 9)))
+    assert rough[1][0] > 10.0 * rough[1][1], "the NN histogram must staircase"
+    assert rough[1][1] > 1.5 * rough[1][2], "partial volume must beat hard bins"
+    assert nn_distinct < 0.1 * deltas.size, "NN+hard bins must be piecewise flat"
+    assert peak[2][0] > 2.0 * peak[2][3], "smoothing must not keep the peak"
+    assert rough[2][3] < 0.25 * rough[2][0], "smoothing must remove the jitter"
+    assert peak[0][2] > 2.0 * peak[0][0], "8 bins must lose MI against 256"
+    assert rough[0][2] > 3.0 * rough[0][1], "256 bins must jitter against 32"
+
+    fig, axes = plt.subplots(1, 3, figsize=(14.4, 4.3), dpi=150)
+    for ax, (title, xname, group), rr, pp in zip(axes, curves, rough, peak):
+        for (label, y), value in zip(group, rr):
+            ax.plot(deltas, y, lw=1.7, label="%s（粗糙度 %.4f）" % (label, value))
+        ax.axvline(0.0, color="0.35", lw=1.0, ls="--")
+        ax.set_title(title, fontsize=11)
+        ax.set_xlabel("平移量 $\\Delta$（像素）", fontsize=10)
+        ax.set_ylabel("MI（bit）", fontsize=10)
+        ax.grid(alpha=0.3)
+        ax.legend(fontsize=8.2, loc="upper right")
+        ax.text(0.03, 0.95, "峰值 " + " / ".join("%.3f" % v for v in pp),
+                transform=ax.transAxes, fontsize=8.5, color="0.3", va="top")
+
+    fig.tight_layout()
+    fig.savefig(OUT / "fig1_5_histogram_estimation.png", dpi=150,
+                facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_5_histogram_estimation.png")
+    for (title, _, group), rr, pp in zip(curves, rough, peak):
+        for (label, _), value, p in zip(group, rr, pp):
+            print("  %-16s %-26s 峰值 %.4f  粗糙度 %.5f"
+                  % (title, label, p, value))
+    print("  (b) 最近邻那条曲线在 %d 个采样点上只有 %d 个不同取值"
+          % (deltas.size, nn_distinct))
+
+
+def _s5_panel(name: str, top: int = 69, frac: float = 0.5,
+              tol: int = 250) -> Image.Image:
+    """Crop one panel out of a figure the PDF extraction left ragged.
+
+    Each of these three extractions keeps a sliver of the paper's caption text
+    in its FIRST row, followed by a wide white band.  Measured, the panels'
+    content starts at row 69 and ends at row 403-406, and that first row is
+    34-59% ink -- more than several real image rows -- so it has to be dropped
+    by position rather than by an ink threshold.  The other three edges are
+    found by ink.
+    """
+    im = Image.open(SRC4 / name).convert("RGB")
+    im = im.crop((0, top, im.width, im.height))
+    a = np.asarray(im.convert("L"), float)
+    rows = np.where((a < tol).mean(1) > frac)[0]
+    cols = np.where((a < tol).mean(0) > frac)[0]
+    return im.crop((cols[0], rows[0], cols[-1] + 1, rows[-1] + 1))
+
+
+def fig_s5_intensity_change() -> None:
+    """Pre-contrast, post-contrast and their difference: 1999 Rueckert figure 6.
+
+    Section 5's example of "the grey relation itself changes": the uptake makes
+    corresponding voxels differ, so SSD and CC have nothing to stand on.
+    """
+    panels = [_s5_panel(f) for f in (
+        "fig_06a_pre_contrast.png", "fig_06b_post_contrast.png",
+        "fig_06c_difference_no_registration.png")]
+    GAP, S = 14, 3
+    out = _hstack(panels, gap=GAP)
+    out = out.resize((out.width * S, out.height * S), Image.LANCZOS)
+    for k, s in enumerate(("(a)", "(b)", "(c)")):
+        _letter(out, s, xy=(k * (panels[0].width + GAP) * S + 12, 8))
+    out.save(OUT / "fig1_5_intensity_change.png")
+    print("wrote fig1_5_intensity_change.png %s" % (out.size,))
+
+
 FIGURES = {
     "1_registration_concept": fig_registration_concept,
     "1_registration_categories": fig_registration_categories,
+    "2_framework": fig_s2_framework,
     "2_mapping_direction": fig_mapping_direction,
     "3_interpolation_methods": fig_interpolation_methods,
     "3_interpolation_comparison": fig_interpolation_comparison,
@@ -2926,6 +3407,9 @@ FIGURES = {
     "4_tps_vs_ffd": fig_tps_vs_ffd,
     "4_before_registration": fig_s4_before_registration,
     "4_registration_progression": fig_s4_registration_progression,
+    "5_joint_histogram": fig_s5_joint_histogram,
+    "5_histogram_estimation": fig_s5_histogram_estimation,
+    "5_intensity_change": fig_s5_intensity_change,
 }
 
 

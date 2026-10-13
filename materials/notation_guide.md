@@ -633,7 +633,7 @@ $$
 | $S_{\mathrm{MSID}}$ | 均方差度量 | $\mathcal S_{\mathrm{SSD}}$ | 换名 | 与本文件代码实现 (均方) 一致 |
 | $S_{\mathrm{CC}}$ | 相关系数度量 | $\mathcal S_{\mathrm{CC}}$ | 换名 | 该文的 $a,b$ 在此是**求和哑标**, 而行 $127$ 的 $a,b$ 是灰度仿射关系 $I_1\approx bI_2+a$ 的系数: 三行内两义 |
 | $\overline{I}_r,\overline{I}_{T,f}$ | 平均灰度 | $\overline{I}$ | 换名 | |
-| $\mathrm{MI},\mathrm{NMI},H,p(r,f)$ | 互信息 / 归一化互信息 / 熵 / 概率分布 | $\mathrm{MI},\mathrm{NMI},H,p$ | = | |
+| $\mathrm{MI},\mathrm{NMI},H,p(r,f)$ | 互信息 / 归一化互信息 / 熵 / 概率分布 | $\mathrm{MI},\mathrm{NMI},H,p(f,m)$ | =, 但**哑标换名** | 前三个符号对应; $p$ 的哑标必须换 —— 该文的 $r$ 是 reference 图、$f$ 是 floating 图, 而本文件的 $f$ 是**固定**图, 若原样照抄, 同一个 $f$ 在正文里会指两幅不同的图 (与行 $628$ 同一个陷阱) |
 | $S_{\mathrm{GD}},A_d,s$ | 梯度差度量 / 梯度差方差 / 尺度因子 | 无 | 仅该论文 | |
 | $S_{\mathrm{NV}},\theta_x,e,\varepsilon$ | 法向量相似度 / 夹角 / 余弦指数 / 正则常数 | 无 | 仅该论文 | 该文的 $\varepsilon$ 在此**不是**停止阈值 |
 | $\phi(\mathrm x),g,h_d,H_d,o_d$ | 局部相位 / 带通滤波 / 奇对称滤波 / 频域形式 / 局部朝向 | 无 | 仅该论文 | **该文的 $\phi$ 在 §3.2.3 是局部相位**, 与 §3.2.2 的控制点 $\phi$ 同字母两义 |
