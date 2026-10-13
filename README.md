@@ -47,12 +47,14 @@
 │   └── index.html / viewer.html             # edtrace 查看器外壳
 └── deck/                  # HTML 幻灯片: 讲概念 + 交互演示
     ├── ppt/                                 # 本汇报的 HTML 幻灯片 (汇报本体，在这里撰写)
-    │   ├── index.html                       # $6$ 页: 封面 + 目录 + §$1$ 的四页
+    │   ├── index.html                       # $10$ 页: 封面 + 目录 + §$1$ 四页 + §$2$ 四页
     │   ├── style.css                        # 本汇报的版式 (已与模板各自独立)
-    │   ├── assets/img/                      # 本 deck 用到的全部插图 ($36$ 张, 见 §$2.3$)
+    │   ├── assets/img/                      # 本 deck 用到的全部插图 ($37$ 张, 见 §$2.3$)
     │   ├── assets/zmic_lab.png              # 右上角图案 (纯白底 + 每页右上角 Logo)
     │   ├── assets/cover/                    # 封面图形: mark.jpg (复旦+ZMIC 标识条) + campus-1..4.jpg
-    │   └── code/make_fig_displacement.py    # 生成 assets/img/fig1_1_ffd_displacement.png
+    │   └── code/                            # deck 专用出图脚本 (docs/ 一个文件都不改)
+    │       ├── make_fig_displacement.py     # 生成 assets/img/fig1_1_ffd_displacement.png
+    │       └── make_fig_mapping_rows.py     # 生成 assets/img/fig1_2_mapping_direction_rows.png
     ├── html_template/                       # 学术汇报模板 (样式来源，非本汇报内容; 已冻结)
     │   ├── assets/zmic_lab.png              # 右上角图案 (纯白底 + 每页右上角 Logo)
     │   └── assets/cover/                    # 封面图形: mark.jpg (复旦+ZMIC 标识条) + campus-1..4.jpg
@@ -197,22 +199,46 @@ lectures\.venv\Scripts\python.exe docs\make_fig1.py     # 重写 docs/img/fig1_*
 
 ### 2.3 HTML deck 的页面规划 (`deck/ppt/`)
 
-目前 $6$ 页，覆盖第一章 §$1$ (配准问题与术语):
+目前 $10$ 页，覆盖第一章 §$1$ (配准问题与术语) 与 §$2$ (配准框架):
 
 | 页 | 内容 | 配图 |
 |---|---|---|
 | $1$ | 封面: 居中主标题「图像配准与自由形变」$+$ 三名人名占位符 | 标识条、四张校园照片 |
-| $2$ | 目录: 三部分各一栏，第一部分列出 $8$ 节且高亮第 $1$ 节 | — |
+| $2$ | 目录: 三部分各一栏，第一部分列出 $8$ 节 | — |
 | $3$ | §$1$ 什么是图像配准 | `fig1_1_registration_concept.png` |
 | $4$ | §$1$ 术语与位移场 | `fig1_1_ffd_displacement.png` (自绘, 见下) |
 | $5$ | §$1$ 按图像来源分三类 | `fig1_1_registration_categories.png` |
 | $6$ | §$1$ 维数与本节要点 | — |
+| $7$ | §$2$ 配准框架的五个组件 | `fig1_2_registration_framework.png` |
+| $8$ | §$2$ 目标函数与迭代 | — ($2$ 条行间公式) |
+| $9$ | §$2$ 按相似性算的三条路线 | — |
+| $10$ | §$2$ 正向映射与反向映射 $+$ 本节要点 | `fig1_2_mapping_direction_rows.png` (裁行派生, 见下) |
 
 目录上第一部分的 $8$ 个小节是实写的，第二、三部分的小节、以及三部分的讲述人都是占位符 (`xxx`)；   
-封面也不设指导老师一行，只在标题下留三名人名. 第 $2$、$5$、$6$ 页用 `.build-step` 逐条揭示 (按 `→`). 
+封面也不设指导老师一行，只在标题下留三名人名. 第 $2$、$5$、$6$、$7$、$9$、$10$ 页用 `.build-step` 逐条揭示 (按 `→`).   
+目录里「第几节」的高亮**跟着当前页走**: 第 $3$–$10$ 页各带 `data-section="<小节号>"`，   
+`index.html` 末尾那段脚本在活动页变化时把 `.is-current` 移到对应行 (封面与目录本身不带小节号，于是翻回目录时   
+高亮停在上一次讲到的节). 这段逻辑写在 `index.html` 里而不是共享的 `assets/runtime.js` 里 —— 后者与模板同源，不动它. 
 
-`deck/ppt/assets/img/` 里放本 deck 用到的**全部**插图 ($36$ 张 $= $ `docs/img/` 的 $35$ 张 $+$ 下面这张自绘)，   
-于是 `deck/ppt/` 是一个自包含目录；`docs/img/` 仍是那些图的唯一真相源 (复制时逐个校验过 SHA256 一致). 
+§$2$ 这四页有三处是被版式逼出来的决定:
+
+- **第 $7$ 页的图必须整行宽.** 那张流程图 $1890\times648$ (比例 $2.92$)，放进 $660$ px 的栏里会缩到 $0.35$ 倍、   
+  框内 $14$ pt 的字只剩 $12$ px. 整行宽 ($1728$ px) 时它是 $592$ px 高、字约 $27$ px，比正文还大，   
+  所以它不用 `.fig-wide` 的 $52$vh (那个值会把它压到 $561$ px)，而是自带 `.fig-framework{max-height:56vh}$.
+- **第 $8$ 页是两条公式带.** 上带 $J(\Phi)=\mathcal M+\lambda\mathcal R$ 配 $\mathcal M$ / $\mathcal R$ / $\lambda$ 三张卡   
+  与一条「只有 $\mathcal M$ 时…」的警示，下带迭代格式 $\Phi_{t+1}=\Phi_t+\alpha_t\mathbf g_t(\Phi_t)$ 与收敛条件.   
+  符号与用词一律按 `materials/notation_guide.md`: $J(\Phi)$ 是**目标函数**，$\mathcal M$ 是**匹配准则**，$\varepsilon$ 是停止阈值. 
+- **第 $10$ 页的图是裁行派生的.** 文档那张图上下两排之间有一条 $179$ px 的纯白带，占全图高的 $15\%$；   
+  这一页是高度受限的，那条白带不抽掉，图内文字只剩约 $15$ px. 抽掉后 $1399\times997$ (比例 $1.40$)，   
+  在同一块地方能到约 $18$ px. 见下面的 `make_fig_mapping_rows.py`.
+
+`deck/ppt/assets/img/` 里放本 deck 用到的**全部**插图 ($37$ 张 $=$ `docs/img/` 的 $35$ 张 $+$ $2$ 张 deck 专用图)，   
+于是 `deck/ppt/` 是一个自包含目录. `docs/img/` 仍是那 $35$ 张的唯一真相源，复制时逐张校验过 SHA256，   
+但其中 **$6$ 张后来为投影手工裁过白边** (`fig1_2_mapping_direction`、`fig1_4_affine_table`、`fig1_4_ffd_folding`、   
+`fig1_4_rotation_crop`、`fig1_4_tps_warp`、`fig1_5_joint_histogram`): 这 $6$ 张以 `deck/ppt/` 里的裁后版本为准，   
+其余 $29$ 张仍与 `docs/img/` 逐字节一致 (实测 $29/35$). 裁的是白边，图形内容一像素未动 ——   
+`fig1_2_mapping_direction` 那份实测与 `docs/img/` 的对应区域**逐像素相同** ($dy=19,\ dx=100$). 
+
 
 `fig1_1_ffd_displacement.png` 是**本 deck 专用**的图，不在 `docs/img/` 里 —— 它服务于讲台，不服务于文档.   
 由 `deck/ppt/code/make_fig_displacement.py` 生成:
@@ -231,7 +257,7 @@ lectures\.venv\Scripts\python.exe deck\ppt\code\make_fig_displacement.py
 后者是唯一能抓住"反解写成了镜像或换错了坐标系"的检查 —— 镜像的反解同样能解开它自己的方程，   
 却会把这个乘积变成 $-1$；两条断言都在写文件之前跑，失败就不出图. 
 
-图上的字号是**按投影定的**，不是按印刷定的: 该图在页面上只占约 $657\times570$ 像素 (原生 $2108\times1828$，缩放 $0.31$)，   
+图上的字号是**按投影定的**，不是按印刷定的: 该图在页面上占 $816\times708$ 像素 (原生 $2108\times1828$，缩放 $0.39$)，   
 所以面板标题取 $15$ pt、刻度取 $11$ pt，刻度只标 $0/200/400/600$. 早先按印刷尺寸取 $9.5/7.5$ pt 的那一版，   
 观众看到的是约 $9$ 像素高的字 —— 而幻灯片正文是 $24$ 像素，等于图注白印. 
 
@@ -241,6 +267,20 @@ lectures\.venv\Scripts\python.exe deck\ppt\code\make_fig_displacement.py
 > 但**取场的位置**有关: 这一点是实测钉住的 (按窗口坐标解释时 $|\Delta|$ 均值 $1.7$ 像素，按数组坐标解释时 $63.8$ 像素).   
 > 三是 $2$ 行 $5$ 格的排版本身有约束: 上图标题的字号受下排标题高度的限制，   
 > 下排标题又必须避开上排的 $x$ 刻度标签，于是行间距 $0.72$ 英寸是这两条的下界，不是随手取的数. 
+
+`fig1_2_mapping_direction_rows.png` 同样只是为讲台服务的: 它把文档那张图的上下两排之间那条 $179$ px 纯白带抽掉、   
+再把两排叠起来，其余每一像素照抄 ($1399\times1181 \to 1399\times997$):
+
+```powershell
+lectures\.venv\Scripts\python.exe deck\ppt\code\make_fig_mapping_rows.py
+```
+
+**为什么非裁不可**: 第 $10$ 页左栏是 $1228\times860$，原图比例 $1.18$ 于是被高度卡住，缩放只到 $0.72$、   
+图内文字约 $15$ px；抽掉那条白带后比例变 $1.40$，同一块地方能到 $0.86$、文字约 $18$ px   
+(与第 $4$ 页那个 $16$ px 的面板标题同档). 脚本**不写死行号**: 它按"哪一行完全没有墨"找出墨带，   
+取其中最宽的空带当两排的分界，并要求这条空带至少 $100$ px、且比第二宽的空带宽 $1.5$ 倍以上，   
+否则直接报错不出图 —— 这样被重新裁过或重画过的输入不会静默地切错位置.   
+输入用的是 `deck/ppt/assets/img/` 里那份手工裁过白边的副本，不是 `docs/img/` 的原件. 
 
 
 
@@ -485,14 +525,20 @@ $x$ 沿列索引方向 (向右), $y=H-\text{row}$ (向上), 原点在图像左�
 
 | 不变量 | 实测 | 说明 |
 |---|---|---|
-| 页码 | 第 $1$–$6$ 页分别是 `1/6`…`6/6` | `runtime.js` 的 `go()` 只更新 `document.querySelector('.slide-number')`，即**全页第一个**；所以页脚必须是 `.deck` 里唯一一个、且在所有 `.slide` 之外. 模板那份把页脚写在某一页里，于是除那一页外都没有页码，而那一页的号码又跟着当前页走. |
+| 页码 | 第 $1$–$10$ 页分别是 `1/10`…`10/10` | `runtime.js` 的 `go()` 只更新 `document.querySelector('.slide-number')`，即**全页第一个**；所以页脚必须是 `.deck` 里唯一一个、且在所有 `.slide` 之外. 模板那份把页脚写在某一页里，于是除那一页外都没有页码，而那一页的号码又跟着当前页走. |
 | 行间公式居中 | 偏移 $0.0$ 像素 | `mjx-container[display="true"]` 撑满父容器，居中由它自己的 `text-align:center` 完成 (`chtml.displayAlign='center'`)，所以父容器多宽都不影响. |
-| 内容越界 | $0$ 处 | `.slide` 是 `overflow:hidden`，越界的内容会被**静静裁掉**而不报错，所以这一条必须显式量，不能靠眼睛. |
+| 内容越界 | $10$ 页各 $0$ 处 | `.slide` 是 `overflow:hidden`，越界的内容会被**静静裁掉**而不报错，所以这一条必须显式量，不能靠眼睛. |
 
-同一套探针还确认了两件事: 六页的 `window.onerror` 全为 $0$，`mjx-merror` 全为 $0$.
+同一套探针还确认了三件事: 十页的 `window.onerror` 全为 $0$，`.deck` 里的 `mjx-container` 共 $45$ 个   
+(其中行间 $2$ 个)、`mjx-merror` 全为 $0$，且没有一处未渲染的 `$...\cmd$` 残留在正文里. 
 
-> 一处容易误判的地方: `.overview` 的缩略图是 `.slide` 元素**克隆**出来的，
-> 所以 `document.querySelectorAll('.slide').length` 是 $12$ 而不是 $6$ —— 统计真实页数要用 `.deck > .slide`.
-> 早先有一次在缩略图里量到 `mjx-merror`，误以为是正文公式出错；实际上正文那 $6$ 页始终是 $0$.
+> 两处容易踩的地方. 一是 `.overview` 的缩略图是 `.slide` 元素**克隆**出来的 (加载时就建好，不等 `O` 键)，   
+> 所以 `document.querySelectorAll('.slide').length` 是 $20$ 而不是 $10$，`mjx-container` 也是 $90$ 而不是 $45$ ——   
+> 统计真实页数要用 `.deck > .slide`，统计正文公式要限定在 `.deck` 里. 早先有一次在缩略图里量到 `mjx-merror`，   
+> 误以为是正文公式出错；实际上正文那几页始终是 $0$.   
+> 二是**同优先级的 `!important` 是谁在后面谁赢**: `style.css` 末尾那条 `.slide mjx-container{font-size:24px !important}`   
+> 给正文行内公式定了字号，而它与 `.eq-display mjx-container` 的优先级相同 ($0,1,1$)、位置又更靠后，   
+> 于是第 $8$ 页那两条行间公式实际出来是 $24$ px、容器只有 $30$ px 高 —— 不是写错了值，是被后面那条盖掉了.   
+> 修法是给选择器加一层 `.slide` ($0,2,1$). 
 
 

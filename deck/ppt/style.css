@@ -241,6 +241,135 @@
 }
 
 /* ============================================================
+   CONTENT PAGES §2
+   ============================================================ */
+
+/* --- P7: the framework diagram + its five components ------------
+   The diagram is 1890x648 (ratio 2.92), so it is the one figure here that
+   wants the full row width: at 1728 px it is 592 px tall and its 14 pt box
+   titles land at ~27 px, larger than the 24 px body text. It therefore gets
+   its own class instead of .fig-wide, whose 52vh would clamp it to 561 px and
+   throw away 30 px of a row that is not tight to begin with.
+   56vh is only a backstop for a window shorter than the 1920x1080 canvas. */
+.fig-framework {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 56vh;
+}
+
+/* Five cards in one row, matching the figure's six boxes: ① uses two of them.
+   The order is the document's ①-⑤, not the figure's layout, so the numbering
+   is what ties the two together. */
+.comp-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+.comp {
+  border-top: 2px solid var(--accent);
+  padding-top: 10px;
+}
+.comp-no {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+}
+.comp h4 { font-size: 23px; margin: 8px 0 4px; }
+.comp p { font-size: 20px; line-height: 1.45; }
+
+/* --- P8: two equation bands ------------------------------------- */
+.band-label {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+/* Display math: MathJax's chtml.displayAlign:'center' centres the container,
+   so nothing here needs to do it. The font size is set per block because this
+   page's two formulas *are* the content.
+   The selector carries .slide on purpose: the file ends with
+   `.slide mjx-container { font-size: 24px !important; }` for inline math, which
+   has the same specificity as a bare `.eq-display mjx-container` and comes
+   later, so the bare form silently loses (measured: display math came out at
+   24 px, the container only 30 px tall). */
+.eq-display { margin: 8px 0 6px; }
+.slide .eq-display mjx-container { font-size: 36px !important; }
+
+/* Three cards in one row: M / R / lambda of the objective function. */
+.three-up {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.three-up .card p { font-size: 22px; }
+
+/* --- P9: the three routes --------------------------------------- */
+.route-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+.route {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px;
+  background: var(--surface-2);
+  border-left: 4px solid var(--accent);
+}
+.route h4 { font-size: 28px; margin: 0 0 12px; }
+.route p { font-size: 23px; }
+.route .route-en {
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+/* Pinned to the bottom, so the three cards' cost lines sit on one line even
+   though the hybrid card has none. */
+.route-cost {
+  margin: auto 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 21px !important;
+  color: var(--text-2);
+}
+
+/* --- P10: the two-row mapping figure + the key points ------------
+   The figure is 1399x997 (ratio 1.40) after code/make_fig_mapping_rows.py
+   removes the blank band between its two rows. Against the 1228x860 this
+   column can offer, that scales to ~0.86 and puts the in-figure text at
+   ~18 px -- against ~15 px for the untrimmed figure, whose ratio is 1.18 and
+   which is therefore capped by the height.
+   76vh is the backstop: measured on the 1920x1080 canvas the figure is 821 px
+   tall (76.0vh), which leaves the section heading above it and nothing below. */
+.fig-rows {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 76vh;
+}
+.split-map {
+  grid-template-columns: minmax(0, 1fr) 470px;
+  align-items: center;
+}
+.key-col {
+  border-top: 2px solid var(--accent);
+  padding-top: 16px;
+}
+.key-col h4 { font-size: 26px; margin: 0 0 10px; }
+.key-col .point-list li { font-size: 22px; line-height: 1.45; }
+.key-col .bottom-note { margin-top: 16px; }
+
+/* ============================================================
    PAGE 2 — TABLE OF CONTENTS
    ============================================================ */
 .toc {

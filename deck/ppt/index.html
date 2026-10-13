@@ -97,8 +97,10 @@ MathJax = {
        PAGE 3 — 1.1 配准是什么
        docs/ch1_registration_basics.md §1 第 1-3 段 + fig1_1_registration_concept.png
        (图 1880x780, 比例 2.41, 适合整行宽幅)
+       data-section 是第一部分的小节号, 只给目录页高亮用 (见文件末尾的脚本);
+       封面与目录本身不带, 这样翻到目录时高亮停在上一次讲到的节.
   ============================================================ -->
-  <section class="slide" data-title="配准概念">
+  <section class="slide" data-title="配准概念" data-section="1">
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">1.1 Concept</p>
     <h2 class="h2">什么是图像配准</h2>
@@ -117,7 +119,7 @@ MathJax = {
        docs/ch1_registration_basics.md §1 第 4-8 段
        配图由 deck/ppt/code/make_fig_displacement.py 生成 (deck 专用, 不在 docs/img 里)
   ============================================================ -->
-  <section class="slide" data-title="术语与位移场">
+  <section class="slide" data-title="术语与位移场" data-section="1">
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">1.2 Terminology</p>
     <h2 class="h2">术语与位移场</h2>
@@ -153,7 +155,7 @@ MathJax = {
        docs/ch1_registration_basics.md §1 第 9-11 段 + fig1_1_registration_categories.png
        (图 1264x1360, 比例 0.93, 竖图占左栏)
   ============================================================ -->
-  <section class="slide" data-title="三类配准">
+  <section class="slide" data-title="三类配准" data-section="1">
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">1.3 Categories</p>
     <h2 class="h2">按图像来源分三类</h2>
@@ -199,7 +201,7 @@ MathJax = {
        PAGE 6 — 1.4 维数与本节要点
        docs/ch1_registration_basics.md §1 第 12-13 段 + 本节小结
   ============================================================ -->
-  <section class="slide" data-title="维数与要点">
+  <section class="slide" data-title="维数与要点" data-section="1">
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">1.4 Dimensions</p>
     <h2 class="h2">维数与本节要点</h2>
@@ -238,12 +240,166 @@ MathJax = {
   </section>
 
   <!-- ============================================================
+       PAGE 7 — 2.1 配准框架的五个组件
+       docs/ch1_registration_basics.md §2 第 1 段 + fig1_2_registration_framework.png
+       (图 1890x648, 比例 2.92; 框内标题 14 pt @150dpi, 全行宽显示时约 27 px,
+        比正文的 24 px 还大, 所以这张图不需要任何放大处理.)
+       底下五张卡片就是图里的六个框: ① 占固定图像与浮动图像两个框.
+  ============================================================ -->
+  <section class="slide" data-title="配准框架" data-section="2">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">2.1 Components</p>
+    <h2 class="h2">配准框架的五个组件</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-framework" src="assets/img/fig1_2_registration_framework.png"
+           alt="配准的迭代闭环: 固定图像与浮动图像、图像建模(内插)、坐标变换、代价函数与优化">
+    </figure>
+    <div class="comp-row mt-s">
+      <div class="comp build-step" data-build="1">
+        <div class="comp-no">①</div>
+        <h4>两幅灰度图像</h4>
+        <p class="mb-0">固定图像与浮动图像; 图中占两个框.</p>
+      </div>
+      <div class="comp build-step" data-build="2">
+        <div class="comp-no">②</div>
+        <h4>内插</h4>
+        <p class="mb-0">由离散格点图像建立空间连续的灰度模型.</p>
+      </div>
+      <div class="comp build-step" data-build="3">
+        <div class="comp-no">③</div>
+        <h4>空间变换模型</h4>
+        <p class="mb-0">待求的 $T_\Phi$，其中 $\Phi$ 是它的参数.</p>
+      </div>
+      <div class="comp build-step" data-build="4">
+        <div class="comp-no">④</div>
+        <h4>相似度度量</h4>
+        <p class="mb-0">作为目标函数的一项，也可再含正则项; 即图中的「代价函数 $\mathcal M$」.</p>
+      </div>
+      <div class="comp build-step" data-build="5">
+        <div class="comp-no">⑤</div>
+        <h4>优化方法</h4>
+        <p class="mb-0">搜索使目标函数最小的参数，其中还可含平滑位移场的正则化步骤.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 8 — 2.2 目标函数与迭代
+       docs/ch1_registration_basics.md §2 第 2-3 段, 两条公式带.
+       符号一律按 materials/notation_guide.md: J(Phi) 是目标函数,
+       M 是匹配准则, R 是正则项, lambda 是权重, alpha_t 步长, g_t 搜索方向,
+       varepsilon 停止阈值; 词的采用式是「目标函数」, 不写「代价函数」.
+  ============================================================ -->
+  <section class="slide" data-title="目标函数与迭代" data-section="2">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">2.2 Objective</p>
+    <h2 class="h2">目标函数与迭代</h2>
+    <div class="eq-band mt-m">
+      <p class="band-label">目标函数</p>
+      <div class="eq-display">$$J(\Phi) = \mathcal M\big(I_{\mathrm f},\, I_{\mathrm m}\circ T_\Phi\big)
+        + \lambda\,\mathcal R(T_\Phi)$$</div>
+      <div class="three-up mt-s">
+        <div class="card card-accent card-tight">
+          <h4>$\mathcal M$ 匹配准则</h4>
+          <p class="mb-0">越小说明两幅图像越像. 距离型准则直接进入目标函数;
+            相似度型 (如互信息) 取负号后进入.</p>
+        </div>
+        <div class="card card-accent card-tight">
+          <h4>$\mathcal R$ 正则项</h4>
+          <p class="mb-0">越小说明形变越合理.</p>
+        </div>
+        <div class="card card-accent card-tight">
+          <h4>$\lambda$ 权重</h4>
+          <p class="mb-0">正则项的权重，调节两项的相对大小.</p>
+        </div>
+      </div>
+      <div class="card card-warn mt-s">
+        <p>只有 $\mathcal M$ 时，高自由度的变换可以靠剧烈扭曲把任何两幅图凑得很像，
+          得到的位移场没有解剖意义.</p>
+      </div>
+    </div>
+    <div class="eq-band mt-l">
+      <p class="band-label">迭代求解</p>
+      <div class="eq-display">$$\Phi_{t+1} = \Phi_t + \alpha_t\,\mathbf g_t(\Phi_t)$$</div>
+      <p class="mb-0">$t$ 是迭代序号，$\alpha_t$ 是步长，$\mathbf g_t$ 是搜索方向
+        (最简单取负梯度 $-\nabla_\Phi J$); 迭代从初始参数 $\Phi_0$ 出发，
+        直到满足收敛条件 (例如 $\lVert\nabla_\Phi J\rVert<\varepsilon$) 或达到迭代上限.
+        <span class="dim">细节见第 $7$ 节.</span></p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 9 — 2.3 按相似性怎么算的三条路线
+       docs/ch1_registration_basics.md §2 第 4 段, 无配图.
+       文档只给了「代价」的定性说法, 没有这三条路线的目标函数写法,
+       因此本页不写公式 —— 补公式等于自己造式子.
+  ============================================================ -->
+  <section class="slide" data-title="三条技术路线" data-section="2">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">2.3 Approaches</p>
+    <h2 class="h2">按相似性算的三条路线</h2>
+    <p class="lede mt-s">按相似性怎么算，配准分成三条路线.</p>
+    <div class="route-row mt-m">
+      <div class="route build-step" data-build="1">
+        <h4>基于灰度 <span class="route-en">iconic</span></h4>
+        <p>直接比较两幅图像的灰度，全自动，不需要提取特征.</p>
+        <p class="route-cost">代价: 计算量大.</p>
+      </div>
+      <div class="route build-step" data-build="2">
+        <h4>基于特征或地标 <span class="route-en">geometric</span></h4>
+        <p>先在两幅图中找出对应点或对应结构，只对这些对应点求误差.</p>
+        <p class="route-cost">收益: 快而稳. 代价: 需要可靠的检测算法或人工选点.</p>
+      </div>
+      <div class="route build-step" data-build="3">
+        <h4>混合 <span class="route-en">hybrid</span></h4>
+        <p>两者同时进入目标函数，例如灰度相似度加上一组地标弹簧.</p>
+      </div>
+    </div>
+    <p class="bottom-note mt-l">三条路线的差别只在 $\mathcal M$ 怎么算:
+      基于灰度直接用第 $5$ 节的相似度度量，基于地标用对应点之间的误差，混合则把两项相加.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 10 — 2.4 正向映射与反向映射 + 本节要点
+       docs/ch1_registration_basics.md §2 第 5-6 段 + fig1_2_mapping_direction_rows.png
+       图由 deck/ppt/code/make_fig_mapping_rows.py 生成: 把文档那张图的两排之间的
+       空白带 (180 px) 抽掉再叠起来, 否则这张图的宽比只有 1.18, 高度被卡住后
+       图内文字只剩约 15 px; 裁行后是 1399x997 (比例 1.40), 图内文字约 18 px.
+       本页不写图注: 图自己带着四段注解, 而右边那三条要点把结论说完了.
+  ============================================================ -->
+  <section class="slide" data-title="映射方向" data-section="2">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">2.4 Mapping</p>
+    <h2 class="h2">正向映射与反向映射</h2>
+    <div class="split split-map mt-s">
+      <figure class="fig-block">
+        <img class="fig-rows" src="assets/img/fig1_2_mapping_direction_rows.png"
+             alt="上排正向映射: 输入像素的落点会重叠, 也会留下空洞; 下排反向映射: 每个输出格恰好被赋值一次">
+      </figure>
+      <div class="key-col">
+        <h4>本节要点</h4>
+        <ul class="point-list">
+          <li class="build-step" data-build="1">配准框架由五个组件构成: 两幅灰度图像、内插、
+            空间变换模型、相似度度量、优化方法.</li>
+          <li class="build-step" data-build="2">写成目标函数 $J(\Phi)=\mathcal M+\lambda\mathcal R$
+            后，由优化方法迭代地最小化; 按相似性怎么算分三条路线.</li>
+          <li class="build-step" data-build="3">变换的实现有正向与反向两种;
+            本汇报一律采用反向映射.</li>
+        </ul>
+        <p class="bottom-note">反向映射让每个输出格恰好被赋值一次，代价是采样位置可能落在
+          浮动图像之外，需要一套越界处理规则.
+          <span class="dim">越界处理见第 $3$ 节.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
        单一页脚: 放在 .deck 里、所有 .slide 之外.
        runtime.js 的 go() 只更新 document.querySelector('.slide-number'),
        也就是全页第一个 —— 若把页脚放进某一页, 其余页就再也没有页码了.
   ============================================================ -->
   <div class="deck-footer">
-    <span class="slide-number" data-current="1" data-total="6"></span>
+    <span class="slide-number" data-current="1" data-total="10"></span>
   </div>
 
 </div>
@@ -277,10 +433,32 @@ MathJax = {
     return document.querySelector('.slide.is-active');
   }
 
+  // --- 目录高亮跟随当前页 -------------------------------------------
+  // 第 3 页起每页带 data-section="<小节号>"; 目录第一栏的第 n 行就是第 n 节.
+  // 只在活动页真的带 data-section 时才改, 于是封面与目录本身会保留上一次的
+  // 高亮 —— 翻回目录时看到的正是刚讲完的那一节, 而不是空着.
+  // 只取 .deck 里的第一份 .toc-list: runtime.js 的 O 键总览会在 body 下
+  // 克隆一份 .slide, 那些克隆里也有 .toc-list, 不限定就会索引错位.
+  var tocSections = document.querySelector('.deck .toc-list');
+  function syncTocSection() {
+    if (!tocSections) { return; }
+    var slide = activeSlideEl();
+    if (!slide) { return; }
+    var n = parseInt(slide.getAttribute('data-section') || '', 10);
+    if (!(n >= 1) || n > tocSections.children.length) { return; }
+    var row = tocSections.children[n - 1];
+    if (row.classList.contains('is-current')) { return; }
+    for (var i = 0; i < tocSections.children.length; i++) {
+      tocSections.children[i].classList.remove('is-current');
+    }
+    row.classList.add('is-current');
+  }
+
   function syncToActiveSlide() {
     var slide = activeSlideEl();
     if (!hasBuild(slide)) { resetBuild(null); }
     else if (activeSlide !== slide) { resetBuild(slide); }
+    syncTocSection();
   }
 
   document.addEventListener('keydown', function(e) {
