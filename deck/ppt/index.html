@@ -1204,12 +1204,298 @@ MathJax = {
   </section>
 
   <!-- ============================================================
+       PAGE 37 — 5.1 概览: 两族度量
+       docs/ch1_registration_basics.md §5 第 1-2 段 (两族四个度量的总纲).
+       逐条揭示: 先同模态那族, 再只要求类别对应那族, 最后是四者进入目标函数的方式.
+  ============================================================ -->
+  <section class="slide" data-title="相似度度量概览" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.1 Overview</p>
+    <h2 class="h2">相似度度量: 四把尺子</h2>
+    <p class="lede mt-s">第 $2$ 节的匹配准则 $\mathcal M$ 到这里才落成能算的量.
+      常用的度量分两族，区别不在精度，而在<b>它假设两幅图之间有怎样的灰度关系</b>.</p>
+    <div class="fam-pair mt-s">
+      <div class="card build-step" data-build="1">
+        <h4>① 灰度相等族 <span class="en-term">same intensity</span></h4>
+        <ul class="fam-list">
+          <li><b>灰度平方差之和</b> (SSD): 假设对应点的灰度相同</li>
+          <li><b>相关系数</b> (CC): 假设两幅图的灰度成仿射关系</li>
+        </ul>
+        <p class="dim mb-0">同模态、同序列、增益不同 —— 灰度本身可比.</p>
+      </div>
+      <div class="card build-step" data-build="2">
+        <h4>② 灰度类别对应族 <span class="en-term">class correspondence</span></h4>
+        <ul class="fam-list">
+          <li><b>互信息</b> (MI): 只要求灰度类别对应，不比灰度值</li>
+          <li><b>归一化互信息</b> (NMI): MI 按重叠区归一化，重叠区会变时更稳</li>
+        </ul>
+        <p class="dim mb-0">多模态、增强前后 —— 灰度关系未知.</p>
+      </div>
+    </div>
+    <ul class="fam-count mt-s">
+      <li class="build-step" data-build="3"><b>①</b> $\mathcal S_{\mathrm{SSD}}$</li>
+      <li class="build-step" data-build="3"><b>②</b> $\mathcal S_{\mathrm{CC}}$</li>
+      <li class="build-step" data-build="3"><b>③</b> $\mathrm{MI}$</li>
+      <li class="build-step" data-build="3"><b>④</b> $\mathrm{NMI}$</li>
+    </ul>
+    <p class="bottom-note build-step" data-build="3">四者进目标函数的方式不同: SSD 本身是距离 (越小越好)，
+      而 CC、MI、NMI 都是相似度 (越大越好)，所以后三者在 $\mathcal M$ 里要取负号 —— 这正是第 $2$ 节
+      "相似度取负号" 那句的来历.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 38 — 5.2 SSD
+       docs/ch1_registration_basics.md §5 ①.
+  ============================================================ -->
+  <section class="slide" data-title="SSD" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.2 SSD</p>
+    <h2 class="h2">灰度平方差之和</h2>
+    <p class="lede mt-s">把两幅图在重叠区内对应点的灰度差平方加起来，再按像素数归一化.
+      它假设<b>对应点的灰度相同</b>.</p>
+    <div class="eq-display eq-lg mt-s">$$\mathcal S_{\mathrm{SSD}}\big(I_{\mathrm f},I_{\mathrm m}\circ T\big)
+      =\frac{1}{|\Omega_{\mathbb Z}|}\sum_{\mathbf i\in\Omega_{\mathbb Z}}
+      \big(I_{\mathrm f}(\mathbf i)-I_{\mathrm m}(T(\mathbf i))\big)^2$$</div>
+    <div class="note-pair">
+      <div class="card">
+        <h4>为什么是平方</h4>
+        <p class="mb-0">正负差一视同仁，大偏差罚得更重; 最小值 $0$ 只在逐点相等时取到，
+          于是它本身就是距离.</p>
+      </div>
+      <div class="card card-warn">
+        <h4>什么时候失效</h4>
+        <p class="mb-0">灰度整体偏移或缩放 (例如增益不同) 会让它在完全对齐时也不为零 ——
+          两幅图明明对齐了，$\mathcal S_{\mathrm{SSD}}$ 却还挂着几百.</p>
+      </div>
+    </div>
+    <p class="bottom-note mt-s">它只在同一模态、灰度关系稳定的场合可用.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 39 — 5.3 CC
+       docs/ch1_registration_basics.md §5 ②.
+  ============================================================ -->
+  <section class="slide" data-title="相关系数" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.3 CC</p>
+    <h2 class="h2">相关系数</h2>
+    <p class="lede mt-s">把两幅图的灰度各自减去重叠区内的平均灰度，再求归一化内积 ——
+      它把"灰度差多少"换成了"灰度一起不一起变".</p>
+    <div class="eq-display eq-sm mt-s">$$\begin{aligned}
+      \mathcal S_{\mathrm{CC}}\big(I_{\mathrm f},I_{\mathrm m}\circ T\big)
+      =\frac{\sum_{\mathbf i}\big(I_{\mathrm f}(\mathbf i)-\overline{I}_{\mathrm f}\big)
+      \big(I_{\mathrm m}(T(\mathbf i))-\overline{I}_{\mathrm m\circ T}\big)}
+      {\sqrt{\sum_{\mathbf i}\big(I_{\mathrm f}(\mathbf i)-\overline{I}_{\mathrm f}\big)^2}\;
+      \sqrt{\sum_{\mathbf i}\big(I_{\mathrm m}(T(\mathbf i))-\overline{I}_{\mathrm m\circ T}\big)^2}}
+      \end{aligned}$$</div>
+    <p class="mt-s">其中 $\overline{I}$ 是重叠区内的平均灰度，两个减均值把"亮度"与"对比度"从比较里去掉.
+      于是它容忍两幅图灰度之间的仿射关系 ($I_{\mathrm f}\approx b\,I_{\mathrm m}+a$)，也比 SSD 抗噪声.</p>
+    <div class="card card-warn mt-s">
+      <h4>什么时候失效</h4>
+      <p class="mb-0">它仍然要求"灰度大的地方对应灰度大的地方"—— 灰度关系必须是<b>单调</b>的.
+        模态一变，这个前提就不成立 (超声的亮斑在 CT 里可能是一片暗区).</p>
+    </div>
+    <p class="bottom-note">到这里两个度量都还在比灰度<b>值</b>. 下面换成只比灰度的<b>类别</b>:
+      不比差多少，只问"这两个灰度是不是常常一起出现".</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 40 — 5.4 互信息
+       docs/ch1_registration_basics.md §5 ③.
+  ============================================================ -->
+  <section class="slide" data-title="互信息" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.4 MI</p>
+    <h2 class="h2">互信息</h2>
+    <p class="lede mt-s">前两种直接比灰度值，互信息只假设灰度<b>类别</b>对应:
+      先统计两幅图的<b>联合直方图</b> $p(f,m)$，再用信息论里的熵衡量两者的依赖程度.</p>
+    <div class="eq-display eq-sm mt-s">$$\begin{aligned}
+      \mathrm{MI}\big(I_{\mathrm f},I_{\mathrm m}\circ T\big)
+      &=H\big(I_{\mathrm f}\big)+H\big(I_{\mathrm m}\circ T\big)-H\big(I_{\mathrm f},I_{\mathrm m}\circ T\big)\\
+      &=\sum_{f,m}p(f,m)\log\frac{p(f,m)}{p(f)\,p(m)}
+      \end{aligned}$$</div>
+    <p class="mt-s">其中 $f$ 与 $m$ 是在同一采样位置上分别从 $I_{\mathrm f}$ 与 $I_{\mathrm m}\circ T$ 取到的灰度;
+      $H(\cdot)$ 是边缘熵，$H(\cdot,\cdot)$ 是联合熵，$p(\cdot)$ 与 $p(\cdot,\cdot)$ 由联合直方图估出.
+      同一个式子有三种读法:</p>
+    <table class="tbl tbl-tight mt-s">
+      <thead>
+        <tr><th>读法</th><th>写成什么</th><th>怎么理解</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>分布之间的距离</td>
+            <td>联合分布 $p(f,m)$ 与"两图独立"时 $p(f)p(m)$ 的 KL 距离</td>
+            <td>依赖越强 $=$ 对得越齐</td></tr>
+        <tr><td>直方图的扩散程度</td>
+            <td>联合直方图越集中，$\mathrm{MI}$ 越大</td>
+            <td>配准 $=$ 集中 (下一页看图)</td></tr>
+        <tr><td>不确定性的减少</td>
+            <td>知道 $I_{\mathrm f}$ 之后 $I_{\mathrm m}\circ T$ 还剩多少不确定性</td>
+            <td>剩得越少越对齐</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============================================================
+       PAGE 41 — 5.5 NMI 与符号约定
+       docs/ch1_registration_basics.md §5 ④ + 四者进目标函数那一段.
+  ============================================================ -->
+  <section class="slide" data-title="NMI 与符号约定" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.5 NMI</p>
+    <h2 class="h2">归一化互信息</h2>
+    <p class="lede mt-s">重叠区变小会让熵的估计整体变小，$\mathrm{MI}$ 的取值因而随重叠区大小改变 ——
+      优化就可能偏好"多把重叠区留在外面"的变换. 归一化互信息用两者的<b>比</b>代替<b>差</b>:</p>
+    <div class="eq-display mt-s">$$\mathrm{NMI}\big(I_{\mathrm f},I_{\mathrm m}\circ T\big)
+      =\frac{H\big(I_{\mathrm f}\big)+H\big(I_{\mathrm m}\circ T\big)}
+      {H\big(I_{\mathrm f},I_{\mathrm m}\circ T\big)}$$</div>
+    <p class="mt-s">它对重叠区的变化不敏感，因此在变换明显改变重叠区时比 $\mathrm{MI}$ 稳.</p>
+    <div class="card card-warn mt-s">
+      <h4>进目标函数要带符号</h4>
+      <p class="mb-0">$\mathcal S_{\mathrm{SSD}}$ 本身是距离 (越小越好)，
+        $\mathcal S_{\mathrm{CC}}$、$\mathrm{MI}$、$\mathrm{NMI}$ 都是相似度 (越大越好)，
+        所以后三者在 $\mathcal M$ 里要取负号 —— 这正是第 $2$ 节"相似度取负号"那句的来历.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 42 — 5.6 四个度量各自把什么当作"对齐"
+       docs/ch1_registration_basics.md §5 + fig1_5_joint_histogram.png
+       图是 deck/ppt 里那份再裁掉两排之间 110 px 纯白带的版本
+       (code/make_fig_joint_histogram_trim.py), 比例 1.92 -> 2.15.
+       本页是 §5 最挤的一页: 图 + kicker + 标题 + 一行读数 要比 984 px 的
+       内容框多出 ~50 px, 所以标题降一档到 46 px (.h2-sm), 图取 68vh.
+       读数用 HTML 写一行而不用公式: 行内 MathJax 会让它换成两行 (量过:
+       两行 76 px), 而这一行只有 36 px.
+  ============================================================ -->
+  <section class="slide" data-title="四个度量的读数" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.6 Four readings</p>
+    <h2 class="h2 h2-sm">四个度量各自把什么当作"对齐"</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-h64" src="assets/img/fig1_5_joint_histogram_trimmed.png"
+           alt="上排: 固定图与四幅浮动图 (a) 未配准 (b) 配准且灰度相同 (c) 灰度仿射关系 (d) 灰度类别对应; 下排: 四者与固定图的联合直方图, 共用一条对数色标, 每格左上角印着四个读数 (SSD / CC / MI / NMI)">
+    </figure>
+    <p class="read-row">(a) MI 0.448 · (b) SSD 0、CC +1.000、MI 5.513 = H(I_f) ·
+      (c) SSD 1147 而 CC +1.000 · (d) CC +0.114 而 MI 4.955</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 43 — 5.7 互信息实现里的三个细节
+       docs/ch1_registration_basics.md §5 "三个细节会明显影响结果".
+       逐条揭示 (bin / 内插 / 平滑), 数字是 fig1_5_histogram_estimation 的三个面板.
+  ============================================================ -->
+  <section class="slide" data-title="MI 的三个实现细节" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.7 Estimation</p>
+    <h2 class="h2">互信息实现里的三个细节</h2>
+    <p class="lede mt-s">$\mathrm{MI}$ 是从有限样本估出来的，所以下面三个选择会明显改变结果 ——
+      而优化器看到的正是这条被估出来的曲线.</p>
+    <div class="det-row mt-s">
+      <div class="det build-step" data-build="1">
+        <h4><b>①</b> bin 的划分</h4>
+        <p>灰度先量化成若干 bin. 太少会把不同灰度混进同一格 (峰值从 $6.09$ 压到 $2.75$)，
+          太多又让联合直方图过于稀疏 (粗糙度从 $0.021$ 涨到 $0.096$).</p>
+      </div>
+      <div class="det build-step" data-build="2">
+        <h4><b>②</b> 采样与分箱</h4>
+        <p>采样点落在格点之间时，可以按点取一个内插值，也可以把权重摊到相邻的 bin 上
+          (部分体积内插). 最近邻配硬分箱是台阶 (粗糙度 $0.428$)，线性内插降到 $0.032$，
+          摊权重才到 $0.006$.</p>
+      </div>
+      <div class="det build-step" data-build="3">
+        <h4><b>③</b> 直方图平滑</h4>
+        <p>用 Gaussian 核或三次 B 样条核 (Parzen 窗) 平滑直方图，使目标函数连续可导;
+          B 样条核有局部支撑，算起来更省. 粗糙度压到 $0.001$，代价是 $\sigma=2$ 个 bin 时
+          峰值只剩 $2.28$.</p>
+      </div>
+    </div>
+    <p class="bottom-note build-step" data-build="3">图例里的"粗糙度"是曲线二阶差分的均方根，
+      也就是优化器实际要走的那点抖动.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 44 — 5.8 四者的适用场合 + 三个细节的效果
+       docs/ch1_registration_basics.md §5 适用场合表
+       + fig1_5_histogram_estimation.png (2160x645, 比例 3.35).
+       四行表占整行, 图与图注压到 29vh 才装得下 —— 量过: 表 230 px 之后
+       本页只剩 754 px, 而图注自己占 75 px.
+  ============================================================ -->
+  <section class="slide" data-title="实现细节的影响与适用场合" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.8 Practice</p>
+    <h2 class="h2">三个细节的影响，与四者的适用场合</h2>
+    <table class="tbl tbl-tight mt-s">
+      <thead>
+        <tr><th>度量</th><th>假设的灰度关系</th><th>典型场合</th><th>主要弱点</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>$\mathcal S_{\mathrm{SSD}}$</td><td>对应点灰度相同</td>
+            <td>同模态、同序列、灰度稳定</td><td>灰度偏移或缩放、噪声</td></tr>
+        <tr><td>$\mathcal S_{\mathrm{CC}}$</td><td>灰度为仿射关系</td>
+            <td>同模态、增益不同</td><td>模态不同即失效</td></tr>
+        <tr><td>$\mathrm{MI}$</td><td>灰度类别对应</td>
+            <td>多模态、增强前后</td><td>对重叠区大小敏感</td></tr>
+        <tr><td>$\mathrm{NMI}$</td><td>灰度类别对应</td>
+            <td>多模态，且重叠区会变</td><td>依赖直方图估计的稳定性</td></tr>
+      </tbody>
+    </table>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-h29" src="assets/img/fig1_5_histogram_estimation.png"
+           alt="三格都是同一次平移扫描: (a) bin 数 8/32/256, 峰值从 6.09 压到 2.75、粗糙度从 0.021 涨到 0.096 (b) 最近邻硬分箱是台阶 (粗糙度 0.428) / 线性内插 0.032 / 部分体积内插 0.006 (c) Parzen 平滑压到 0.001, 但 σ=2 个 bin 时峰值只剩 2.28">
+      <figcaption class="cap">三条实现要点各占一格，都是同一次平移扫描: 横轴是平移量，纵轴是
+        $\mathrm{MI}$，$\Delta=0$ 处就是真正对齐的位置 —— 而优化器实际要走的，是这条曲线上的台阶与抖动.</figcaption>
+    </figure>
+    <p class="bottom-note">还有一类度量不比灰度本身，而比从灰度导出的<b>特征</b>: 梯度差、法向量夹角、
+      局部相位等; 它们的动机是超声一类图像里灰度不可靠、而结构边缘可靠 —— 第 $2$ 节"基于特征"
+      那条路线指的就是它们，本汇报不再展开.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 45 — 5.9 本节要点
+       docs/ch1_registration_basics.md §5 末段 (基于特征那一类 + 引出 §6).
+  ============================================================ -->
+  <section class="slide" data-title="相似度度量要点" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.9 Summary</p>
+    <h2 class="h2">本节要点</h2>
+    <div class="note-pair mt-m">
+      <div class="card">
+        <h4>四个度量，两族假设</h4>
+        <ul class="fam-list">
+          <li>$\mathcal S_{\mathrm{SSD}}$: 假设对应点灰度<b>相同</b></li>
+          <li>$\mathcal S_{\mathrm{CC}}$: 假设灰度为<b>仿射</b>关系</li>
+          <li>$\mathrm{MI}$ / $\mathrm{NMI}$: 只假设灰度<b>类别对应</b></li>
+        </ul>
+        <p class="dim mb-0">灰度关系一换，能用的度量就跟着换.</p>
+      </div>
+      <div class="card">
+        <h4>三条要记住的</h4>
+        <ul class="fam-list">
+          <li>对齐决定 $\mathrm{MI}$ 高不高</li>
+          <li>灰度关系决定 $\mathrm{SSD}$ 与 $\mathrm{CC}$ 还能不能用</li>
+          <li>$\mathrm{MI}$ 的读数由 bin / 内插 / 平滑三个选择决定</li>
+        </ul>
+        <p class="dim mb-0">三种等价读法: KL 距离、直方图集中程度、不确定性减少.</p>
+      </div>
+    </div>
+    <p class="bottom-note">相似度只回答"两幅图像现在有多像"，不回答"这个形变本身是否合理" ——
+      后者要靠正则项，也就是下一节.</p>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-h32" src="assets/img/fig1_5_intensity_change.png"
+           alt="同一患者增强前后: (a) 注射对比剂前 (b) 注射后 (c) 两者未配准时的差图">
+      <figcaption class="cap">同一患者增强前后: (a) 注射对比剂前、(b) 注射后、(c) 未配准时的差图 ——
+        增强后病灶灰度大幅升高，对应点灰度不再相同，$\mathcal S_{\mathrm{SSD}}$ 与 $\mathcal S_{\mathrm{CC}}$
+        在这里都不适用; (c) 里既有对比剂摄取造成的差异，也有患者移动造成的失配条纹.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================
        单一页脚: 放在 .deck 里、所有 .slide 之外.
        runtime.js 的 go() 只更新 document.querySelector('.slide-number'),
        也就是全页第一个 —— 若把页脚放进某一页, 其余页就再也没有页码了.
   ============================================================ -->
   <div class="deck-footer">
-    <span class="slide-number" data-current="1" data-total="36"></span>
+    <span class="slide-number" data-current="1" data-total="45"></span>
   </div>
 
 </div>

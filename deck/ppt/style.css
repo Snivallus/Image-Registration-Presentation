@@ -183,6 +183,10 @@
   margin: 10px 0;
 }
 .slide h2, .slide .h2 { margin-bottom: 8px; }
+/* One step down, for the deck's single height-bound page (§5's joint-histogram
+   page): at 54 px the heading costs 68 px, at 46 px it costs 57 px, and that
+   11 px is most of what the page was over by. */
+.slide .h2-sm { font-size: 46px !important; }
 
 .slide .lede {
   font-size: 28px;
@@ -470,6 +474,20 @@
 .fig-h64 { max-height: 64vh; }
 .fig-h72 { max-height: 72vh; }
 .fig-h78 { max-height: 78vh; }
+/* Section 5 only.  These have to be declared *after* .fig-fit and written on the
+   same element as it: a bare `.fig-hNN` is one class and loses the specificity
+   tie to `.fig-fit` (also one class, also setting `height: auto`), so the cap
+   silently does nothing -- measured, an image that should have been 313 px came
+   out at its natural width-limited 516 px, which pushed its page 265 px past
+   the canvas.  All the other .fig-hNN values above are only ever used on
+   elements that do not carry .fig-fit, which is why they read fine as bare
+   classes.  The two section-5 slots cap at the values measured on their pages
+   rather than at a round vh: 68vh is the most the joint-histogram page can
+   spend on its figure, and 24vh the most the summary page can. */
+.fig-fit.fig-h24 { max-height: 24vh; }
+.fig-fit.fig-h29 { max-height: 29vh; }
+.fig-fit.fig-h32 { max-height: 32vh; }
+.fig-fit.fig-h64 { max-height: 64vh; }
 /* Section 4's display formulas are supporting detail rather than the page's
    headline (section 2's two bands are), so they step down from 36 px. That is
    ~17% of their height, which is what several of these pages were over by. */
@@ -765,6 +783,83 @@
 .dim { color: var(--text-3); }
 .g2 { gap: 20px; }
 .g3 { gap: 14px; }
+
+/* ============================================================
+   CONTENT PAGES §5
+   ============================================================ */
+
+/* --- P37: the two families of measures ---------------------------
+   Two cards, one per family, because the section's whole point is that the
+   families differ in the grey-level relation they *assume*, not in accuracy.
+   The four numbered items then appear one row below as a single line: they are
+   a list of what exists, not four more things to read. */
+.fam-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+.fam-pair .card h4 { font-size: 27px; margin-bottom: 10px; }
+.fam-list { margin: 0; padding-left: 1.3em; }
+.fam-list li { font-size: 22px; margin-bottom: 6px; }
+.fam-count {
+  display: flex;
+  gap: 34px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 26px;
+}
+.fam-count li { margin: 0; font-size: 26px; }
+
+/* --- P38-P41: the definitions of the four measures ----------------
+   SSD, CC, NMI are the page's headline (36px, the .eq-display default);
+   CC and MI carry a two-line alignment and step down to .eq-sm (30px) so the
+   equation and the paragraph under it both fit the 984px box. */
+.eq-lg { margin: 14px 0 10px; }
+
+/* --- P43: the three estimation choices ----------------------------
+   Three columns rather than three stacked bands: each choice is one sentence
+   plus two numbers, and stacking them would leave the page two-thirds empty.
+   The items are build steps, so they are revealed one at a time anyway. */
+.det-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  align-items: stretch;
+}
+.det {
+  padding: 16px 20px;
+  background: var(--surface-2);
+  border-left: 4px solid var(--accent);
+}
+.det h4 { font-size: 26px; margin: 0 0 6px; }
+.det h4 b { color: var(--accent); }
+.det p { font-size: 22px; margin: 0; line-height: 1.45; }
+
+/* --- P42: the four readings as one HTML line -----------------------
+   835 px is what the page has left for the figure after the kicker, heading and
+   this line (149 px).  835 px of a 1.92:1 figure is 1602 px wide, whereas the
+   file is 1952 px wide natively, so its in-figure text lands at ~13 px -- one
+   step below the ~15-16 px it gets on the other figure pages.  That is the
+   price of repeating the readings at body size; the alternative measured worse
+   (a figure at its natural 1491 px with no line leaves 116 px of the page
+   empty).  The line must stay on ONE line: it is 39 px, and a second line
+   would eat the figure twice over. */
+.read-row {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 22px;
+  line-height: 1.35;
+  color: var(--text-1);
+}
+
+/* --- P42 / P44 / P45: the four wide section-5 figures --------------
+   joint_histogram (1952x1018, ratio 1.92) takes the full row; the others are
+   width-limited (ratios 3.35 and 3.57), so their caps only have to keep each
+   page's own captions in view.  The caps themselves are declared next to
+   .fig-fit, where their specificity matters. */
+.fig-block .cap { font-size: 21px; line-height: 1.45; color: var(--text-3); }
 
 /* ============================================================
    MATH (inline)
