@@ -2997,7 +2997,7 @@ def fig_s2_framework() -> None:
 
     # One line each, above its own arrow: a wrapped label would break up the
     # continuous text the reader is meant to take in at a glance.
-    ax.text(14.20, 2.70, "结果: 变换 $T_\\Phi$", ha="right", va="bottom",
+    ax.text(14.20, 2.70, "结果: 坐标变换 $T_\\Phi$", ha="right", va="bottom",
             fontsize=14)
     ax.text(14.20, 0.55, "结果: 形变后的浮动图像 $I_{\\rm m}\\circ T_\\Phi$",
             ha="right", va="bottom", fontsize=14)
@@ -3388,6 +3388,411 @@ def fig_s5_intensity_change() -> None:
     print("wrote fig1_5_intensity_change.png %s" % (out.size,))
 
 
+# ------------------------------------------------- section 6: regularisation
+S6_SCENE = 128                    # the canvas both section 6 figures live on
+S6_CELLS = 8                      # cells per axis, h = 16 px
+S6_SHIFT = 20.0                   # figure A (a): a pure translation, in px
+S6_ANGLE = 15.0                   # figure A (b): the affine case, in degrees
+S6_AFFINE_SHIFT = (6.0, -4.0)     # ... and its translation part
+S6_RIPPLE_A = 6.0                 # figure A (c): the small-amplitude ripple
+S6_RIPPLE_CELLS = 3.0             # ... and its wavelength, in cells
+S6_SWEEP = (2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0, 32.0)
+S6_AMP_GRID = tuple(np.round(np.arange(0.25, 4.501, 0.25), 2))
+S6_LATTICES = (6, 8, 16)          # the three cell counts that must agree
+S6_HIST_AMPS = (1.5, 2.5, 3.0, 4.0)
+S6_GAMMAS = (0.0, 0.5, 1.0)
+S6_KAPPA2 = 2.046392675           # 2000 Choi, per-axis, 2D
+S6_VARKAPPA2 = 1.596416           # ... and the spherical one
+
+
+def _s6_anchor_xy(cells: int, size: int = S6_SCENE):
+    """(x, y) of every control point, in the lecture kernel's lattice layout.
+
+    `K.new_lattice(cells)` stores entry [RING + iy, RING + ix] as the anchor
+    (ix, iy), so the meshgrid is built in 'xy' indexing: X[i, j] = idx[j] * h is
+    that anchor's x and Y[i, j] = idx[i] * h is its y.  A transposed layout costs
+    nothing in the bending energy (it is symmetric in the two axes) but mirrors
+    the rotation, so it is written out rather than left to chance.
+    """
+    h = size / cells
+    idx = np.arange(cells + 3) - K.RING
+    return np.meshgrid(idx * h, idx * h)
+
+
+def _s6_num(value: float) -> str:
+    """A measured value as mathtext, with an exact zero called out as such."""
+    if value == 0.0:
+        return r"$0$（精确）"
+    if value < 1e-3:
+        exp = int(np.floor(np.log10(abs(value))))
+        return rf"${value / 10.0 ** exp:.1f}\times10^{{{exp}}}$"
+    return rf"${value:.0f}$"
+
+
+def _s6_cases(cells: int = S6_CELLS, size: int = S6_SCENE):
+    """The three displacement fields of the first section 6 figure.
+
+    (a) a pure translation: every anchor, ring included, moves by one and the
+        same vector, so the map is affine and all its second derivatives vanish;
+    (b) an affine field, 15 degrees about the canvas centre plus a shift;
+    (c) a small-amplitude ripple of three cells per period -- the case a
+        magnitude penalty lets through and the bending energy does not.
+    """
+    gx, gy = _s6_anchor_xy(cells, size)
+    h = size / cells
+    shape = (cells + 3, cells + 3, 2)
+
+    trans = np.zeros(shape)
+    trans[..., 0] = S6_SHIFT
+
+    th = np.deg2rad(S6_ANGLE)
+    qx, qy = gx - size / 2.0, gy - size / 2.0
+    aff = np.zeros(shape)
+    aff[..., 0] = (np.cos(th) * qx - np.sin(th) * qy
+                   + size / 2.0 - gx + S6_AFFINE_SHIFT[0])
+    aff[..., 1] = (np.sin(th) * qx + np.cos(th) * qy
+                   + size / 2.0 - gy + S6_AFFINE_SHIFT[1])
+
+    rip = np.zeros(shape)
+    rip[..., 1] = S6_RIPPLE_A * np.cos(2 * np.pi * gx / (S6_RIPPLE_CELLS * h))
+
+    return ((r"整场平移 $20$ 像素", trans),
+            (r"$15^\circ$ 旋转 $+$ 平移（仿射）", aff),
+            (rf"波纹 $A={S6_RIPPLE_A:.0f}$ 像素, 波长 ${S6_RIPPLE_CELLS:.0f}$ 格宽", rip))
+
+
+def fig_s6_bending_energy() -> None:
+    """What a magnitude penalty and a bending penalty each punish.
+
+    Section 6 says the naive ||u||^2 "only presses on the size and ignores the
+    shape: one overall translation is punished hard while a small but violently
+    twisted field is barely punished at all".  The figure measures that claim on
+    the lecture kernel instead of asserting it: three fields, each in both
+    penalties, with the two exact zeros of the bending energy among them.
+
+    Both penalties are summed over the control anchors -- the same convention
+    `K.bending_energy` uses -- so the two bars of a case are comparable, which is
+    the only reason the ranking can be read off one axis.
+    """
+    size, cells = S6_SCENE, S6_CELLS
+    h = size / cells
+    anchors = (cells + 3) ** 2
+    gx, gy = _s6_anchor_xy(cells, size)
+
+    reports = []
+    for title, lat in _s6_cases(cells, size):
+        disp = K.displacement_field(lat, (size, size))
+        mag = np.hypot(disp[..., 0], disp[..., 1])
+        reports.append(dict(title=title, lat=lat, mag=mag, disp=disp,
+                            mag2=float((lat ** 2).sum()),
+                            bend=K.bending_energy(lat),
+                            peak=float(mag.max())))
+
+    trans, aff, rip = reports
+    if trans["bend"] != 0.0:
+        raise AssertionError(
+            f"a constant lattice is a pure translation and must cost exactly 0, "
+            f"got {trans['bend']!r} -- the summation anchor range is wrong")
+    if aff["bend"] > 1e-20:
+        raise AssertionError(
+            f"an affine field has no second derivatives, so its bending energy "
+            f"must be round-off; got {aff['bend']:.3e}")
+    if rip["bend"] < 1e4:
+        raise AssertionError(
+            f"the ripple is meant to be the expensive case, got {rip['bend']:.1f}")
+    if rip["mag2"] > trans["mag2"] / 20.0:
+        raise AssertionError(
+            f"the ripple must be the cheap case for ||u||^2, got "
+            f"{rip['mag2']:.0f} against {trans['mag2']:.0f}")
+    if rip["peak"] > 4.0:
+        raise AssertionError(
+            f"the ripple has to be small in pixels, got max|u| = {rip['peak']:.2f}")
+
+    # (e) the wavelength sweep: bending energy is a high-pass penalty.  The phase
+    # is a cosine because sines are sampled exactly at their zeros when the
+    # wavelength is twice the cell width -- that trap reads as "0 for a sawtooth".
+    lam = np.array(S6_SWEEP, dtype=float)
+    sweep = []
+    for cells_wl in lam:
+        lat = np.zeros((cells + 3, cells + 3, 2))
+        lat[..., 1] = S6_RIPPLE_A * np.cos(2 * np.pi * gx / (cells_wl * h))
+        sweep.append(K.bending_energy(lat) / (S6_RIPPLE_A ** 2 * anchors))
+    sweep = np.array(sweep)
+    if np.any(np.diff(sweep) > 0.0):
+        raise AssertionError(f"the sweep must decay with wavelength: {sweep}")
+    tail = np.polyfit(np.log(lam[-3:]), np.log(sweep[-3:]), 1)[0]
+    if not -4.8 < tail < -3.2:
+        raise AssertionError(
+            f"the large-wavelength tail has to approach the lambda^-4 law, "
+            f"fitted slope {tail:.3f}")
+
+    for r in reports:
+        print(f"  {r['title']}: sum|c|^2 = {r['mag2']:.0f} px^2, "
+              f"R_bend = {r['bend']:.6g}, max|u| = {r['peak']:.2f} px")
+    print("  sweep lam/h = " + " ".join(f"{v:.0f}" for v in lam))
+    print("  R_bend/(A^2 |I_Phi|) = "
+          + " ".join(f"{v:.3e}" for v in sweep) + f"   (tail slope {tail:.2f})")
+
+    fig = plt.figure(figsize=(13.2, 7.0), dpi=150)
+    gs = fig.add_gridspec(2, 6, left=0.055, right=0.985, top=0.90, bottom=0.085,
+                          wspace=1.45, hspace=0.42)
+
+    for k, r in enumerate(reports):
+        ax = fig.add_subplot(gs[0, 2 * k:2 * k + 2])
+        im = ax.imshow(r["mag"], origin="lower", extent=[0, size, 0, size],
+                       cmap="magma", vmin=0.0, vmax=float(r["mag"].max()))
+        # The arrows are the field itself, drawn at their true length in pixels
+        # (`scale_units="xy"`, `scale=1`), so panel (a) shows one and the same
+        # vector at every anchor while (c)'s arrows really are short.  Without
+        # them (a) would be a flat colour patch: a uniform magnitude is exactly
+        # what a magnitude map cannot distinguish from a bug.
+        uv = _ffd_sample_disp(r["disp"], gx, gy)
+        arrows = ax.quiver(gx[::2, ::2], gy[::2, ::2], uv[::2, ::2, 0],
+                           uv[::2, ::2, 1], angles="xy", scale_units="xy",
+                           scale=1.0, color="0.10", width=0.0035, headwidth=3.6,
+                           headlength=4.6, headaxislength=4.2, zorder=5)
+        # Dark arrows on a pale magma field are unreadable without an outline,
+        # and pale arrows on a dark one are just as bad; the stroke settles both.
+        arrows.set_path_effects([pe.withStroke(linewidth=1.5, foreground="white",
+                                               alpha=0.85)])
+        ax.plot(gx, gy, "o", ms=1.4, mfc="none", mec="white", mew=0.5, ls="none",
+                alpha=0.45, zorder=4)
+        ax.set_title(rf"({'abc'[k]}) {r['title']}"
+                     "\n" rf"$\max\|\mathbf{{u}}\|={r['peak']:.1f}$ 像素",
+                     fontsize=10.5, pad=6)
+        _ffd_axes(ax, size)
+        cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
+        cb.set_label(r"$\|\mathbf{u}\|$ (像素); 箭头按真实长度", fontsize=8.5)
+        cb.ax.tick_params(labelsize=7)
+
+    # ---- (d) the two penalties, one logarithmic axis, the ranking inverted
+    ax = fig.add_subplot(gs[1, 0:3])
+    floor = 1e-3
+    xpos = np.arange(len(reports))
+    width = 0.36
+    for off, key, name, colour in (
+            (-width / 2, "mag2", r"$\sum_{\mathbf{i}}\|\mathbf{c}_{\mathbf{i}}\|^2$ (像素$^2$)", "#3b6ea5"),
+            (width / 2, "bend", r"$\mathcal{R}_{\mathrm{bend}}$", "#c0392b")):
+        vals = np.array([r[key] for r in reports])
+        ax.bar(xpos + off, np.maximum(vals, floor), width, bottom=floor,
+               color=colour, label=name)
+        for xi, v in zip(xpos + off, vals):
+            ax.text(xi, max(v, floor) * 1.8, _s6_num(v), ha="center", va="bottom",
+                    fontsize=9)
+    ax.set_yscale("log")
+    ax.set_ylim(floor * 0.8, 1.2e6)
+    ax.set_xticks(xpos)
+    ax.set_xticklabels([r"(a) 平移", r"(b) 仿射", r"(c) 波纹"], fontsize=10)
+    ax.set_ylabel("指标取值（对数轴）", fontsize=9.5)
+    ax.set_title("(d) 同一批位移场, 两个指标的排名正好相反", fontsize=10.5, pad=6)
+    ax.legend(fontsize=8, loc="upper center", ncol=2, framealpha=0.95,
+              columnspacing=1.2, borderpad=0.35)
+    ax.grid(axis="y", alpha=0.3)
+
+    # ---- (e) the sweep: short wavelengths are what the penalty is for
+    ax = fig.add_subplot(gs[1, 3:6])
+    ax.loglog(lam, sweep, "o-", color="#c0392b", lw=1.8, ms=5,
+              label=r"波纹 (只有 $u_2$ 分量)")
+    guide = sweep[-1] * (lam / lam[-1]) ** (-4.0)
+    ax.loglog(lam, guide, "--", color="0.55", lw=1.3, label=r"$\lambda^{-4}$ 参考线")
+    ax.axvline(S6_RIPPLE_CELLS, color="#3b6ea5", ls=":", lw=1.4)
+    ax.text(S6_RIPPLE_CELLS * 1.12, 22.0, "(c) 用的波长", color="#3b6ea5", fontsize=9)
+    ax.text(5.6, 6.0, "整场平移 $\\Rightarrow$ 恒为 $0$\n(对数轴上画不出来)",
+            fontsize=9, ha="left", va="top")
+    ax.set_xlabel(r"波纹波长 (格宽 $h$)", fontsize=9.5)
+    ax.set_ylabel(r"$\mathcal{R}_{\mathrm{bend}}/(A^2\,|I_\Phi|)$", fontsize=9.5)
+    ax.set_title(r"(e) 弯曲能是位移场的高通惩罚: 波长越短罚得越狠",
+                 fontsize=10.5, pad=6)
+    ax.grid(alpha=0.3, which="both")
+    ax.legend(fontsize=8.5, loc="lower left")
+
+    fig.savefig(OUT / "fig1_6_bending_energy.png", dpi=150, facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_6_bending_energy.png")
+
+
+def _s6_checker(cells: int, amp_cells: float) -> np.ndarray:
+    """The document's folding probe: the whole I_Phi alternates, ring included.
+
+    Section 4.3.2 settles that the outer ring is a free parameter like every
+    other control point, so the checkerboard has to alternate through the ring as
+    well.  Pinning the ring to zero instead breaks the periodicity at the border
+    and folds earlier (about 1.5 cells against 2.9), which is why
+    `lectures/test_ffd.py` quotes a lower threshold than the text does.
+    """
+    idx = np.arange(cells + 3) - K.RING
+    sign = np.where((idx[:, None] + idx[None, :]) % 2 == 0, 1.0, -1.0)
+    amp = amp_cells * (S6_SCENE / cells)
+    lat = K.new_lattice(cells)
+    lat[..., 0] = sign * amp
+    lat[..., 1] = sign * amp
+    return lat
+
+
+def _s6_det(cells: int, amp_cells: float) -> np.ndarray:
+    """det J of the checkerboard field at one amplitude, in cells."""
+    return K.jacobian(K.displacement_field(_s6_checker(cells, amp_cells),
+                                           (S6_SCENE, S6_SCENE)))
+
+
+def fig_s6_folding_bound() -> None:
+    """Where the checkerboard really folds, against the sufficient bound.
+
+    Section 6 quotes the analytic bound delta_c < kappa_d^-1 h and then says it
+    is conservative.  The figure measures how conservative, on the same
+    configuration section 4.3.2's folding figure uses, and adds the soft
+    topological penalty, whose threshold gamma is the other half of the section.
+
+    Three cell counts are drawn on purpose: min det J_T falls on one and the same
+    line for n = 6, 8 and 16, which is the self-similarity the analytic bound
+    claims and which the numbers in the text therefore may quote once.
+    """
+    bounds = ((1.0 / S6_KAPPA2, r"逐轴界 $\kappa_2^{-1}h$", "#3b6ea5"),
+              (1.0 / S6_VARKAPPA2, r"球形界 $\varkappa_2^{-1}h$", "#7d3c98"))
+
+    curves = {}
+    for cells in S6_LATTICES:
+        mins, folded = [], []
+        for amp in S6_AMP_GRID:
+            det = _s6_det(cells, amp)
+            mins.append(float(det.min()))
+            folded.append(float((det <= 0).mean()))
+        mins, folded = np.array(mins), np.array(folded)
+        slope, intercept = np.polyfit(np.array(S6_AMP_GRID), mins, 1)
+        crossing = -intercept / slope
+        curves[cells] = dict(mins=mins, folded=folded, slope=slope,
+                             crossing=crossing)
+
+        for amp, _label, _c in bounds:
+            if float((_s6_det(cells, amp) <= 0).mean()) != 0.0:
+                raise AssertionError(
+                    f"n={cells}: the sufficient bound at {amp:.3f} cells must not "
+                    f"fold, otherwise it is not sufficient")
+        if not 2.7 < crossing < 3.0:
+            raise AssertionError(
+                f"n={cells}: the measured threshold came out {crossing:.2f} cells, "
+                f"outside the range the text quotes")
+        if float((_s6_det(cells, 3.0) <= 0).mean()) <= 0.0:
+            raise AssertionError(
+                f"n={cells}: 3.0 cells has to fold, or the sweep shows no onset")
+        print(f"  n={cells:2d}: min det J slope {slope:+.4f}/cell, crossing "
+              f"{crossing:.2f} cells, min det J at the bound "
+              f"{_s6_det(cells, bounds[0][0]).min():+.3f}")
+
+    hist = {amp: _s6_det(S6_LATTICES[1], amp) for amp in S6_HIST_AMPS}
+    frac = {amp: float((det <= 0).mean()) for amp, det in hist.items()}
+    for a, b in zip(S6_HIST_AMPS, S6_HIST_AMPS[1:]):
+        if frac[b] < frac[a]:
+            raise AssertionError(
+                f"the folded fraction must grow with amplitude: "
+                f"{a} -> {frac[a]:.4f}, {b} -> {frac[b]:.4f}")
+    if frac[S6_HIST_AMPS[0]] != 0.0 or frac[S6_HIST_AMPS[1]] != 0.0:
+        raise AssertionError(
+            f"1.5 and 2.5 cells are meant to stay unfolded, got {frac}")
+
+    # the soft penalty's coverage: what gamma buys and what it costs
+    soft = {}
+    for amp in (bounds[0][0],) + S6_HIST_AMPS:
+        det = hist[amp] if amp in hist else _s6_det(S6_LATTICES[1], amp)
+        soft[amp] = {gamma: float((np.maximum(0.0, gamma - det) > 0.0).mean())
+                     for gamma in S6_GAMMAS}
+        boundary = float((det == 0.0).mean())
+        if abs(soft[amp][0.0] - float((det <= 0.0).mean())) > boundary + 1e-12:
+            raise AssertionError(
+                f"gamma = 0 must penalise exactly the folded set; at {amp:.3f} "
+                f"cells it covers {soft[amp][0.0] * 100:.2f}% against "
+                f"{float((det <= 0.0).mean()) * 100:.2f}% folded")
+        if not 0.40 < soft[amp][1.0] < 0.60:
+            raise AssertionError(
+                f"gamma = 1 penalised {soft[amp][1.0] * 100:.1f}% at {amp:.3f} "
+                f"cells; the figure claims it is around half the field everywhere")
+    print("  folded% = " + ", ".join(f"{a}h: {frac[a] * 100:.2f}" for a in S6_HIST_AMPS))
+    print("  penalised% (gamma=0/0.5/1) = "
+          + " | ".join(f"{a}: " + "/".join(f"{soft[a][g] * 100:.1f}"
+                                           for g in S6_GAMMAS)
+                       for a in soft))
+
+    fig = plt.figure(figsize=(13.8, 4.5), dpi=150)
+    gs = fig.add_gridspec(1, 3, left=0.055, right=0.985, top=0.885, bottom=0.135,
+                          wspace=0.30)
+
+    # ---- (a) the sweep against the two sufficient bounds
+    ax = fig.add_subplot(gs[0, 0])
+    colours = ("#c0392b", "#e08a1e", "#3b6ea5")
+    for colour, cells in zip(colours, S6_LATTICES):
+        c = curves[cells]
+        ax.plot(S6_AMP_GRID, c["mins"], "-", color=colour, lw=1.7,
+                label=rf"$n={cells}$, 过零 ${c['crossing']:.2f}h$")
+        ax.plot([c["crossing"]], [0.0], "o", ms=5.5, color=colour, zorder=5)
+    ax.axhline(0.0, color="k", lw=1.1)
+    # The two sufficient bounds are 0.14 cells apart, so their labels are
+    # staggered over two heights instead of racing each other at one.
+    for k, (amp, label, colour) in enumerate(bounds):
+        ax.axvline(amp, color=colour, ls="--", lw=1.3)
+        ax.annotate(label, xy=(amp, 0.90 - 0.13 * k),
+                    xytext=(amp + 0.08, 0.95 - 0.13 * k),
+                    color=colour, fontsize=8.5, va="center",
+                    arrowprops=dict(arrowstyle="-", color=colour, lw=0.8))
+    safe = _s6_det(S6_LATTICES[1], bounds[0][0]).min()
+    ax.annotate(rf"界上 $\min\det\mathbf{{J}}_T={safe:+.2f}$" "\n" "门槛比界松 $5.9$ 倍",
+                xy=(0.42, 0.96), xycoords="axes fraction", fontsize=9.5,
+                ha="left", va="top")
+    ax.set_xlim(0.0, 4.6)
+    ax.set_ylim(-0.60, 1.05)
+    ax.set_xlabel(r"位移界 $\delta_{\mathbf{c}}/h$ (格宽)", fontsize=9.5)
+    ax.set_ylabel(r"$\min\det\mathbf{J}_T$", fontsize=9.5)
+    ax.set_title("(a) $\\min\\det\\mathbf{J}_T$ 随幅度线性下降, 界偏保守",
+                 fontsize=10.5, pad=6)
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=8.5, loc="lower left")
+
+    # ---- (b) the distribution of det J crossing zero
+    ax = fig.add_subplot(gs[0, 1])
+    lo = min(float(d.min()) for d in hist.values())
+    hi = max(float(d.max()) for d in hist.values())
+    # 40 bins, not 90: det J of a checkerboard is a deterministic field, so its
+    # histogram is spiky by nature and a fine binning turns into a picket fence.
+    bins = np.linspace(lo, hi, 40)
+    print(f"  det J range over the four amplitudes: [{lo:+.3f}, {hi:+.3f}]")
+    for colour, amp in zip(("#3b6ea5", "#5dade2", "#e08a1e", "#c0392b"), S6_HIST_AMPS):
+        ax.hist(hist[amp].ravel(), bins=bins, density=True, histtype="stepfilled",
+                alpha=0.32, edgecolor=colour, lw=1.2,
+                label=rf"$\delta_c={amp}h$: 翻面 {frac[amp] * 100:.1f}%")
+    ax.axvline(0.0, color="k", lw=1.1)
+    ax.set_xlabel(r"$\det\mathbf{J}_T$", fontsize=9.5)
+    ax.set_ylabel("归一化直方图", fontsize=9.5)
+    ax.set_title(r"(b) 幅度越大分布越左移, 尾巴跨过 $0$ 就是折叠", fontsize=10.5, pad=6)
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=8.5, loc="upper left")
+
+    # ---- (c) the soft penalty and its threshold
+    ax = fig.add_subplot(gs[0, 2])
+    grid = np.linspace(-0.5, 1.6, 800)
+    for colour, gamma in zip(("#3b6ea5", "#e08a1e", "#c0392b"), S6_GAMMAS):
+        ax.plot(grid, np.maximum(0.0, gamma - grid) ** 2, color=colour, lw=1.8,
+                label=rf"$\gamma={gamma:.1f}$")
+    ax.axvline(0.0, color="k", lw=1.1)
+    # The 2.5-cell field is unfolded and still has min det J = +0.14; naming that
+    # in the legend keeps the panel free of arrows that would cross the curves.
+    ax.axvline(safe, color="0.45", ls=":", lw=1.3,
+               label=rf"$\delta_c=2.5h$ 不折叠, 但 $\min\det\mathbf{{J}}_T={safe:+.2f}$")
+    # What gamma costs and what it buys is quoted in the running text (29.6% of
+    # the 2.5-cell field, and about half the field at any amplitude for gamma = 1);
+    # printing it here as well only collided with the legend.
+    ax.set_xlim(-0.5, 1.6)
+    ax.set_ylim(0.0, 1.7)
+    ax.set_xlabel(r"$\det\mathbf{J}_T$", fontsize=9.5)
+    ax.set_ylabel(r"$\max\{0,\gamma-\det\mathbf{J}_T\}^2$", fontsize=9.5)
+    ax.set_title(r"(c) 阈值 $\gamma$: 从 '只罚折叠' 到 '要求处处舒展'",
+                 fontsize=10.5, pad=6)
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=8.5, loc="center right", framealpha=0.95)
+
+    fig.savefig(OUT / "fig1_6_folding_bound.png", dpi=150, facecolor="white")
+    plt.close(fig)
+    print("wrote fig1_6_folding_bound.png")
+
+
 FIGURES = {
     "1_registration_concept": fig_registration_concept,
     "1_registration_categories": fig_registration_categories,
@@ -3410,6 +3815,8 @@ FIGURES = {
     "5_joint_histogram": fig_s5_joint_histogram,
     "5_histogram_estimation": fig_s5_histogram_estimation,
     "5_intensity_change": fig_s5_intensity_change,
+    "6_bending_energy": fig_s6_bending_energy,
+    "6_folding_bound": fig_s6_folding_bound,
 }
 
 

@@ -210,6 +210,14 @@ def test_folding_detection_fires():
     Checkerboard displacement of increasing amplitude. A cubic B-spline's slope
     is bounded, so folding does not appear until control points move on the order
     of a lattice-cell width. Measured: still valid at 1.0 cell, folded by 1.5.
+
+    This is the *ring-pinned* variant of the checkerboard -- only the inner n x n
+    anchors alternate and the outer ring stays at zero -- which is deliberately a
+    more sensitive probe than the text's: breaking the periodicity at the border
+    folds at about 1.5 cells, whereas the document's convention (the whole I_Phi
+    alternates; see section 4.3.2 and fig1_6_folding_bound.png) folds at 2.8-2.9.
+    The test wants folding to appear early and be caught; the text wants the
+    threshold that a real FFD would see.
     """
     size, n = 128, 6
     cell = size / n

@@ -548,8 +548,18 @@ def folding_ratio(disp: np.ndarray) -> float:
 
     This is what the 2000 (injectivity) and 2006 (diffeomorphic) papers are
     about. Worth stating when presenting: a deformation can look visibly bent and
-    still be perfectly valid. Measured on a 6x6 lattice over a 128x128 image
-    (one cell = 21.3 px), a checkerboard displacement stays unfolded at 1.0 cell
-    and only starts folding at about 1.5 cells. "Smooth" does not imply "valid".
+    still be perfectly valid.
+
+    Threshold, in one cell width h and under this document's convention (the
+    whole I_Phi alternates, the outer ring included, so the checkerboard is
+    periodic and the answer cannot depend on the lattice density): min det J_T
+    falls on a straight line, 1 - 0.345 delta_c / h, and crosses zero between
+    2.77 and 2.91 cells for n = 6, 8 and 16. At the sufficient bound of
+    section 6, delta_c = kappa_2^-1 h = 0.489 h, it is still +0.83, so the bound
+    is conservative by a factor of about 5.9. Pinning the outer ring to zero --
+    the convention section 4.3.2 argues against, and the one
+    `test_ffd.py::test_folding_detection_fires` uses to make folding appear
+    earlier -- breaks the periodicity at the border and folds at about 1.5 cells
+    instead. "Smooth" does not imply "valid".
     """
     return float((jacobian(disp) <= 0).mean())
