@@ -31,6 +31,67 @@
   .slide-logo { display: none !important; }
 }
 
+/* ============================================================
+   COVER PAGE 1 — graphics from the teacher-specified cover page
+   Source layout is a 1280x832 canvas; this deck is 1920x1080, so
+   every value below is the source value x1.5 (source in comment).
+   ============================================================ */
+
+/* On the cover the top-right corner belongs to the campus photos, and the
+   mark strip on the left already carries the ZMIC logo — so no .slide-logo
+   here. Inner pages keep it on every slide. */
+.slide[data-title="封面"] .slide-logo { display: none; }
+
+/* Left: 复旦校徽 + 复旦校名 + ZMIC, one combined 420x131 banner.
+   source: left 39, top 22, width 316, height 92 */
+.cover-mark {
+  position: absolute;
+  left: 58px;
+  top: 33px;
+  width: 474px;
+  height: 138px;
+  object-fit: contain;
+  object-position: left center;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Right: four campus photos in an even grid.
+   source: right 36, top 16, width 636, height 91, grid gap 4 */
+.cover-campus-strip {
+  position: absolute;
+  right: 54px;
+  top: 24px;
+  width: 954px;
+  height: 137px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  z-index: 3;
+  pointer-events: none;
+}
+.cover-campus-strip img {
+  height: 137px;
+  width: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Full-width hairline. source: top 135, left/right 60, 1px #cbd8e2 */
+.cover-rule {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 203px;
+  height: 1px;
+  background: #cbd8e2;
+  z-index: 3;
+}
+
+/* The cover has no .kicker: the mark strip occupies that role visually, and
+   dropping it keeps the rule clear of the title block. Inner pages keep it. */
+.slide[data-title="封面"] .kicker { display: none; }
+
 /* Kicker — section tag at top of each slide */
 .kicker {
   font-size: 42px !important;

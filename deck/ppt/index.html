@@ -24,8 +24,18 @@ MathJax = {
        PAGE 1 — 封面
   ============================================================ -->
   <section class="slide" data-title="封面">
+    <!-- 封面图形: 左上 复旦+ZMIC 标识条, 右上 四张校园照片, 通栏细线.
+         版式取自老师指定的封面页 (画布 1280x832 -> 1920x1080, 即 1.5 倍等比).
+         本页隐藏 .slide-logo: 右上角让给校园照片, 且标识条自带 ZMIC 标识. -->
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
-    <p class="kicker">本科毕业论文答辩 · xx大学xxx学院</p>
+    <img class="cover-mark" src="assets/cover/mark.jpg" alt="复旦大学与 ZMIC 标识">
+    <div class="cover-campus-strip" role="img" aria-label="复旦大学校园照片">
+      <img src="assets/cover/campus-1.jpg" alt="复旦大学校园">
+      <img src="assets/cover/campus-2.jpg" alt="复旦大学校园">
+      <img src="assets/cover/campus-3.jpg" alt="复旦大学校园">
+      <img src="assets/cover/campus-4.jpg" alt="复旦大学校园">
+    </div>
+    <div class="cover-rule"></div>
     <h1 class="h1 anim-fade-up">foo<br>bar</h1>
     <div class="cover-people mt-l">
       <div class="person left">

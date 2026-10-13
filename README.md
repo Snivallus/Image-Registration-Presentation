@@ -48,7 +48,8 @@
 └── deck/                  # HTML 幻灯片: 讲概念 + 交互演示
     ├── ppt/                                 # 本汇报的 HTML 幻灯片 (汇报本体，在这里撰写)
     ├── html_template/                       # 学术汇报模板 (样式来源，非本汇报内容)
-    │   └── assets/zmic_lab.png              # 模板右上角图案 (纯白底 + 右上角 Logo)
+    │   ├── assets/zmic_lab.png              # 右上角图案 (纯白底 + 每页右上角 Logo)
+    │   └── assets/cover/                    # 封面图形: mark.jpg (复旦+ZMIC 标识条) + campus-1..4.jpg
     ├── zmic_lab.png                         # 实验室标识原图 (ppt 与模板各自带一份副本)
     ├── tools/fetch_vendor.py                # 本地化第三方资源 (Pyodide/Reveal/MathJax)
     └── vendor/                              # 下载产物
@@ -56,7 +57,13 @@
 
 `deck/ppt/` 由 `deck/html_template/` 复制而来:   
 两套目录结构完全相同，模板提供版式与主题，汇报内容只写在 `deck/ppt/` 里.   
-改动模板的样式时两处要同步 (两份 `assets/zmic_lab.png` 也是同样关系). 
+改动模板的样式时两处要同步 (两份 `assets/zmic_lab.png` 与 `assets/cover/` 也是同样关系).   
+
+封面 (第 $1$ 页) 的图形来自老师指定的另一份汇报的封面页:   
+左上「复旦 $+$ ZMIC」标识条、右上四张复旦校园照片、一条通栏细线，  
+原版画布是 $1280\times832$，本 deck 是 $1920\times1080$，故所有尺寸按 $1.5$ 倍等比换算.   
+封面刻意不带 `.slide-logo` (右上角让给校园照片，且标识条自带 ZMIC 标识)，  
+也不带 `.kicker` (标识条已在视觉上承担该角色)；第 $2$ 页起两者恢复. 
 
 
 
