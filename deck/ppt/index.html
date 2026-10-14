@@ -48,7 +48,8 @@ MathJax = {
   <!-- ============================================================
        PAGE 2 — 目录
        三部分各占一栏, 按 -> 逐栏出现.
-       第一部分的小节已定 (第一章 8 节), 第 1 节是本轮要讲的那一节, 故高亮.
+       第一部分的小节已定 (第一章 8 节), 不再标"当前讲到哪一节" —— 原先那套
+       高亮 (li.is-current + 每页的 data-section + 跟随当前页的脚本) 已整段移除.
        第二部分 (自由形变) 与第三部分 (代码实现) 连小节名都还没定, 留占位符;
        三部分的讲述人也都是占位符.
   ============================================================ -->
@@ -63,7 +64,7 @@ MathJax = {
           <h3>基础知识</h3>
         </div>
         <ol class="toc-list">
-          <li class="is-current"><b>第 1 节</b> 配准问题与术语</li>
+          <li><b>第 1 节</b> 配准问题与术语</li>
           <li><b>第 2 节</b> 配准框架</li>
           <li><b>第 3 节</b> 图像内插</li>
           <li><b>第 4 节</b> 变换模型</li>
@@ -97,8 +98,8 @@ MathJax = {
        PAGE 3 — 1.1 配准是什么
        docs/ch1_registration_basics.md §1 第 1-3 段 + fig1_1_registration_concept.png
        (图 1880x780, 比例 2.41, 适合整行宽幅)
-       data-section 是第一部分的小节号, 只给目录页高亮用 (见文件末尾的脚本);
-       封面与目录本身不带, 这样翻到目录时高亮停在上一次讲到的节.
+       data-section 只是这几个页面的出处标注 (这一页属第 1 节); 它不再驱动任何
+       行为 —— 原先"目录高亮跟随当前页"的那段脚本已整个删掉.
   ============================================================ -->
   <section class="slide" data-title="配准概念" data-section="1">
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
@@ -2055,6 +2056,13 @@ MathJax = {
 // Build animation for slides with .build-step elements.
 // Guarded everywhere: the MutationObserver below also fires while slides are
 // being added/removed, i.e. when there is no active slide at all.
+//
+// The table of contents deliberately has NO current-section state: no row is
+// ever highlighted.  What used to live here was a `syncTocSection()` that read
+// each active slide's `data-section` and moved a `.is-current` class onto the
+// matching `.toc-list` row; the first column is marked once and statically, by
+// `.toc-col.is-active` on the column itself.  The script and the class were
+// removed together, so the deck no longer changes the TOC at all.
 (function() {
   var currentStep = 0;
   var activeSlide = null;
@@ -2076,32 +2084,10 @@ MathJax = {
     return document.querySelector('.slide.is-active');
   }
 
-  // --- 目录高亮跟随当前页 -------------------------------------------
-  // 第 3 页起每页带 data-section="<小节号>"; 目录第一栏的第 n 行就是第 n 节.
-  // 只在活动页真的带 data-section 时才改, 于是封面与目录本身会保留上一次的
-  // 高亮 —— 翻回目录时看到的正是刚讲完的那一节, 而不是空着.
-  // 只取 .deck 里的第一份 .toc-list: runtime.js 的 O 键总览会在 body 下
-  // 克隆一份 .slide, 那些克隆里也有 .toc-list, 不限定就会索引错位.
-  var tocSections = document.querySelector('.deck .toc-list');
-  function syncTocSection() {
-    if (!tocSections) { return; }
-    var slide = activeSlideEl();
-    if (!slide) { return; }
-    var n = parseInt(slide.getAttribute('data-section') || '', 10);
-    if (!(n >= 1) || n > tocSections.children.length) { return; }
-    var row = tocSections.children[n - 1];
-    if (row.classList.contains('is-current')) { return; }
-    for (var i = 0; i < tocSections.children.length; i++) {
-      tocSections.children[i].classList.remove('is-current');
-    }
-    row.classList.add('is-current');
-  }
-
   function syncToActiveSlide() {
     var slide = activeSlideEl();
     if (!hasBuild(slide)) { resetBuild(null); }
     else if (activeSlide !== slide) { resetBuild(slide); }
-    syncTocSection();
   }
 
   document.addEventListener('keydown', function(e) {

@@ -591,14 +591,9 @@
   gap: 10px;
   font-size: 22px;
   line-height: 1.4;
-  /* The negative left margin cancels the padding so every row's text still
-     starts on the column's edge; the border-left is transparent on all rows
-     so only the current one shows a bar, without shifting any text. */
-  padding: 9px 0 9px 12px;
-  margin-left: -12px;
+  padding: 9px 0;
   color: var(--text-2);
   border-bottom: 1px dashed var(--border);
-  border-left: 3px solid transparent;
 }
 .toc-list li b {
   flex: 0 0 auto;
@@ -607,14 +602,11 @@
   font-weight: 600;
   color: var(--text-3);
 }
-/* The part this round actually covers. */
-.toc-list li.is-current {
-  color: var(--text-1);
-  font-weight: 600;
-  background: var(--surface-2);
-  border-left-color: var(--accent);
-}
-.toc-list li.is-current b { color: var(--accent); }
+/* The rows carry no "current section" state: the first column is marked once, by
+   `.toc-col.is-active` on the column itself (the part this chapter covers), and
+   no row is highlighted.  The former `li.is-current` rule and its scripted
+   follower were removed together -- see the note at the top of index.html's
+   script block. */
 .toc-tbd {
   flex: 1;
   min-height: 260px;
