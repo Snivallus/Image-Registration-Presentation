@@ -3088,7 +3088,7 @@ def _framework_diagram(recap: bool = False):
              ("§3 最邻近 / 双线性 / 双三次",))
         cell(6.10, 4.55, 3.10, 1.35,
              "代价函数 $J=\\mathcal{M}+\\lambda\\mathcal{R}$",
-             ("§5 相似度: SSD·CC | MI·NMI", "§6 正则化: 弯曲能 + 位移界·软约束"))
+             ("§5 相似度: $\\mathcal{S}_{\\rm SSD}$·$\\mathcal{S}_{\\rm CC}$ | MI·NMI", "§6 正则化: 弯曲能 + 位移界·软约束"))
         cell(9.00, 2.55, 2.20, 1.35, "优化",
              ("§7 梯度下降 / Powell", "多分辨率由粗到细"))
         cell(6.10, 0.70, 3.10, 1.35, "坐标变换 $T_\\Phi$",

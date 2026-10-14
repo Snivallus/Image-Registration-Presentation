@@ -488,6 +488,20 @@
 .fig-fit.fig-h29 { max-height: 29vh; }
 .fig-fit.fig-h32 { max-height: 32vh; }
 .fig-fit.fig-h64 { max-height: 64vh; }
+/* §6–§8.  Named per section because each number is the value measured for that
+   one page, and because the digits themselves collide with §5's: §6's panorama
+   is 50vh while §8's is also 50vh but a different page's budget.
+   The two 64s are the same shape of decision as §5's: a 1.89:1 two-row figure
+   plus a kicker, a heading and one reading line leaves 695 px, i.e. 64vh. */
+.fig-fit.fig-s6h38 { max-height: 38vh; }
+.fig-fit.fig-s6h50 { max-height: 50vh; }
+.fig-fit.fig-s6h62 { max-height: 62vh; }
+.fig-fit.fig-s6h64 { max-height: 64vh; }
+.fig-fit.fig-s7h64 { max-height: 64vh; }
+.fig-fit.fig-s7h70 { max-height: 70vh; }
+.fig-fit.fig-s7h78 { max-height: 78vh; }
+.fig-fit.fig-s8h50 { max-height: 50vh; }
+.fig-fit.fig-s8h67 { max-height: 67vh; }
 /* Section 4's display formulas are supporting detail rather than the page's
    headline (section 2's two bands are), so they step down from 36 px. That is
    ~17% of their height, which is what several of these pages were over by. */
@@ -860,6 +874,28 @@
    page's own captions in view.  The caps themselves are declared next to
    .fig-fit, where their specificity matters. */
 .fig-block .cap { font-size: 21px; line-height: 1.45; color: var(--text-3); }
+
+/* ============================================================
+   CONTENT PAGES §6, §7, §8
+   ============================================================ */
+
+/* --- P63: the component table beside the three pillars -----------
+   The table's own first column is a section number, so it is set well narrower
+   than the body tables: at that width every cell still fits one line, and the
+   table is the page's whole left half rather than a strip across it. */
+.split-s8 { grid-template-columns: 1040px minmax(0, 1fr); align-items: start; }
+.split-s8 .card h4 { font-size: 26px; margin-bottom: 10px; }
+.split-s8 .card p { font-size: 22px; }
+.split-s8 .card li { font-size: 22px; }
+
+/* --- P51 / P56 / P63 / P64: tables whose first column is a symbol or a
+   label rather than a sentence.  `.tbl td:first-child` was introduced for §5's
+   four-measure table, where the first cell IS the row's name; on these tables
+   the name is in the second cell (§6's constants) or the first cell is a plain
+   value (§6/§8's sections).  The rule is (0,2,1), so it beats a bare class, and
+   the class that counters it carries `.slide` for the same reason.  The class
+   keeps §5's name because that is the rule it is overriding. */
+.slide .tbl-s5 td:first-child { font-weight: 400; color: var(--text-2); }
 
 /* ============================================================
    MATH (inline)
