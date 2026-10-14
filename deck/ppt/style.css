@@ -924,16 +924,20 @@
    CONTENT PAGES §6, §7, §8
    ============================================================ */
 
-/* --- P63: the component table beside the three pillars -----------
-   The table's own first column is a section number, so it is set well narrower
-   than the body tables: at that width every cell still fits one line, and the
-   table is the page's whole left half rather than a strip across it. */
-.split-s8 { grid-template-columns: 1040px minmax(0, 1fr); align-items: start; }
-.split-s8 .card h4 { font-size: 26px; margin-bottom: 10px; }
-.split-s8 .card p { font-size: 22px; }
-.split-s8 .card li { font-size: 22px; }
+/* --- P63: the component table, now full width --------------------
+   This page used to be a two-column split (table | 三根支柱 card), and the
+   split was sized to the table's own content: its third column needs 620 px of
+   text at 20 px type and the table wants ~876 px in all, so the grid column was
+   set to 880 px (first two cells pinned at 150/60) instead of the round 1040 px
+   that had stretched the third column to 812 px and left a 190 px hole at the
+   table's right edge.
+   The page has since been changed to one full-width table with the 三根支柱
+   paragraph as a note under it, so `.split-s8` has no element left to match and
+   its rules were dropped; the content sizing above is kept here as the record of
+   why the old split looked wrong.  Nothing on this page needs a page-specific
+   width now -- `.tbl-s5` (0,2,1) is all that is still applied. */
 
-/* --- P51 / P56 / P63 / P64: tables whose first column is a symbol or a
+/* --- P51 / P56 / P64: tables whose first column is a symbol or a
    label rather than a sentence.  `.tbl td:first-child` was introduced for §5's
    four-measure table, where the first cell IS the row's name; on these tables
    the name is in the second cell (§6's constants) or the first cell is a plain
