@@ -21,7 +21,8 @@
 │   ├── ch1_registration_basics.md          # 第一章 基础知识 (已完成, 本仓库维护)
 │   ├── ch2_free_form_deformation.md        # 第二章 自由形变 (交给他人撰写)
 │   ├── img/                                # 插图: fig1_* 由 make_fig1.py 生成, 其余为论文/笔记裁剪图
-│   └── make_fig1.py                        # 全部插图的生成脚本 (自绘 + 拼版)
+│   ├── make_fig1.py                        # 全部插图的生成脚本 (自绘 + 拼版)
+│   └── demo/                               # 单图提取演示: TPS 把正方形弯成外接圆 (脚本 + 讲解 + 产物)
 ├── data/                  # 出图用的原始扫描件
 │   └── DIP 2.20(a) (chronometer 3600x2808).tif     # §$3$ 三方法对比图的原始扫描件
 ├── materials/             # 老师提供的论文、课程笔记、作业代码
@@ -120,6 +121,8 @@ lectures\.venv\Scripts\python.exe docs\make_fig1.py     # 重写 docs/img/fig1_*
 ```
 
 `make_fig1.py` 支持只重画一张: `--only 4_before_registration` (标签是文件名里 `fig1_` 之后的部分, 可重复), 不出图时不必重跑全部四十五张.
+
+§$4.3.1$ 那张 TPS 图另有一份**独立提取版**放在 `docs/demo/` (`tps_warp.py` + `README.md` + 产物): 它只留下画这张图所需的代码, 不引用 `lectures/ffd_registration.py`、也不读任何图像数据, 注释换成中文并把"解 $20\times20$ 方程组""Newton 求逆""两处自检"的日志写详细了些. 数值与四格布局与原脚本一致, 产物与 `docs/img/fig1_4_tps_warp.png` **逐字节相同** (实测 SHA256 相同), 两边互为回归检查.
 
 其中 §$1$ 的第一张图 (固定图像 / 浮动图像 / 形变后的浮动图像) 不是手调参数画出来的: 脚本用 `lectures/ffd_registration.py` 的 B 样条基做最小二乘拟合, 把"圆面 $\to$ 三角形"的径向映射拟合到控制网格上, 再用同一内核重采样, 所以那圈网格确实是位移场的可见形式; 脚本会顺手打印最大位移、格宽与折叠像素比例.
 

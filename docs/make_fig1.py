@@ -1079,6 +1079,13 @@ def fig_displacement_fields() -> None:
 # This is a re-design: an earlier TPS/FFD comparison figure was withdrawn for
 # looking bad (README section 2.2), and the old figure is not reused here.
 #
+# fig1_4_tps_warp has a STANDALONE EXTRACT at `docs/demo/` (`tps_warp.py` plus a
+# README that walks through it), for a reader who wants this one figure without
+# the rest of this script: the extract drops the ffd_registration import and every
+# data file, keeps the same kernel, the same 20x20 system, the same layout, and
+# writes a byte-identical PNG.  Editing one copy without the other makes them
+# drift, so after a change to either, rebuild both and compare the two hashes.
+#
 # The configuration of fig1_4_tps_warp, and why exactly this one.  The source is
 # an inscribed square (half-side S) and the target is its circumcircle
 # (R = S*sqrt(2)).  The 4 corners of an inscribed square already LIE on that
