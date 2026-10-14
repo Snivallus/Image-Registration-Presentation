@@ -124,7 +124,7 @@ MathJax = {
       <img class="fig-wide" src="assets/img/fig1_1_registration_concept.png"
            alt="固定图像、浮动图像与形变后的浮动图像">
     </figure>
-    <p class="bottom-note">配准让两幅图像进入同一个 "坐标系"，因而可以融合或比较它们携带的信息.</p>
+    <p class="bottom-note">配准让两幅图像进入同一个「坐标系」，因而可以融合或比较它们携带的信息.</p>
   </section>
 
   <!-- ============================================================
@@ -692,8 +692,8 @@ MathJax = {
       <img class="fig-fit fig-h62" src="assets/img/fig1_4_registration_progression.png"
            alt="上排是刚性、仿射、形变三种变换的配准结果，下排是对应的差图">
     </figure>
-    <p class="bottom-note">刚性配准后差图里仍有大量失配; 仿射配准改善有限——它描述不了局部形变;
-      <br>形变配准后差图明显变暗，即残差显著减小.</p>
+    <p class="bottom-note">刚性配准后差图里仍有大量失配; 仿射配准改善有限，它描述不了局部形变;
+      <br>形变配准后差图明显变暗，残差显著减小.</p>
   </section>
 
   <!-- ============================================================
@@ -763,7 +763,7 @@ MathJax = {
        PAGE 22 — 4.6 旋转例子的两个实现细节
        docs/ch1_registration_basics.md §4.1 第 9-11 段 +
        fig1_4_rotation_interpolation.png (1521x1144) 与 rotation_crop.png (1092x997).
-       两张并排, 都按 56vh 封顶 —— 这是"两个细节"最省的排法.
+       两张并排, 都按 56vh 封顶 —— 这是「两个细节」最省的排法.
   ============================================================ -->
   <section class="slide" data-title="旋转的两个细节" data-section="4">
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
@@ -868,8 +868,8 @@ MathJax = {
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">4.9 TPS formula</p>
     <h2 class="h2">薄板样条的内插函数</h2>
-    <p class="lede mt-s">给定固定图像上的 $n$ 个控制点 $\phi_1,\dots,\phi_n$ 与浮动图像上的
-      对应控制点 $\phi_1',\dots,\phi_n'$，内插函数写成</p>
+    <p class="lede mt-s">给定固定图像上的 $n$ 个控制点 $\phi_1,\dots,\phi_n$ 与浮动图像上
+      对应的控制点 $\phi_1',\dots,\phi_n'$:</p>
     <div class="eq-display mt-s">$$
       \begin{aligned}
       T(x,y)
@@ -884,14 +884,13 @@ MathJax = {
       \end{aligned}
     $$</div>
     <p>其中 $\mathbf A\in\mathbb R^{2\times3}$，$\mathbf B\in\mathbb R^{2\times n}$，
-      一共 $2(n+3)$ 个参数.</p>
-    <p class="mt-m">「薄板」这个名字来自它的构造原理: 在所有经过这 $n$ 对控制点的内插函数里，
+      共 $2(n+3)$ 个参数.</p>
+    <p class="mt-m">「薄板」这个名字来自构造原理: 经过这 $n$ 对控制点的内插函数里，
       薄板样条是<b>弯曲能最小</b>的那一个. 这个弯曲能就是第 $6$ 节要用的正则项 ——
-      区别在于 TPS 把它当作内插的构造原理，而 FFD 把它当作位移场的惩罚项.</p>
+      <br>区别在于 TPS 把它当作内插的构造原理，而 FFD 把它当作位移场的惩罚项.</p>
     <div class="card card-warn mt-s">
-      <p>TPS 的两个代价: ① 每个控制点都影响整幅图像，动一个点，整幅图像跟着动，
-        局部想改一点点是做不到的; ② 控制点较多时 $\mathbf\Sigma$ 变成大稠密矩阵，
-        线性方程组的求解代价较为昂贵.</p>
+      <p>TPS 的两个代价: ① 每个控制点都影响整幅图像，动一个点整幅跟着动，局部想改一点点是
+        做不到的; ② 控制点较多时 $\mathbf\Sigma$ 变成大稠密矩阵，线性方程组的求解代价较为昂贵.</p>
     </div>
   </section>
 
@@ -904,8 +903,8 @@ MathJax = {
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">4.10 TPS system</p>
     <h2 class="h2">从 $n$ 对控制点到线性方程组</h2>
-    <p class="lede mt-s">因为薄板样条要求目标图像的控制点和源图像的控制点完全重合，
-      $n$ 对控制点提供 $2n$ 个方程.</p>
+    <p class="lede mt-s">薄板样条要求目标图像的控制点与源图像的控制点完全重合，
+      于是 $n$ 对控制点提供 $2n$ 个方程.</p>
     <div class="eq-display mt-s">$$
       \mathbf P' = \mathbf A\mathbf P + \mathbf B\mathbf\Sigma,
       \qquad
@@ -914,7 +913,7 @@ MathJax = {
       \mathbf\Sigma = \big[\sigma(\lVert\phi_i-(x_j,y_j)\rVert_2)\big]_{ij}
       \in\mathbb R^{n\times n}
     $$</div>
-    <p class="mt-s">总参数量是 $2(n+3)$，比 $2n$ 多 $6$ 个，所以要再补 $6$ 个方程保证解的唯一性:</p>
+    <p class="mt-s">总参数量 $2(n+3)$ 比 $2n$ 多 $6$ 个，所以要再补 $6$ 个方程保证解唯一:</p>
     <div class="eq-display">$$
       \mathbf B\mathbf P^\top = 0_{2\times3}
     $$</div>
@@ -937,8 +936,8 @@ MathJax = {
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">4.11 TPS example</p>
     <h2 class="h2">正方形弯成它的外接圆</h2>
-    <p class="lede mt-s">用 $17$ 对控制点把正方形弯成外接圆: 边界上每边 $5$ 个共 $16$ 个等分点，
-      再加中心点; 对应点由径向映射给出 —— 边界上每个点沿半径向外顶到外接圆上.</p>
+    <p class="lede mt-s">用 $17$ 对控制点把正方形弯成外接圆: 每边 $5$ 个共 $16$ 个等分点，
+      再加中心点; 对应点由径向映射给出，每个点沿半径向外顶到外接圆上.</p>
     <figure class="fig-block mt-s">
       <img class="fig-fit fig-h64" src="assets/img/fig1_4_tps_warp.png"
            alt="(a) 原始内容与控制点，箭头是控制点的位移; (b) 重采样后的浮动图像; (c)(d) 正向位移场的两个分量">
@@ -964,10 +963,12 @@ MathJax = {
            alt="(a) 原始控制点与位移，只有中心点在动; (b) 等距网格的自交就是折叠; (c) 用 Jacobian 行列式的符号标出同一件事">
     </figure>
     <p class="bottom-note">(b) 里网格线的自交就是<b>折叠</b>: 两个不同的源点被映到同一个位置，
-      于是那里没有单值的逆映射. (c) 用 $\det\mathbf J_T$ 的符号标出同一件事: 黑线是
-      $\det\mathbf J_T=0$ 的等值线，线内那片蓝色区域 $\det\mathbf J_T<0$.
-      实测这一例 $\det\mathbf J_T$ 的最小值为 $-0.653$，正方形内 $18.7\%$ 的面积被翻面;
-      作为对照，中心点的位移不超过 $1.0$ 个半边长时全图仍处处 $\det\mathbf J_T>0$.</p>
+      于是那里没有单值的逆映射.
+      <br>(c) 用 $\det\mathbf J_T$ 的符号标出同一件事: 黑线是 $\det\mathbf J_T=0$ 的等值线，
+      线内那片蓝色区域 $\det\mathbf J_T<0$.</p>
+    <p class="bottom-note">实测这一例 $\det\mathbf J_T$ 的最小值为 $-0.653$，正方形内
+      $18.7\%$ 的面积被翻面; 作为对照，中心点的位移不超过 $1.0$ 个半边长时全图仍处处
+      $\det\mathbf J_T>0$.</p>
   </section>
 
   <!-- ============================================================
@@ -980,11 +981,11 @@ MathJax = {
     <h2 class="h2">自由形变: 点控制 $+$ 局部影响 $+$ 规则网格</h2>
     <p class="lede mt-s">替代方案是把 TPS 的「点控制 $+$ 全局影响 $+$ 控制点任意配置」
       换成「点控制 $+$ 局部影响 $+$ 规则化控制点」，这就是<b>自由形变</b>
-      (Free-Form Deformation, FFD): 通过操作一个控制点网格来变形物体.</p>
+      (free-form deformation, FFD).</p>
     <p class="mt-s">FFD 只要求控制点排成规则网格，<b>没有指定用哪组基函数</b>:
-      它源出计算机图形学，最早的形式用的是全局支撑的 Bernstein 多项式;
+      <br>它源出计算机图形学，最早用全局支撑的 Bernstein 多项式;
       医学图像配准把它换成三次 B 样条，换来局部支撑与 $C^2$ 连续.
-      所以 B 样条只是 FFD 的一种基函数选择 —— 本汇报下文说 FFD 时默认指 B 样条 FFD.</p>
+      所以 B 样条只是 FFD 的一种基函数选择 —— 下文说 FFD 时默认指 B 样条 FFD.</p>
     <p class="mt-s">控制点有两条选取路: ① 用两幅图中都能识别的解剖学或几何学地标，
       再通过优化灰度相似度去更新它们的位置; ② 把控制点等距排成规则网格 ——
       此时控制点只是变换的参数化手段，并不对应任何解剖结构，因此称为
@@ -1015,11 +1016,12 @@ MathJax = {
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">4.14 FFD lattice</p>
     <h2 class="h2">FFD 的参数化: 锚点与张量积</h2>
-    <p class="lede mt-s">把二维图像看作一个网格图，每个网格交点是一个控制点.
+    <p class="lede mt-s">把二维图像看作一个网格图，每个网格交点是一个控制点;
       锚点位置由一个固定格点给出: $\phi_{\mathbf i}=\mathbf o+\mathbf i\odot\mathbf h$.</p>
-    <p>设第 $r$ 维划成 $n_r$ 个单元，单元宽 (格宽) 为 $h_r$; $\mathbf o$ 是网格原点偏移，
-      $\odot$ 是逐分量乘，真正参与优化的是每个锚点上的<b>控制点位移</b> $\mathbf c_{\mathbf i}$.
-      注意锚点并不只落在图像内部 —— 每边还要再外扩一圈，它们落在图像边界之外，却仍然参与参数化.</p>
+    <p>设第 $r$ 维划成 $n_r$ 个单元，格宽为 $h_r$; 真正参与优化的是每个锚点上的
+      <b>控制点位移</b> $\mathbf c_{\mathbf i}$.
+      <br>注意锚点并不只落在图像内部 —— 每边还要再外扩一圈，它们落在图像边界之外，
+      却仍然参与参数化.</p>
     <div class="eq-display eq-sm">$$
       T_\Phi(\mathbf x)=\mathbf x+\sum_{l_1=0}^{3}\dotsm\sum_{l_d=0}^{3}
       \Big[\prod_{r=1}^{d}B_{l_r}(u_r)\Big]\,\mathbf c_{\lfloor\mathbf x/\mathbf h\rfloor-\mathbf 1+\mathbf l},
@@ -1041,7 +1043,7 @@ MathJax = {
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">4.15 B-spline basis</p>
     <h2 class="h2">三次 B 样条基与两条再现性</h2>
-    <p class="lede mt-s">三次均匀 B 样条基由四段组成:</p>
+    <p class="mt-s">三次均匀 B 样条基由四段组成:</p>
     <div class="eq-display eq-sm">$$
       B_0(t)=\frac{(1-t)^3}{6},\quad
       B_1(t)=\frac{3t^3-6t^2+4}{6},\quad
@@ -1049,10 +1051,11 @@ MathJax = {
       B_3(t)=\frac{t^3}{6}
     $$</div>
     <p>它们满足两条恒等式 $\sum_{l=0}^{3}B_l(t)=1$ 与 $\sum_{l=0}^{3}B_l(t)\,(l-1)=t$
-      (实测误差均为 $2.2\times10^{-16}$). 前一条给出<b>常值再现</b>: 整个控制网格取同一个位移时，
-      位移场就是恒定的 $\mathbf c$，即一次纯平移.</p>
-    <p>两条合起来给出<b>线性再现</b>: 控制点位移取自同一个仿射函数时，FFD 输出的位移场就是那个
-      仿射函数 —— 也就是说 FFD 能精确表示任意仿射变换 (实测最大偏差 $5.3\times10^{-15}$，
+      (实测误差均为 $2.2\times10^{-16}$).</p>
+    <p>前一条给出<b>常值再现</b>: 整个控制网格取同一个位移时，位移场就是恒定的 $\mathbf c$，
+      即一次纯平移.
+      <br>两条合起来给出<b>线性再现</b>: 控制点位移取自同一个仿射函数时，FFD 输出的位移场
+      就是那个仿射函数 —— FFD 能精确表示任意仿射变换 (实测最大偏差 $5.3\times10^{-15}$，
       即机器精度).</p>
     <figure class="fig-block mt-s">
       <img class="fig-fit fig-h42" src="assets/img/fig1_4_ffd_support.png"
@@ -1108,7 +1111,7 @@ MathJax = {
        + fig1_4_ffd_folding.png (1269x939, 比例 1.35).
   ============================================================ -->
   <section class="slide" data-title="位移界与折叠" data-section="4">
-    <img class="slide-logo" src="assets/img/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">4.18 Folding bound</p>
     <h2 class="h2">位移界与折叠</h2>
     <p class="lede mt-s">控制点位移的大小直接关系到折叠. 位移界
@@ -1123,7 +1126,7 @@ MathJax = {
       <img class="fig-fit fig-h52" src="assets/img/fig1_4_ffd_folding.png"
            alt="相邻锚点朝相反方向推的棋盘式位移: 上排位移界 2.5h 时网格线仍不相交，下排 4.0h 时网格线开始自交">
     </figure>
-    <p class="bottom-note">注意这是充分不必要条件: 超过这个界并不必然折叠，只是不再有保证.
+    <p class="bottom-note">注意这是充分不必要条件: 超过这个界并不必然折叠，只是不再有保证 ——
       棋盘式位移下实测: $\delta_{\mathbf c}=2.5h$ 时网格线仍互不相交，$\det\mathbf J_T\ge+0.14$;
       $\delta_{\mathbf c}=4.0h$ 时网格线开始自交，$\det\mathbf J_T$ 降到 $-0.38$，
       标蓝区域占全图 $23.1\%$.</p>
@@ -1138,14 +1141,14 @@ MathJax = {
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">4.19 TPS vs FFD</p>
     <h2 class="h2">同一个形变，两种参数化</h2>
-    <p class="lede mt-s">两行做的是同一件事: 把上一小节那个正方形弯成它的外接圆
+    <p class="lede mt-s">两行是同一个形变: 把上一小节那个正方形弯成它的外接圆
       (半径 $32\sqrt2=45.25$ 像素).</p>
     <figure class="fig-block mt-s">
       <img class="fig-fit fig-h62" src="assets/img/fig1_4_tps_vs_ffd.png"
            alt="上排 TPS 的位移场是光滑的一整片; 下排 FFD 的位移场由局部基函数拼出来">
     </figure>
     <p class="bottom-note">上排 TPS 用 $17$ 个全局支撑的控制点，下排 FFD 用 $16\times16$ 个单元的规则点阵.
-      代价可以量出来: TPS 精确插值它的 $17$ 个控制点 ($1.1\times10^{-15}$); FFD 用最小二乘拟合
+      <br>代价可以量出来: TPS 精确插值它的 $17$ 个控制点 ($1.1\times10^{-15}$); FFD 用最小二乘拟合
       同一个形变场，点阵残差 $0.086$ 像素、边界偏差 $0.49$ 像素 (均方根 $0.25$).
       同样的精度，FFD 的参数多了一个数量级 —— 这就是「局部影响」的代价.</p>
   </section>
@@ -1159,7 +1162,7 @@ MathJax = {
     <p class="kicker">4.20 Other models</p>
     <h2 class="h2">其他非线性变换</h2>
     <p class="lede mt-s">非线性变换也叫形变变换，自由度很高，能贴合局部差异.
-      问题在于 "什么样的形变是合理的" 没有唯一答案 —— 常用模型汇总如下:</p>
+      问题在于「什么样的形变是合理的」没有唯一答案，常用模型汇总如下:</p>
     <table class="tbl tbl-tight mt-s">
       <thead>
         <tr><th>模型</th><th>思想</th><th>正则项 / 约束</th><th>特点</th></tr>
@@ -1187,7 +1190,7 @@ MathJax = {
     </table>
     <p class="bottom-note">这些支线本汇报不再展开. 选择 FFD 作为主题的理由: 它站在
       「参数化 $+$ 局部支撑 $+$ 规则网格」这一格，模型容易写清、容易实现，计算也足够高效;
-      而它留下的问题也很明确 —— 格宽限制了局部形变能力，位移过大又会折叠.</p>
+      <br>而它留下的问题也很明确 —— 格宽限制了局部形变能力，位移过大又会折叠.</p>
     <div class="bottom-bar mt-s">
       <h4>本节要点</h4>
       <ul class="point-list">
@@ -1238,8 +1241,8 @@ MathJax = {
       <li class="build-step" data-build="3"><b>④</b> $\mathrm{NMI}$</li>
     </ul>
     <p class="bottom-note build-step" data-build="3">四者进目标函数的方式不同: SSD 本身是距离 (越小越好)，
-      而 CC、MI、NMI 都是相似度 (越大越好)，所以后三者在 $\mathcal M$ 里要取负号 —— 这正是第 $2$ 节
-      "相似度取负号" 那句的来历.</p>
+      而 CC、MI、NMI 都是相似度 (越大越好)，所以后三者在 $\mathcal M$ 里要取负号 ——
+      <br>这正是第 $2$ 节「相似度取负号」那句的来历.</p>
   </section>
 
   <!-- ============================================================
@@ -1264,7 +1267,7 @@ MathJax = {
       <div class="card card-warn">
         <h4>什么时候失效</h4>
         <p class="mb-0">灰度整体偏移或缩放 (例如增益不同) 会让它在完全对齐时也不为零 ——
-          两幅图明明对齐了，$\mathcal S_{\mathrm{SSD}}$ 却还挂着几百.</p>
+          <br>两幅图明明对齐了，$\mathcal S_{\mathrm{SSD}}$ 却还挂着几百.</p>
       </div>
     </div>
     <p class="bottom-note mt-s">它只在同一模态、灰度关系稳定的场合可用.</p>
@@ -1279,7 +1282,7 @@ MathJax = {
     <p class="kicker">5.3 CC</p>
     <h2 class="h2">相关系数</h2>
     <p class="lede mt-s">把两幅图的灰度各自减去重叠区内的平均灰度，再求归一化内积 ——
-      它把"灰度差多少"换成了"灰度一起不一起变".</p>
+      它把「灰度差多少」换成了「灰度一起不一起变」.</p>
     <div class="eq-display eq-sm mt-s">$$\begin{aligned}
       \mathcal S_{\mathrm{CC}}\big(I_{\mathrm f},I_{\mathrm m}\circ T\big)
       =\frac{\sum_{\mathbf i}\big(I_{\mathrm f}(\mathbf i)-\overline{I}_{\mathrm f}\big)
@@ -1287,15 +1290,15 @@ MathJax = {
       {\sqrt{\sum_{\mathbf i}\big(I_{\mathrm f}(\mathbf i)-\overline{I}_{\mathrm f}\big)^2}\;
       \sqrt{\sum_{\mathbf i}\big(I_{\mathrm m}(T(\mathbf i))-\overline{I}_{\mathrm m\circ T}\big)^2}}
       \end{aligned}$$</div>
-    <p class="mt-s">其中 $\overline{I}$ 是重叠区内的平均灰度，两个减均值把"亮度"与"对比度"从比较里去掉.
+    <p class="mt-s">其中 $\overline{I}$ 是重叠区内的平均灰度，两个减均值把「亮度」与「对比度」从比较里去掉.
       于是它容忍两幅图灰度之间的仿射关系 ($I_{\mathrm f}\approx b\,I_{\mathrm m}+a$)，也比 SSD 抗噪声.</p>
     <div class="card card-warn mt-s">
       <h4>什么时候失效</h4>
-      <p class="mb-0">它仍然要求"灰度大的地方对应灰度大的地方"—— 灰度关系必须是<b>单调</b>的.
+      <p class="mb-0">它仍然要求「灰度大的地方对应灰度大的地方」，灰度关系必须是<b>单调</b>的.
         模态一变，这个前提就不成立 (超声的亮斑在 CT 里可能是一片暗区).</p>
     </div>
     <p class="bottom-note">到这里两个度量都还在比灰度<b>值</b>. 下面换成只比灰度的<b>类别</b>:
-      不比差多少，只问"这两个灰度是不是常常一起出现".</p>
+      <br>不比差多少，只问「这两个灰度是不是常常一起出现」.</p>
   </section>
 
   <!-- ============================================================
@@ -1322,7 +1325,7 @@ MathJax = {
       </thead>
       <tbody>
         <tr><td>分布之间的距离</td>
-            <td>联合分布 $p(f,m)$ 与"两图独立"时 $p(f)p(m)$ 的 KL 距离</td>
+            <td>联合分布 $p(f,m)$ 与「两图独立」时 $p(f)p(m)$ 的 KL 距离</td>
             <td>依赖越强 $=$ 对得越齐</td></tr>
         <tr><td>直方图的扩散程度</td>
             <td>联合直方图越集中，$\mathrm{MI}$ 越大</td>
@@ -1343,7 +1346,7 @@ MathJax = {
     <p class="kicker">5.5 NMI</p>
     <h2 class="h2">归一化互信息</h2>
     <p class="lede mt-s">重叠区变小会让熵的估计整体变小，$\mathrm{MI}$ 的取值因而随重叠区大小改变 ——
-      优化就可能偏好"多把重叠区留在外面"的变换. 归一化互信息用两者的<b>比</b>代替<b>差</b>:</p>
+      优化就可能偏好「多把重叠区留在外面」的变换. 归一化互信息用两者的<b>比</b>代替<b>差</b>:</p>
     <div class="eq-display mt-s">$$\mathrm{NMI}\big(I_{\mathrm f},I_{\mathrm m}\circ T\big)
       =\frac{H\big(I_{\mathrm f}\big)+H\big(I_{\mathrm m}\circ T\big)}
       {H\big(I_{\mathrm f},I_{\mathrm m}\circ T\big)}$$</div>
@@ -1352,12 +1355,12 @@ MathJax = {
       <h4>进目标函数要带符号</h4>
       <p class="mb-0">$\mathcal S_{\mathrm{SSD}}$ 本身是距离 (越小越好)，
         $\mathcal S_{\mathrm{CC}}$、$\mathrm{MI}$、$\mathrm{NMI}$ 都是相似度 (越大越好)，
-        所以后三者在 $\mathcal M$ 里要取负号 —— 这正是第 $2$ 节"相似度取负号"那句的来历.</p>
+        所以后三者在 $\mathcal M$ 里要取负号 —— <br>这正是第 $2$ 节「相似度取负号」那句的来历.</p>
     </div>
   </section>
 
   <!-- ============================================================
-       PAGE 42 — 5.6 四个度量各自把什么当作"对齐"
+       PAGE 42 — 5.6 四个度量各自把什么当作「对齐」
        docs/ch1_registration_basics.md §5 + fig1_5_joint_histogram.png
        图是 deck/ppt 里那份再裁掉两排之间 110 px 纯白带的版本
        (code/make_fig_joint_histogram_trim.py), 比例 1.92 -> 2.15.
@@ -1369,7 +1372,7 @@ MathJax = {
   <section class="slide" data-title="四个度量的读数" data-section="5">
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">5.6 Four readings</p>
-    <h2 class="h2 h2-sm">四个度量各自把什么当作"对齐"</h2>
+    <h2 class="h2 h2-sm">四个度量各自把什么当作「对齐」</h2>
     <figure class="fig-block mt-s">
       <img class="fig-fit fig-h64" src="assets/img/fig1_5_joint_histogram_trimmed.png"
            alt="上排: 固定图与四幅浮动图 (a) 未配准 (b) 配准且灰度相同 (c) 灰度仿射关系 (d) 灰度类别对应; 下排: 四者与固定图的联合直方图, 共用一条对数色标, 每格左上角印着四个读数 (SSD / CC / MI / NMI)">
@@ -1380,7 +1383,7 @@ MathJax = {
 
   <!-- ============================================================
        PAGE 43 — 5.7 互信息实现里的三个细节
-       docs/ch1_registration_basics.md §5 "三个细节会明显影响结果".
+       docs/ch1_registration_basics.md §5 「三个细节会明显影响结果」.
        逐条揭示 (bin / 内插 / 平滑), 数字是 fig1_5_histogram_estimation 的三个面板.
   ============================================================ -->
   <section class="slide" data-title="MI 的三个实现细节" data-section="5">
@@ -1408,7 +1411,7 @@ MathJax = {
           峰值只剩 $2.28$.</p>
       </div>
     </div>
-    <p class="bottom-note build-step" data-build="3">图例里的"粗糙度"是曲线二阶差分的均方根，
+    <p class="bottom-note build-step" data-build="3">图例里的「粗糙度」是曲线二阶差分的均方根，
       也就是优化器实际要走的那点抖动.</p>
   </section>
 
@@ -1445,7 +1448,7 @@ MathJax = {
         $\mathrm{MI}$，$\Delta=0$ 处就是真正对齐的位置 —— 而优化器实际要走的，是这条曲线上的台阶与抖动.</figcaption>
     </figure>
     <p class="bottom-note">还有一类度量不比灰度本身，而比从灰度导出的<b>特征</b>: 梯度差、法向量夹角、
-      局部相位等; 它们的动机是超声一类图像里灰度不可靠、而结构边缘可靠 —— 第 $2$ 节"基于特征"
+      局部相位等; 它们的动机是超声一类图像里灰度不可靠、而结构边缘可靠 —— 第 $2$ 节「基于特征」
       那条路线指的就是它们，本汇报不再展开.</p>
   </section>
 
@@ -1477,7 +1480,7 @@ MathJax = {
         <p class="dim mb-0">三种等价读法: KL 距离、直方图集中程度、不确定性减少.</p>
       </div>
     </div>
-    <p class="bottom-note">相似度只回答"两幅图像现在有多像"，不回答"这个形变本身是否合理" ——
+    <p class="bottom-note">相似度只回答「两幅图像现在有多像」，不回答「这个形变本身是否合理」 ——
       后者要靠正则项，也就是下一节.</p>
     <figure class="fig-block mt-s">
       <img class="fig-fit fig-h32" src="assets/img/fig1_5_intensity_change.png"
@@ -1507,25 +1510,25 @@ MathJax = {
           <li>惩罚位移的大小 $\lVert\mathbf u\rVert^2$ —— 只压幅度，不管形状</li>
           <li><b>弯曲能</b> $\mathcal R_{\mathrm{bend}}$ —— 罚位移场的高阶导数</li>
         </ul>
-        <p class="dim mb-0">问的是"这个形变光滑吗".</p>
+        <p class="dim mb-0">问的是「这个形变光滑吗」.</p>
       </div>
       <div class="card build-step" data-build="2">
         <h4>② 拓扑 <span class="en-term">topology</span></h4>
         <ul class="fam-list">
           <li><b>位移界</b> $\delta_{\mathbf c}<\kappa_d^{-1}h$ —— 直接检查的充分条件</li>
-          <li><b>软约束</b> —— 把"$\det\mathbf J_T$ 不许跨 $0$"写进目标函数</li>
+          <li><b>软约束</b> —— 把「$\det\mathbf J_T$ 不许跨 $0$」写进目标函数</li>
         </ul>
-        <p class="dim mb-0">问的是"这个形变合法吗" —— 两回事.</p>
+        <p class="dim mb-0">问的是「这个形变合法吗」 —— 两回事.</p>
       </div>
     </div>
-    <p class="bottom-note">第 $4.18$ 节已经给过判据: 映射处处局部一一的充分条件是 Jacobian 行列式处处为正.
-      两类正则项分别从"光滑"与"单射"两侧去逼近它.</p>
+    <p class="bottom-note">第 $4.18$ 节已经给过判据: 映射处处局部一一的充分条件是 Jacobian 行列式
+      处处为正. 两类正则项分别从「光滑」与「单射」两侧去逼近它.</p>
   </section>
 
   <!-- ============================================================
        PAGE 47 — 6.2 罚幅度为什么不够
        docs/ch1_registration_basics.md §6 第 3-5 段 (朴素写法的毛病).
-       逐条揭示: 三类步长式的三种场, 说清"幅度"与"形状"两件事.
+       逐条揭示: 三类步长式的三种场, 说清「幅度」与「形状」两件事.
   ============================================================ -->
   <section class="slide" data-title="罚幅度不够" data-section="6">
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
@@ -1540,7 +1543,7 @@ MathJax = {
       </div>
       <div class="det build-step" data-build="2">
         <h4><b>②</b> $15^\circ$ 旋转 $+$ 平移</h4>
-        <p>同样被罚得很重: 它是仿射场，各点位移都不小，但形状仍然是"整体"的.</p>
+        <p>同样被罚得很重: 它是仿射场，各点位移都不小，但形状仍然是<b>整体</b>的.</p>
       </div>
       <div class="det build-step" data-build="3">
         <h4><b>③</b> 高频波纹</h4>
@@ -1575,8 +1578,8 @@ MathJax = {
     <div class="note-pair mt-s">
       <div class="card">
         <h4>对任意仿射变换为零</h4>
-        <p class="mb-0">仿射变换的二阶导数为零，所以弯曲能只惩罚位移场里"非仿射"的那部分 ——
-          这正是"先仿射、后形变"两阶段配准成立的依据.</p>
+        <p class="mb-0">仿射变换的二阶导数为零，所以弯曲能只惩罚位移场里<b>非仿射</b>的那部分 ——
+          <br>这正是「先仿射、后形变」两阶段配准成立的依据.</p>
       </div>
       <div class="card card-warn">
         <h4>常数网格必须给出精确的 $0$</h4>
@@ -1658,7 +1661,7 @@ MathJax = {
       <li><b>两个常数不可互换</b>: 逐轴条件约束各分量绝对值的最大值，球形条件约束平方和，
         两者的强弱随情形互换.</li>
       <li><b>充分不必要</b>: 超过这个界不必然折叠，只是不再有保证 —— 所以它适合做安全保证，
-        不能反过来当作"折叠的判据".</li>
+        不能反过来当作「折叠的判据」.</li>
     </ul>
   </section>
 
@@ -1690,12 +1693,12 @@ MathJax = {
     <div class="eq-display eq-sm mt-s">$$\mathcal R_{\mathrm{soft}}(T)\;\propto\;\frac{1}{V}\int_\Omega
       \max\big\{0,\;\gamma-\det\mathbf J_T\big\}^{2}\,\mathrm d\mathbf x$$</div>
     <p class="mt-s">当 $\det\mathbf J_T$ 低于阈值 $\gamma$ 时，按偏离阈值的程度施加惩罚.
-      阈值 $\gamma$ 是超参数: 取 $0$ 就是"只罚折叠"，取大一些则要求形变处处足够舒展 ——
-      较高的阈值不保证不折叠，但把折叠的代价抬得很高，让优化自己躲开.</p>
+      阈值 $\gamma$ 是超参数: 取 $0$ 就是「只罚折叠」，取大一些则要求形变处处足够舒展 ——
+      <br>较高的阈值不保证不折叠，但把折叠的代价抬得很高，让优化自己躲开.</p>
     <figure class="fig-block mt-s">
       <img class="fig-fit fig-s6h38" src="assets/img/fig1_6_folding_bound.png"
-           alt="(a) min det J_T 随棋盘式位移幅度线性下降 (斜率 -0.3452/格宽), 在 2.90 格宽处过零, 两条解析界 (0.489 与 0.626 格宽) 画成竖线; (b) 四个幅度下 det J_T 的归一化直方图, 尾巴跨过 0 就是折叠; (c) 软约束的阈值 γ 从'只罚折叠'到'要求处处舒展'">
-      <figcaption class="cap">左格把"界到底有多保守"量出来: 取到逐轴界时 $\min\det\mathbf J_T$ 还有
+           alt="(a) min det J_T 随棋盘式位移幅度线性下降 (斜率 -0.3452/格宽), 在 2.90 格宽处过零, 两条解析界 (0.489 与 0.626 格宽) 画成竖线; (b) 四个幅度下 det J_T 的归一化直方图, 尾巴跨过 0 就是折叠; (c) 软约束的阈值 γ 从「只罚折叠」到「要求处处舒展」">
+      <figcaption class="cap">左格把「界到底有多保守」量出来: 取到逐轴界时 $\min\det\mathbf J_T$ 还有
         $+0.83$，门槛比界松 $5.9$ 倍; 右格是阈值 $\gamma$ 罚什么.</figcaption>
     </figure>
   </section>
@@ -1712,10 +1715,9 @@ MathJax = {
       <img class="fig-fit fig-s6h62" src="assets/img/fig1_6_folding.png"
            alt="同一层脑 MR 上三种位移场的网格覆盖: (a) 不带拓扑约束的标准 FFD, 网格明显折叠; (b) 若干个小 FFD 复合, 不折叠且能表达大形变; (c) 引入软约束的 FFD, 不折叠但更保守">
     </figure>
-    <p class="read-row">(a) 标准 FFD 折叠 · (b) 复合: 构造上"要求"每一步都不折叠 ·
-      (c) 软约束: 在优化里"劝"形变别折叠</p>
-    <p class="bottom-note">正则项定了"什么样的形变算合理"，但把这个判断落到参数上还要靠优化 ——
-      这就是下一节.</p>
+    <p class="read-row">(a) 标准 FFD 折叠 · (b) 复合: 构造上<b>要求</b>每一步都不折叠 ·
+      (c) 软约束: 在优化里<b>劝</b>形变别折叠</p>
+    <p class="bottom-note">正则项定了「什么样的形变算合理」，但把这个判断落到参数上还要靠优化:</p>
   </section>
 
 
@@ -1723,7 +1725,7 @@ MathJax = {
        PAGE 55 — 7.1 优化为什么难
        docs/ch1_registration_basics.md §7 第 1-7 段 (目标函数 + 三个原因).
        逐条揭示: 三个原因各一项.
-       §6 末段"正则项定了'什么样的形变算合理'，但把这个判断落到参数上还要靠优化"
+       §6 末段「正则项定了'什么样的形变算合理'，但把这个判断落到参数上还要靠优化」
        只作为第 54 页的收尾一句, 不另占一页 —— 否则它与本页那三个原因重复.
   ============================================================ -->
   <section class="slide" data-title="优化概览" data-section="7">
@@ -1751,8 +1753,8 @@ MathJax = {
           叠加细小起伏.</p>
       </div>
     </div>
-    <p class="bottom-note">三条各自否掉一种做法: ①否掉"逐个参数扰动"的有限差分，②要求梯度一次算完，
-      ③要求从粗到细地找.</p>
+    <p class="bottom-note">三条各自否掉一种做法: ① 否掉「逐个参数扰动」的有限差分，
+      ② 要求梯度一次算完，③ 要求从粗到细地找.</p>
   </section>
 
   <!-- ============================================================
@@ -1794,9 +1796,9 @@ MathJax = {
     <h2 class="h2">台阶、抖动与三类步长</h2>
     <figure class="fig-block mt-s">
       <img class="fig-fit fig-s7h64" src="assets/img/fig1_7_step_size.png"
-           alt="(a) 同一方向上的目标函数在三种直方图估计下的样子: 最近邻配硬分箱是台阶、线性内插与 Parzen 平滑只剩抖动、谷底在 s=0; (b) 同一初值下的三类步长轨迹: 固定步长在谷底来回、递减步长第 11 步就'以为收敛'、自适应第 27 步落进谷底; (c) 自适应规则自己的步长阶梯与 α0/t 对照">
+           alt="(a) 同一方向上的目标函数在三种直方图估计下的样子: 最近邻配硬分箱是台阶、线性内插与 Parzen 平滑只剩抖动、谷底在 s=0; (b) 同一初值下的三类步长轨迹: 固定步长在谷底来回、递减步长第 11 步就「以为收敛」、自适应第 27 步落进谷底; (c) 自适应规则自己的步长阶梯与 α0/t 对照">
     </figure>
-    <p class="read-row">(a) 台阶与抖动就是"梯度永远不为零"的来源 ·
+    <p class="read-row">(a) 台阶与抖动就是「梯度永远不为零」的来源 ·
       (b) 谷底半宽 $0.24$ 像素，$\alpha_0=0.48$ 像素</p>
   </section>
 
@@ -1849,7 +1851,7 @@ MathJax = {
   <!-- ============================================================
        PAGE 60 — 7.6 多分辨率 (整页图)
        fig1_7_multiresolution.png 954x418 (2001 Schnabel 图 1 引用图); 78vh 时原尺寸 954x418.
-       原文图注"中间分辨率会把上一级低分辨率的形变修掉一部分"正是第 7 节"每层只需在上一层
+       原文图注「中间分辨率会把上一级低分辨率的形变修掉一部分」正是第 7 节「每层只需在上一层
        附近搜索"那句.
   ============================================================ -->
   <section class="slide" data-title="多分辨率" data-section="7">
@@ -1857,8 +1859,8 @@ MathJax = {
     <p class="kicker">7.6 Multi-resolution</p>
     <h2 class="h2">多分辨率: 由粗到细</h2>
     <p class="lede mt-s">它解决的正是第 $4.17$ 节留下的那对矛盾: 格宽小能贴细节，
-      但自由度多、容易折叠; 格宽大平滑，但贴不上细节. 做法是按格子粗细排若干层，
-      第 $1$ 层最粗、第 $L$ 层最细，从粗到细逐层优化.</p>
+      但自由度多、容易折叠; 格宽大平滑，但贴不上细节.
+      <br>做法是按格子粗细排若干层，第 $1$ 层最粗、第 $L$ 层最细，从粗到细逐层优化.</p>
     <figure class="fig-block mt-s">
       <img class="fig-fit fig-s7h78" src="assets/img/fig1_7_multiresolution.png"
            alt="上排是单分辨率在三级格宽下的位移场, 最细的那级出现 Folding; 下排是多分辨率把三级叠加起来的结果, 叠加后网格不再折叠">
@@ -1882,7 +1884,7 @@ MathJax = {
     <div class="note-pair mt-s">
       <div class="card card-warn">
         <h4>另一半的坑: 步长自己缩小时</h4>
-        <p class="mb-0">"每步的变化量小于阈值"会在离极值还很远的地方就成立 ——
+        <p class="mb-0">「每步的变化量小于阈值」会在离极值还很远的地方就成立 ——
           判据以为收敛了，其实没有. 第 $7.3$ 节图 (b) 里递减步长那条曲线就是这件事:
           它在第 $11$ 步就停下来，离谷底还差 $1.84$ bit.</p>
       </div>
@@ -1914,7 +1916,7 @@ MathJax = {
   <!-- ============================================================
        PAGE 63 — 8.2 组件表 + 三根支柱
        docs/ch1_registration_basics.md §8 的 6 行组件表 + "三根支柱"那段.
-       左表按框架图的六个方框走; 第 2 节正文写的是"五个技术组件", 那个计数把固定图像与
+       左表按框架图的六个方框走; 第 2 节正文写的是「五个技术组件」, 那个计数把固定图像与
        浮动图像算作一格 (代价函数是另一格), 这里按图走, 所以是六行.
   ============================================================ -->
   <section class="slide" data-title="组件表与三根支柱" data-section="8">
@@ -1943,7 +1945,7 @@ MathJax = {
       </table>
       <div class="card">
         <h4>三根支柱互相牵制</h4>
-        <p><b>形变模型</b>、<b>匹配准则与正则化</b>、<b>优化</b> 三者谁也离不开谁:</p>
+        <p><b>形变模型</b>、<b>匹配准则与正则化</b>、<b>优化</b>: 三者谁也离不开谁.</p>
         <ul class="fam-list">
           <li>自由度高的模型需要更强的正则化;</li>
           <li>更强的正则化又需要更好的优化才收敛得动.</li>
@@ -1951,20 +1953,20 @@ MathJax = {
         <p class="dim mb-0">所以调参不是三个旋钮各调一遍，而是三者一起找一个平衡点.</p>
       </div>
     </div>
-    <p class="bottom-note">表里 $6$ 行对应上面那张图的 $6$ 个方框: 第 $2$ 节正文说"五个技术组件"时，
+    <p class="bottom-note">表里 $6$ 行对应上面那张图的 $6$ 个方框: 第 $2$ 节正文说「五个技术组件」时，
       把固定图像与浮动图像算作了一格.</p>
   </section>
 
   <!-- ============================================================
        PAGE 64 — 8.3 三条遗留问题与三个解法
-       docs/ch1_registration_basics.md §8 "把它的遗留问题收成三条".
+       docs/ch1_registration_basics.md §8 「把它的遗留问题收成三条」.
   ============================================================ -->
   <section class="slide" data-title="三条遗留问题" data-section="8">
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">8.3 Open problems</p>
     <h2 class="h2">留给下一章的三条</h2>
-    <p class="lede mt-s">第 $4.20$ 节末尾交代了选 FFD 的理由，这里把它的遗留问题收成三条 ——
-      也就是 `ch2_free_form_deformation.md` 的入口:</p>
+    <p class="lede mt-s">第 $4.20$ 节末尾交代了选 FFD 的理由，这里把它的遗留问题收成三条，
+      它们就是 `ch2_free_form_deformation.md` 的入口:</p>
     <table class="tbl tbl-s5 tbl-tight mt-s">
       <thead>
         <tr><th>遗留问题</th><th>这一章给的解法</th><th>进第二章的哪一节</th></tr>
@@ -1981,7 +1983,7 @@ MathJax = {
             <td>$2.6$ / $2.7$</td></tr>
       </tbody>
     </table>
-    <p class="bottom-note">三条都不是"调参能解决"的问题: 它们各自要换一种<b>表示</b> ——
+    <p class="bottom-note">三条都不是「调参能解决」的问题: 它们各自要换一种<b>表示</b> ——
       网格的层次、约束的形式、或者变换的复合方式.</p>
   </section>
 
@@ -2017,7 +2019,7 @@ MathJax = {
         <h4>这一章回答了什么</h4>
         <ul class="fam-list">
           <li>模型: 仿射 → 局部仿射 → B 样条 FFD，自由度与局部性各有代价</li>
-          <li>匹配: 四种度量，按"假设的灰度关系"选</li>
+          <li>匹配: 四种度量，按「假设的灰度关系」选</li>
           <li>约束: 弯曲能罚非仿射部分，位移界与软约束防折叠</li>
         </ul>
       </div>
