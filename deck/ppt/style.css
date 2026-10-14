@@ -59,14 +59,23 @@
    here. Inner pages keep it on every slide. */
 .slide[data-title="封面"] .slide-logo { display: none; }
 
-/* Left: 复旦校徽 + 复旦校名 + ZMIC, one combined 420x131 banner.
-   source: left 39, top 22, width 316, height 92 */
+/* Left: 复旦校徽 + 复旦校名 + ZMIC, one combined banner.
+   source: left 39, top 22, width 316, height 92, scaled 1.5x.
+   Then the banner is cut to 0.75 and the photo strip to 0.72 of that.  The deck
+   is a fixed 1920x1080 canvas whose absolutely positioned cover graphics do NOT
+   scale with the window, so how much room the two corners have depends on the
+   window width.  With these values the banner ends at left + 355 and the strip
+   starts at right - 688, i.e. the gap is `viewport - 1055`:
+   737 px at 1920 wide (measured), 181 px at 1236, and they first touch around
+   1055 px wide.  At the source size (474 + 954) they first touched at 1611 px,
+   which is what made the top row read as one overlapping block.  The source's
+   own proportions are kept -- only the scale changes. */
 .cover-mark {
   position: absolute;
   left: 58px;
-  top: 33px;
-  width: 474px;
-  height: 138px;
+  top: 30px;
+  width: 355px;
+  height: 104px;
   object-fit: contain;
   object-position: left center;
   z-index: 3;
@@ -74,13 +83,14 @@
 }
 
 /* Right: four campus photos in an even grid.
-   source: right 36, top 16, width 636, height 91, grid gap 4 */
+   source: right 36, top 16, width 636, height 91, grid gap 4, scaled 1.5x,
+   then reduced to 0.72 like the banner above. */
 .cover-campus-strip {
   position: absolute;
   right: 54px;
-  top: 24px;
-  width: 954px;
-  height: 137px;
+  top: 30px;
+  width: 688px;
+  height: 99px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
@@ -88,18 +98,19 @@
   pointer-events: none;
 }
 .cover-campus-strip img {
-  height: 137px;
+  height: 99px;
   width: 100%;
   object-fit: cover;
   display: block;
 }
 
-/* Full-width hairline. source: top 135, left/right 60, 1px #cbd8e2 */
+/* Full-width hairline. source: top 135, left/right 60, 1px #cbd8e2.
+   Pulled up with the graphics above. */
 .cover-rule {
   position: absolute;
   left: 60px;
   right: 60px;
-  top: 203px;
+  top: 172px;
   height: 1px;
   background: #cbd8e2;
   z-index: 3;
