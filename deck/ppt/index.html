@@ -334,10 +334,8 @@ MathJax = {
     <div class="eq-band mt-l">
       <p class="band-label">迭代求解</p>
       <div class="eq-display">$$\Phi_{t+1} = \Phi_t + \alpha_t\,\mathbf g_t(\Phi_t)$$</div>
-      <p class="mb-0">$t$ 是迭代序号，$\alpha_t$ 是步长，$\mathbf g_t$ 是搜索方向
-        (最简单取负梯度 $-\nabla_\Phi J$); 迭代从初始参数 $\Phi_0$ 出发，
-        直到满足收敛条件 (例如 $\lVert\nabla_\Phi J\rVert<\varepsilon$) 或达到迭代上限.
-        <span class="dim">细节见第 $7$ 节.</span></p>
+      <p class="mb-0">$t$ 是迭代序号，$\alpha_t$ 是步长，$\mathbf g_t$ 是搜索方向 (最简单取负梯度 $-\nabla_\Phi J$);
+        <br>迭代从初始参数 $\Phi_0$ 出发，直到满足收敛条件 (例如 $\lVert\nabla_\Phi J\rVert<\varepsilon$) 或达到迭代上限.</p>
     </div>
   </section>
 
@@ -369,7 +367,7 @@ MathJax = {
       </div>
     </div>
     <p class="bottom-note mt-l">三条路线的差别只在 $\mathcal M$ 怎么算:
-      基于灰度直接用第 $5$ 节的相似度度量，基于地标用对应点之间的误差，混合则把两项相加.</p>
+      <br>基于灰度直接用第 $5$ 节的相似度度量，基于地标用对应点之间的误差，混合则把两项相加.</p>
   </section>
 
   <!-- ============================================================
@@ -397,7 +395,7 @@ MathJax = {
           <li class="build-step" data-build="2">写成目标函数 $J(\Phi)=\mathcal M+\lambda\mathcal R$
             后，由优化方法迭代地最小化; 按相似性怎么算分三条路线.</li>
           <li class="build-step" data-build="3">变换的实现有正向与反向两种;
-            本汇报一律采用反向映射.</li>
+            <br><b>本汇报一律采用反向映射.</b></li>
         </ul>
         <p class="bottom-note">反向映射让每个输出格恰好被赋值一次，代价是采样位置可能落在
           浮动图像之外，需要一套越界处理规则.
@@ -417,8 +415,9 @@ MathJax = {
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">3.1 Why</p>
     <h2 class="h2">为什么需要内插</h2>
-    <p class="lede mt-s">数字图像只在规则格点上给出灰度值，而配准里要取灰度的位置是连续的
-      (位移是实数)，因此必须先把图像从格点延拓到整个定义域.</p>
+    <p class="lede mt-s">数字图像只在规则格点上给出灰度值，
+      <br>而配准里要取灰度的位置是连续的 (位移是实数)，
+      <br>因此必须先把图像从格点延拓到整个定义域.</p>
     <p class="mt-s"><b>内插</b> (interpolation) 就是用已知格点上的值来估计未知位置的值的过程.</p>
     <div class="grid g2 mt-m">
       <div class="card card-accent def-card">
@@ -432,10 +431,8 @@ MathJax = {
           内插出来的值.</p>
       </div>
     </div>
-    <p class="mt-m">同一个符号 $I_{\mathrm m}$ 表示这两件事，靠自变量区分 ——
-      于是 $I_{\mathrm m}\circ T$ 就是把 $T(\mathbf x)$ 处的内插值取出来，
-      整个记号不必再引入新的字母.</p>
-    <p class="bottom-note">下面的内插公式对任意一幅图像都成立，所以简记作 $I$;
+    <p class="mt-m">同一个符号 $I_{\mathrm m}$ 表示这两件事，靠自变量区分.</p>
+    <p class="bottom-note">下一页的内插公式对任意一幅图像都成立，所以简记作 $I$;
       在配准里这个 $I$ 通常就是浮动图像 $I_{\mathrm m}$.</p>
   </section>
 
@@ -457,7 +454,7 @@ MathJax = {
       <div class="eq-display">$$I(\mathbf x) := I(\mathbf i^\star),\qquad
         \mathbf i^\star := \arg\min_{\mathbf i\in\Omega_{\mathbb Z}}
         \lVert\mathbf x-\mathbf i\rVert_2$$</div>
-      <p class="mb-0">得到的是分片常值函数，计算最便宜，会在边缘附近产生锯齿状的失真.</p>
+      <p>得到的是分片常值函数，计算最便宜，会在边缘附近产生锯齿状的失真.</p>
     </div>
     <div class="method-band">
       <p class="method-head"><b>②</b> 双线性内插 <span class="en-term">bilinear</span></p>
@@ -467,9 +464,7 @@ MathJax = {
         &+\,(1-{\mathrm d}x){\mathrm d}y\,I(x_0,y_0+1)
           + {\mathrm d}x\,{\mathrm d}y\,I(x_0+1,y_0+1)
         \end{aligned}$$</div>
-      <p class="mb-0">取包围 $\mathbf x$ 的 $4$ 个格点，按到 $\mathbf x$ 的距离做线性加权;
-        四个权重之和恒为 $1$，所以结果不会超出这四个格点值的范围. 分层地看，就是先在两条格线上各做一次
-        沿 $x$ 的线性内插，再在两者的结果之间沿 $y$ 内插一次.</p>
+      <p>取包围 $\mathbf x$ 的 $4$ 个格点，按到 $\mathbf x$ 的距离做线性加权.</p>
     </div>
     <div class="method-band">
       <p class="method-head"><b>③</b> 双三次内插 <span class="en-term">bicubic</span></p>
@@ -481,8 +476,7 @@ MathJax = {
         -\frac12|t|^3+\frac52|t|^2-4|t|+2, & 1<|t|<2\\[2pt]
         0, & 2\le|t|
         \end{cases}$$</div>
-      <p class="mb-0">取 $4\times4=16$ 个格点. $W$ 在 $|t|=1,2$ 处为 $0$ 且一阶导数连续，
-        所以结果是 $C^1$ 的，比双线性光滑，代价是不保持取值范围 —— 强边缘附近会出现过冲.</p>
+      <p>取 $4\times4=16$ 个格点，一阶导数连续，比双线性光滑，代价是不保持取值范围——强边缘附近会出现过冲.</p>
     </div>
   </section>
 
@@ -494,18 +488,17 @@ MathJax = {
   <section class="slide" data-title="采样几何与权重核" data-section="3">
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">3.3 Geometry</p>
-    <h2 class="h2">三种方法的差别一次看完</h2>
+    <h2 class="h2">三种内插方法的区别</h2>
     <figure class="fig-block mt-s">
       <img class="fig-band" src="assets/img/fig1_3_interpolation_methods.png"
            alt="(a) 采样几何: 双线性用包围 x 的 4 个格点, 双三次用虚线框里的 4x4=16 个; (b) 三种方法的权重核与三次 B 样条核; (c) 一条台阶边上的重建, 双三次出现过冲与下冲">
     </figure>
     <div class="card card-warn mt-s">
-      <p>双三次内插与三次 B 样条内插<b>不是一回事</b>: 前者直接对格点值加权求和，
-        后者要先解一组线性方程求出 B 样条系数，再用基函数重建.</p>
+      <p>双三次内插与三次 B 样条内插<b>不是一回事</b>: 
+        <br>前者直接对格点值加权求和，后者要先解一组线性方程求出 B 样条系数，再用基函数重建.</p>
     </div>
-    <p class="bottom-note">如果连二阶导数也要求连续 (例如对灰度求二阶导)，可以改用三次 B 样条内插 ——
-      它的核就是第 $4.3$ 节的 B 样条基，结果是 $C^2$ 的; 图 (b) (c) 里另画的那一条就是它.
-      再往上有 sinc 一类理论上更精确的高阶方法，计算量过大，很少用于配准中的重采样.</p>
+    <p class="bottom-note">如果连二阶导数也要求连续 (例如对灰度求二阶导)，可以改用三次 B 样条内插.
+      <br>再往上有 sinc 一类理论上更精确的高阶方法，计算量过大，很少用于配准中的重采样.</p>
   </section>
 
   <!-- ============================================================
@@ -532,8 +525,9 @@ MathJax = {
           <li>三次及以上最精确也最慢.</li>
         </ul>
         <div class="card card-warn mt-s">
-          <p>配准里还要多考虑一条: 相似度对参数的导数要用到灰度的空间导数，
-            于是内插的<b>光滑阶数</b>直接决定能不能用解析梯度.</p>
+          <p>配准里还要多考虑一条: 
+            <br>相似度对参数的导数要用到灰度的空间导数，
+            <br>于是内插的<b>光滑阶数</b>直接决定能不能用解析梯度.</p>
         </div>
       </div>
     </div>
@@ -559,8 +553,7 @@ MathJax = {
         <h4>② 计算联合直方图</h4>
         <p class="mb-0">互信息要统计灰度对
           $\big(I_{\mathrm f}(\mathbf i),\ I_{\mathrm m}(T(\mathbf i))\big)$ 落在哪个 bin 里.
-          一种做法是<b>部分体积内插</b>: 把双线性的四个权重摊到相邻的四个 bin 上;
-          另一种是按点取值，再用 Gaussian 或三次 B 样条核 (Parzen 窗) 平滑直方图.</p>
+          一种做法是<b>部分体积内插</b>: 把双线性的四个权重摊到相邻的四个 bin 上.</p>
       </div>
       <div class="card card-accent">
         <h4>③ 求相似度的梯度</h4>
@@ -596,14 +589,14 @@ MathJax = {
       <img class="fig-fields" src="assets/img/fig1_3_displacement_fields.png"
            alt="(i) 方块与它弯成的圆; (a) 水平方向位移 u1 与 (b) 垂直方向位移 u2 的两个曲面">
     </figure>
-    <p class="bottom-note">位移是实数，落点一般不在格点上 —— 这正是本节开头所说的内插问题;
+    <p class="bottom-note">位移是实数，落点一般不在格点上——这正是本节所述的内插问题;
       下一节讨论这样的位移场由什么模型产生.</p>
     <div class="bottom-bar mt-s">
       <h4>本节要点</h4>
       <ul class="point-list">
         <li class="build-step" data-build="1">配准要取灰度的位置是连续的 (位移是实数)，
           所以必须内插; 同一个 $I_{\mathrm m}$ 既指采样值也指内插值，靠自变量区分.</li>
-        <li class="build-step" data-build="2">三种方法按 "用几个邻近格点、按什么权重" 区分:
+        <li class="build-step" data-build="2">三种内插方法:
           最邻近最快最粗糙，双线性是配准里最常用的选择，三次及以上最精确也最慢.</li>
         <li class="build-step" data-build="3">光滑阶数决定能不能用解析梯度;
           分段结构还会在亚像素尺度上留下局部极值; 采样越界一律填 $0$.</li>
@@ -649,9 +642,9 @@ MathJax = {
         <tr><td>仿射 (affine)</td><td>$6$</td><td>$12$</td><td>直线的平行性</td></tr>
       </tbody>
     </table>
-    <p class="bottom-note">配准里最常用的三档正是这张表往下走: 刚性配准只允许整幅旋转与平移，
-      仿射配准再放开缩放、剪切与反射，形变配准允许逐点的位移. 范围越大越能贴合局部差异，
-      也越需要正则项约束.</p>
+    <p class="bottom-note">
+      刚性配准只允许整幅旋转与平移，仿射配准再放开缩放、剪切与反射，形变配准允许逐点的位移. 
+      <br>自由度越高越能贴合局部差异，也越需要正则项约束.</p>
   </section>
 
   <!-- ============================================================
@@ -664,7 +657,7 @@ MathJax = {
   <section class="slide" data-title="配准前" data-section="4">
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">4.2 Before</p>
-    <h2 class="h2">同一例乳腺 MR: 配准前</h2>
+    <h2 class="h2">乳腺 MR 配准</h2>
     <figure class="fig-block mt-s">
       <img class="fig-fit" src="assets/img/fig1_4_before_registration.png"
            alt="(i) 未移动的扫描、(ii) 移动体位后的扫描、(iii) 两者未配准时的差图">
@@ -674,11 +667,11 @@ MathJax = {
     <div class="grid g2 mt-m">
       <div class="card card-accent card-tight">
         <h4>固定图像 $I_{\mathrm f}$ —— (i)</h4>
-        <p class="mb-0">未移动的那次扫描，提供重采样的参考格点，配准中始终不动.</p>
+        <p class="mb-0">移动体位前的扫描，提供重采样的参考格点，<br>配准中始终不动.</p>
       </div>
       <div class="card card-accent card-tight">
         <h4>浮动图像 $I_{\mathrm m}$ —— (ii)</h4>
-        <p class="mb-0">移动体位后的那次扫描，被重采样到 (i) 的格点上.</p>
+        <p class="mb-0">移动体位后的扫描，被重采样到 (i) 的格点上.</p>
       </div>
     </div>
   </section>
@@ -699,9 +692,8 @@ MathJax = {
       <img class="fig-fit fig-h62" src="assets/img/fig1_4_registration_progression.png"
            alt="上排是刚性、仿射、形变三种变换的配准结果，下排是对应的差图">
     </figure>
-    <p class="bottom-note">刚性配准后差图里仍有大量失配; 仿射配准改善有限 —— 它描述不了局部形变;
-      形变配准后差图明显变暗，即残差显著减小. 自由度从 $6$ ($3$D 刚性) 涨到上千，
-      换来的就是这一档差别. (本例引自 $1999$ 年那篇论文，本汇报不重跑它们.)</p>
+    <p class="bottom-note">刚性配准后差图里仍有大量失配; 仿射配准改善有限——它描述不了局部形变;
+      <br>形变配准后差图明显变暗，即残差显著减小.</p>
   </section>
 
   <!-- ============================================================
@@ -713,7 +705,7 @@ MathJax = {
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
     <p class="kicker">4.4 Affine</p>
     <h2 class="h2">仿射变换与齐次坐标</h2>
-    <p class="lede mt-s">仿射变换把点映到点、直线映到直线，并保持直线的平行性，因此保持物体的整体形状.</p>
+    <p class="lede mt-s">仿射变换把点映到点、直线映到直线，并保持直线的平行性，因此保持物体的形状.</p>
     <div class="eq-display mt-s">$$
       \begin{bmatrix}x_{\text{new}}\\ y_{\text{new}}\\ 1\end{bmatrix}
       =
@@ -739,18 +731,16 @@ MathJax = {
           \end{bmatrix}
           \begin{bmatrix}x\\ y\\ 1\end{bmatrix}
         $$</div>
-        <p class="mb-0">$r>0$ 是各向同性缩放，$\theta>0$ 在图上表示逆时针旋转;
-          它保持两条曲线在交点处的夹角，即保角性.</p>
       </div>
       <div class="card card-accent card-tight">
-        <h4>② 等距变换 (即刚性变换, $3$ / $6$)</h4>
+        <h4>② 刚性变换</h4>
         <p class="mb-0">相似变换取 $r=1$，只保留旋转与平移; 它保持任意两点之间的距离.
           若允许反射 (行列式取负)，则朝向被反转，得到镜像变换.</p>
       </div>
     </div>
     <p class="bottom-note">仿射先行有三个理由: ① 自由度低，优化稳健，不容易陷进局部极值;
-      ② 它是全局的，捕获范围大，能把两幅图像先摆到大致对齐的位置;
-      ③ 它给后面的形变配准提供初值 —— 高自由度模型的优化只在初值附近收敛，初值差会直接毁掉结果.</p>
+      <br>② 它是全局的，捕获范围大，能把两幅图像先摆到大致对齐的位置;
+      <br>③ 它给后面的形变配准提供初值——高自由度模型的优化只在初值附近收敛，初值差会直接毁掉结果.</p>
   </section>
 
   <!-- ============================================================
@@ -764,11 +754,9 @@ MathJax = {
     <p class="kicker">4.5 Six forms</p>
     <h2 class="h2">六种基本形式</h2>
     <figure class="fig-block mt-s">
-      <img class="fig-fit fig-h72" src="assets/img/fig1_4_affine_table.png"
+      <img class="fig-fit fig-h78" src="assets/img/fig1_4_affine_table.png"
            alt="六种仿射基本形式的矩阵、坐标方程与字母 T 的形变示例">
     </figure>
-    <p class="bottom-note">从上到下: 恒等、缩放 $/$ 反射、旋转、平移、垂直剪切、水平剪切
-      (这是教材原图，行名为英文).</p>
   </section>
 
   <!-- ============================================================
@@ -792,7 +780,7 @@ MathJax = {
       <figure class="fig-block">
         <img src="assets/img/fig1_4_rotation_crop.png"
              alt="裁剪回原尺寸与保留整幅大图两种画布处理">
-        <figcaption><b>② 画布处理:</b> 旋转后图像的包围矩形变大，于是要选 ——
+        <figcaption><b>② 画布处理:</b> 旋转后图像的包围矩形变大，于是要选——
           裁掉超出部分保持原尺寸，或者保留整幅大图并给多出来的区域填值 (常填 $0$).</figcaption>
       </figure>
     </div>
@@ -800,9 +788,13 @@ MathJax = {
 
   <!-- ============================================================
        PAGE 23 — 4.7 局部仿射: 区域控制 + 全局影响
-       docs/ch1_registration_basics.md §4.2 全节 + fig1_4_local_affine.png
+       docs/ch1_registration_basics.md §4.2.2 (局部仿射) + fig1_4_local_affine.png
        (818x868, 比例 0.94, 原生尺寸最小的图, 所以在左栏能到 0.86 倍).
-       最后那句「把区域控制改成点控制」正是 §4.3 的入口, 留作本页收束.
+       右栏只留"定义 + 两个式子 + 折叠的代价 + 交接", 三处删减:
+       原「基本思想可以概括为…区域内严格线性, 区域外受所有区域影响」与标题和首句
+       重复; 折叠那段原来把复合式写全, 而第 28 页专门讲折叠、第 54 页讲复合, 这里
+       只需点到; 收束句只留两个改进方向, 不再解释它们分别是什么 (第 24 页就展开).
+       删掉后右栏从 773 px 降到约 560 px, 与左栏图形 (743 px) 相当.
   ============================================================ -->
   <section class="slide" data-title="局部仿射" data-section="4">
     <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
@@ -824,21 +816,18 @@ MathJax = {
             & \mathbf x\notin\bigcup_{i=1}^{n}\Omega_i,
           \end{cases}
         $$</div>
-        <p>其中 $G_i$ 是分配给区域 $\Omega_i$ 的仿射变换，$\rho_i(\mathbf x)$ 是
-          $\mathbf x$ 到 $\Omega_i$ 的距离:</p>
+        <p>其中 $G_i$ 是分配给区域 $\Omega_i$ 的仿射变换，
+          <br>$\rho_i(\mathbf x)$ 是 $\mathbf x$ 到 $\Omega_i$ 的距离:</p>
         <div class="eq-display">$$
           w_i(\mathbf x) := \frac{\rho_i(\mathbf x)^{-p}}{\sum_{k=1}^{n}\rho_k(\mathbf x)^{-p}}
         $$</div>
-        <p>同一点上的权重之和为 $1$，$p$ 的一个常用取值是 $p=1.5$. 基本思想可以概括为
-          「<b>区域控制 $+$ 全局影响</b>」: 区域内严格线性，区域外受所有区域影响.</p>
+        <p class="mb-0">权重之和为 $1$，常用 $p=1.5$.</p>
         <div class="card card-warn mt-s">
-          <p>它不保证光滑，容易产生<b>折叠</b>: 两个不同的点被映到同一个位置，于是没有逆变换.
-            一种缓解办法是把一个整体的大形变拆成若干个小的局部仿射依次作用，即复合
-            $T_{\text{sum}}=T_n\circ T_{n-1}\circ\dotsm\circ T_2\circ T_1$ —— 每一步都足够小，
-            就不会出现折叠.</p>
+          <p class="mb-0">它不保证光滑，容易产生<b>折叠</b>; 缓解办法是把一个大形变拆成
+            若干小的局部仿射<b>依次作用</b> (复合).</p>
         </div>
-        <p class="bottom-note">两个改进方向: 把区域控制改成<b>点控制</b> (区域退化成单个控制点)，
-          把全局影响改成<b>局部影响</b> (控制点只对附近有影响) —— 这正是下一小节要做的.</p>
+        <p class="bottom-note">两个改进方向: 区域控制改成<b>点控制</b>，全局影响改成<b>局部影响</b> ——
+          这就是下一小节.</p>
       </div>
     </div>
   </section>
@@ -855,17 +844,14 @@ MathJax = {
     <p class="kicker">4.8 RBF</p>
     <h2 class="h2">径向基样条与薄板样条</h2>
     <p class="lede mt-s">用样条建模形变分两类: 径向基函数 (RBF) 样条与规则网格上的自由形变.</p>
-    <p class="mt-s">RBF 是最直接的一类: 位移由若干个只依赖距离的核函数叠加而成，最后那个仿射部分
-      是为了让整体趋势也能被表达; 它的特点是<b>点控制 $+$ 全局影响 $+$ 控制点可任意配置</b> ——
-      每个控制点的移动都会影响整幅图像.</p>
+    <p class="mt-s">RBF 是最直接的一类: 位移由若干个只依赖距离的核函数叠加而成，最后那个仿射部分是为了让整体趋势更容易被表达; 
+      <br>它的特点是<b>点控制 $+$ 全局影响 $+$ 控制点可任意配置</b>——每个控制点的移动都会影响整幅图像.</p>
     <div class="eq-display eq-sm">$$
       T(\mathbf x) = \sum_{i=1}^{n}\mathbf b_i\,\sigma\big(\lVert\mathbf x-\mathbf p_i\rVert_2\big)
       + \big(\mathbf A\mathbf x+\mathbf t\big)
     $$</div>
     <p><b>薄板样条</b> (thin-plate spline, TPS) 是 RBF 里最常用的一种，取核函数
-      $\sigma(d):=d^2\log d$ (当 $d\to0$ 时 $\sigma(d)\to0$). 核函数并不是处处为正:
-      它在 $d=1$ 处取零，在 $d=\mathrm e^{-1/2}\approx0.6065$ 处取到最小值
-      $-\mathrm e^{-1}/2\approx-0.1839$ —— 近处贡献负值，远处贡献正值，符号在 $d=1$ 处翻转.</p>
+      $\sigma(d):=d^2\log d$.</p>
     <figure class="fig-block mt-s">
       <img class="fig-fit fig-h38" src="assets/img/fig1_4_tps_kernel.png"
            alt="(a) d²log d 的核函数剖面，内嵌小图把 d<1 那段负值放大 40 倍; (b) 同一个核在平面上的径向形状">

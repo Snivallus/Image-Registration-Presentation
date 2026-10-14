@@ -322,9 +322,21 @@
    `.slide mjx-container { font-size: 24px !important; }` for inline math, which
    has the same specificity as a bare `.eq-display mjx-container` and comes
    later, so the bare form silently loses (measured: display math came out at
-   24 px, the container only 30 px tall). */
-.eq-display { margin: 8px 0 6px; }
-.slide .eq-display mjx-container { font-size: 36px !important; }
+   24 px, the container only 30 px tall).
+
+   Why the size is a clamp instead of a constant: a wide display formula is
+   clipped, not wrapped, when the window is narrow.  Page 23's `\begin{cases}`
+   block is 787 px wide at 36 px type, and its column is only ~65% of the
+   viewport, so below ~1840 px of window it started running off the slide
+   (measured at 1566 px: 47 px past the slide edge; the `.slide` overflow just
+   cut it).  2.15vw - 5.3px gives exactly 36 px at 1920 and 24 px at 1366, which
+   is what the formula needs to fit the column at both.  Verified across the
+   deck: at 1920 the clamp resolves to 36 px on every page, so nothing else
+   changes there. */
+.eq-display { margin: 8px 0 6px; font-size: 24px; }
+.slide .eq-display mjx-container {
+  font-size: clamp(22px, calc(2.15vw - 5.3px), 36px) !important;
+}
 
 /* Three cards in one row: M / R / lambda of the objective function. */
 .three-up {
@@ -560,7 +572,20 @@
 /* --- page-specific splits ---------------------------------------- */
 /* Locally affine: the figure is 818x868, so it is given a fixed column and the
    two formulas take the rest. */
-.split-la { grid-template-columns: 700px minmax(0, 1fr); align-items: center; }
+/* Widened for §4's locally-affine page: the figure gives up 60 px and the text
+   column gains them, because that page's `\begin{cases}` block is the widest
+   thing in the deck (787 px at 36 px type) and it has to live in the right
+   column.  The image column starts at 640 and may shrink -- the figure is
+   `width: auto`, so it follows the column down, which is what keeps the page
+   inside the canvas on a smaller window. */
+.split-la {
+  grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+  align-items: center;
+}
+/* Shrink the image rather than let the column be overrun, and keep the text
+   column left-aligned to its own edge so it sits closer to the figure. */
+.split-la > figure { justify-self: start; }
+.split-la img { max-height: 66vh; }
 
 /* ============================================================
    PAGE 2 — TABLE OF CONTENTS
@@ -704,6 +729,23 @@
    !important is needed -- verified by measuring the rendered box. */
 .eq-display mjx-container[display="true"] {
   margin: .4em 0 .3em;
+}
+/* A display equation must never reach past its own box.  MathJax sizes the
+   container to its content, so a wide formula spills out of a narrow column and
+   `.slide { overflow: hidden }` cuts it off at the canvas edge with no error --
+   measured on page 23's `\begin{cases}` (a 2-column table, so its width is the
+   sum of both column maxima) in a 645 px column: the formula came out 787 px
+   wide and ran 47 px past the slide's edge.  The formula itself was then
+   shortened to 581 px, and this rule is the backstop: `max-width:100%` makes an
+   over-wide equation scroll inside its own box, which keeps it inside the slide
+   and makes the problem visible instead of silent.
+   `min-width:0` on the column is what lets the scroll box take the width it has
+   rather than the width its content wants. */
+.split > div, .split > figure { min-width: 0; }
+.eq-display mjx-container[display="true"] {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 /* ============================================================
