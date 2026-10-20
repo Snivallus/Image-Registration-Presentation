@@ -35,9 +35,9 @@ Two checks run before anything is written, neither of them self-referential:
     This is the one that catches a sign or a frame error: a mirrored inversion
     still solves its own equation but makes det J_FWD * det J_T come out -1.
 
-Run it with the lecture environment:
+Run it with the project environment (from the repository root):
 
-    lectures\\.venv\\Scripts\\python.exe deck\\ppt\\code\\make_fig_displacement.py
+    uv run python deck/ppt/code/make_fig_displacement.py
 """
 from __future__ import annotations
 
@@ -52,8 +52,8 @@ from matplotlib.patches import Circle
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "docs"))
-sys.path.insert(0, str(ROOT / "lectures"))
-import make_fig1 as M          # noqa: E402  (also sets plt.rcParams and puts lectures on the path)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import make_fig1 as M          # noqa: E402  (also sets plt.rcParams and the kernel's path)
 import ffd_registration as K   # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1] / "assets" / "img"

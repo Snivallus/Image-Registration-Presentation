@@ -24,7 +24,7 @@ input cannot silently produce a crop that cuts through the drawing.
 
 Run
 ---
-    lectures\\.venv\\Scripts\\python.exe deck\\ppt\\code\\make_fig_mapping_rows.py
+    uv run python deck/ppt/code/make_fig_mapping_rows.py
 """
 
 from pathlib import Path

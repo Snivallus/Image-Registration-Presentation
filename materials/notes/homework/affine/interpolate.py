@@ -12,7 +12,7 @@ Convention (`materials/notation_guide.md` 1.5):
     every caller passes (x, y) channels; this function maps y back to the row
     coordinate H - y and blends the two rows bracketing it (larger y = smaller row).
 
-`lectures/ffd_registration.py::warp` is the vectorised twin of the bilinear
+`deck/ppt/code/ffd_registration.py::warp` is the vectorised twin of the bilinear
 branch; the two must agree to rounding (measured: $7.3\times10^{-12}$).
 """
 

@@ -1,7 +1,7 @@
 """把一张正方形弯成它的外接圆: 用 $17$ 对控制点拟合薄板样条, 再把内容重采样一遍.
 
 这是 `docs/make_fig1.py` 里 `fig_tps_warp()` 那一段的**独立提取版**: 只留下画出
-`fig1_4_tps_warp.png` 所需的代码, 不引用 `lectures/ffd_registration.py`, 也不读任何
+`fig1_4_tps_warp.png` 所需的代码, 不引用 `deck/ppt/code/ffd_registration.py`, 也不读任何
 图像数据, 只依赖 numpy / scipy / matplotlib.  `docs/demo/` 里三个文件构成一份自包含
 的演示:
 
@@ -11,7 +11,7 @@
 
 运行 (在仓库根目录下):
 
-    lectures\\.venv\\Scripts\\python.exe docs\\demo\\tps_warp.py
+    uv run python docs/demo/tps_warp.py
 
 本文件不做参数解析: 要改控制点数、画布范围就改下面"标定常量"那几个数.  跑一次会打印
 线性方程组的规模与条件数、拟合残差、Newton 求逆的收敛过程、雅可比行列式的取值范围,

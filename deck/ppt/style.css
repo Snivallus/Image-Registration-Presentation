@@ -1,7 +1,6 @@
 /* HTML deck styles for the FFD registration report (deck/ppt).
-   Started from deck/html_template/style.css; the two are no longer kept in
-   sync -- the template still holds its own worked example, while this file
-   carries this report's content. What was removed and why is in README §1. */
+   This file carries only this report's rules; the styles shared by every
+   slide live in assets/base.css, and the palette in assets/themes/. */
 
 /* ============================================================
    BRANDING — pure white background + lab logo

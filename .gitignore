@@ -1,0 +1,7 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# uv 本地缓存 (见 pyproject.toml 的 tool.uv.cache-dir)
+.uvcache/

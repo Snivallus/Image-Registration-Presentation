@@ -14,7 +14,7 @@
 | `fig1_4_tps_warp.png` | 它的产物，与 `docs/img/fig1_4_tps_warp.png` **逐字节相同** |
 | `README.md` | 本文件 |
 
-这个脚本**不引用** `lectures/ffd_registration.py`，也**不读**任何图像数据: 它要弯的内容是当场用
+这个脚本**不引用** `deck/ppt/code/ffd_registration.py`（配准内核），也**不读**任何图像数据: 它要弯的内容是当场用
 numpy 画出来的 (一张 $9\times9$ 网格加三个色块). 所以它可以整目录拷走单独运行.
 
 ## 1. 要解决的是什么问题
@@ -231,7 +231,7 @@ $17$ 点构型，只要把**中心点**上移 $1.2$ 个半边长，$\det J_T$ �
 在仓库根目录下:
 
 ```powershell
-lectures\.venv\Scripts\python.exe docs\demo\tps_warp.py
+uv run python docs\demo\tps_warp.py
 ```
 
 脚本没有参数: 控制点数、画布范围都写在文件顶部的"标定常量"那一段里，改那几个数就能自己试.

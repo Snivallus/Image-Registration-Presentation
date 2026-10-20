@@ -112,9 +112,9 @@ where the descent starts and 1.7 bit/px in the basin, so a multiplicative alpha
 would be either too small to leave the flat part or far too large to enter the
 basin.
 
-The six section 4.3.2 figures are computed by `lectures/ffd_registration.py` itself
-(`K.displacement_field`, `K.jacobian`, `K.new_lattice`), not by a re-implementation
-of it, and they reuse section 4.3.1's self-drawn content so that the two halves of
+The six section 4.3.2 figures are computed by `deck/ppt/code/ffd_registration.py`
+itself (`K.displacement_field`, `K.jacobian`, `K.new_lattice`), not by a
+re-implementation of it, and they reuse section 4.3.1's self-drawn content so that the two halves of
 section 4 show the same object being moved.  Two of them assert rather than assume:
 the folding figure requires the small-displacement case NOT to fold and the large
 one to fold, and the ring figure requires a lattice constant over all of I_Phi to
@@ -131,7 +131,7 @@ Every figure can be rebuilt on its own with `--only <tag>`, where the tag is the
 part of the file name after `fig1_`: `--only 4_before_registration`.
 
 The warp of the first figure is computed with the real kernel
-(lectures/ffd_registration.py), so the deformed grid is a genuine tensor-product
+(deck/ppt/code/ffd_registration.py), so the deformed grid is a genuine tensor-product
 cubic B-spline deformation in the frame of materials/notation_guide.md 1.5
 (x along the columns, y = h - row upwards, channel 0 = u1, channel 1 = u2, and a
 positive displacement makes the *content* move the other way). The lattice is
@@ -183,7 +183,7 @@ from scipy.ndimage import (binary_erosion, binary_fill_holes, gaussian_filter,
                            label, map_coordinates)
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "lectures"))
+sys.path.insert(0, str(ROOT / "deck" / "ppt" / "code"))
 import ffd_registration as K  # noqa: E402  (needs the path above)
 
 OUT = Path(__file__).resolve().parent / "img"
@@ -1775,8 +1775,8 @@ def _tps_axes(ax, lim: float) -> None:
 #   fig1_4_tps_vs_ffd.png    the same single control point displaced under TPS and
 #                            under FFD -- global support against local support
 #
-# All the numbers come from the same kernel the lecture code uses
-# (lectures/ffd_registration.py): K.new_lattice / K.displacement_field /
+# All the numbers come from the same kernel the figure scripts import
+# (deck/ppt/code/ffd_registration.py): K.new_lattice / K.displacement_field /
 # K.jacobian.  The figures are therefore evidence about the real FFD rather than
 # about a re-implementation of it.  content is sampled with _tps_sample, the
 # bicubic sampler section 4.3.1 already uses and already self-checks.
@@ -2189,8 +2189,8 @@ def _ffd_checker_lattice(cells: int, amplitude: float):
 
     Each anchor's displacement is +/- amplitude in both components, with the sign
     alternating like a checkerboard.  This is the configuration the text's
-    displacement bound is about, and it is the one lectures/test_ffd.py already
-    uses, so the figure and the test cannot drift apart.
+    displacement bound is about, and it is the one deck/ppt/code/test_ffd.py
+    already uses, so the figure and the test cannot drift apart.
     """
     lat = np.zeros((cells + 3, cells + 3, 2))
     for i in range(cells + 3):
@@ -3643,7 +3643,7 @@ def _s6_scene(grid: bool = True) -> np.ndarray:
 def _s6_warp(rgb: np.ndarray, disp: np.ndarray) -> np.ndarray:
     """The kernel's own backward rule, but black outside the field of view.
 
-    Frame and sampling are `lectures/ffd_registration.py::warp`'s exactly: pixel
+    Frame and sampling are `deck/ppt/code/ffd_registration.py::warp`'s exactly: pixel
     (row, col) sits at (col, size - row), the displacement is *added* to the
     source coordinate, so a positive u1 samples from the right and moves the
     content left -- the sign convention of notation_guide.md 1.5 and of section
@@ -3985,7 +3985,7 @@ def _s6_checker(cells: int, amp_cells: float) -> np.ndarray:
     other control point, so the checkerboard has to alternate through the ring as
     well.  Pinning the ring to zero instead breaks the periodicity at the border
     and folds earlier (about 1.5 cells against 2.9), which is why
-    `lectures/test_ffd.py` quotes a lower threshold than the text does.
+    `deck/ppt/code/test_ffd.py` quotes a lower threshold than the text does.
     """
     idx = np.arange(cells + 3) - K.RING
     sign = np.where((idx[:, None] + idx[None, :]) % 2 == 0, 1.0, -1.0)

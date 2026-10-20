@@ -22,13 +22,13 @@ the URL by that controller, so each capture is one page load.
 
 Usage
 -----
-    python deck/ppt/code/render_pdf.py                 # 2x, all 66 slides
-    python deck/ppt/code/render_pdf.py --scale 1       # 1x
-    python deck/ppt/code/render_pdf.py --slides 12 20  # only 12..20 (test)
+    uv run --group pdf python deck/ppt/code/render_pdf.py                 # 2x, all 66 slides
+    uv run --group pdf python deck/ppt/code/render_pdf.py --scale 1       # 1x
+    uv run --group pdf python deck/ppt/code/render_pdf.py --slides 12 20  # only 12..20 (test)
 
-Needs: pip install playwright pillow, plus Microsoft Edge (launched through
-Playwright's `channel="msedge"`, because the bundled chromium build is not
-necessarily downloaded).  Verify output with `--report`.
+Needs the `pdf` dependency group (playwright, pypdf, pillow), plus Microsoft
+Edge (launched through Playwright's `channel="msedge"`, because the bundled
+chromium build is not necessarily downloaded).  Verify output with `--report`.
 """
 
 import argparse

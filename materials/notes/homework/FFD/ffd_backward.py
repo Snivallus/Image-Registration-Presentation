@@ -18,7 +18,7 @@ entry is a free parameter -- there is no default-to-zero escape hatch for
 out-of-range indices, so a border pixel always reaches its full 4x4 support.
 
 The per-pixel loop is deliberate: this script is the naive baseline that
-`lectures/ffd_registration.py` is benchmarked against in the project README.
+`deck/ppt/code/ffd_registration.py` is benchmarked against in the project README.
 """
 
 import numpy as np
@@ -118,7 +118,7 @@ def beta(u):
     """
     Compute the B-spline basis functions for u, where u ∈ [0, 1).
 
-    与 `1999` 行 50 以及 `lectures/ffd_registration.py::cubic_bspline_weights` 一致:
+    与 `1999` 行 50 以及 `deck/ppt/code/ffd_registration.py::cubic_bspline_weights` 一致:
     四个权重之和恒为 1, 这正是 FFD 能精确表示平移的原因.
     """
     beta = np.zeros(4)

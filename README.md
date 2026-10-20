@@ -5,10 +5,10 @@
 依据 `materials/` 中老师提供的论文与要求组织.   
 中文文档的撰写遵循 `materials/writing_guide.md`，本文件亦不例外. 
 
-汇报的 visual aids 由两部分构成:
+汇报本体是一份 $66$ 页的 HTML slides (`deck/ppt/`)，讲 FFD 的概念、公式与 $2$D 图示.  
 
-- ① 用一份 HTML slides 介绍 FFD 的概念、公式和 $2$D 交互式代码演示
-- ② 模仿 Stanford CS336 的 "executable lecture" 风格，使用 edtrace 展示 $3$D 交互式代码演示
+理论长文在 `docs/`，按章分文件，全部插图由脚本重画或拼版 (不直接截图). 
+
 
 
 
@@ -16,62 +16,44 @@
 
 ```bash
 医学影像分析与应用/
-├── README.md              # 本文件: 整体规划、环境、运行方式
+├── README.md              # 本文件: 工程说明、环境、出图与运行方式
+├── pyproject.toml         # 出图脚本的 Python 环境 (numpy/scipy/matplotlib/pillow)
+├── uv.lock                # 依赖锁定
 ├── docs/                  # 理论文档: 配准框架 + FFD, 按章分文件
 │   ├── ch1_registration_basics.md          # 第一章 基础知识 (已完成, 本仓库维护)
 │   ├── ch2_free_form_deformation.md        # 第二章 自由形变 (交给他人撰写)
 │   ├── img/                                # 插图: fig1_* 由 make_fig1.py 生成, 其余为论文/笔记裁剪图
 │   ├── make_fig1.py                        # 全部插图的生成脚本 (自绘 + 拼版)
 │   └── demo/                               # 单图提取演示: TPS 把正方形弯成外接圆 (脚本 + 讲解 + 产物)
-├── data/                  # 出图用的原始扫描件
-│   └── DIP 2.20(a) (chronometer 3600x2808).tif     # §$3$ 三方法对比图的原始扫描件
+├── data/                  # 出图用的原始扫描件与底图
+│   ├── DIP 2.20(a) (chronometer 3600x2808).tif     # §$3$ 三方法对比图的原始扫描件
+│   └── aanlib/mr1_024.gif                          # §$5$ 三张图的 AANLIB 底图
 ├── materials/             # 老师提供的论文、课程笔记、作业代码
 │   ├── writing_guide.md                            # 中文文档撰写风格规范
 │   ├── notation_guide.md                           # 符号与术语规范 (正文以此为准)
 │   ├── presentation_requirement.md                 # 汇报要求 (逐条分解为三部分要点)
-│   ├── 1999_MI_FFD_by_Rueckert.pdf          		# NMI + FFD
-│   ├── 2000_Injectivity_FFDs.pdf            		# 单射性 / 折叠
-│   ├── 2001_Schnabel_multi-level FFD.pdf    		# 多分辨率
-│   ├── 2003_kybic_implementation_SSD_BSpline.pdf   # SSD + B 样条
-│   ├── 2006_DiffeomorphicFFD.pdf            		# 微分同胚
-│   ├── 2012_paragios_def_reg_survey.pdf     		# 形变配准综述
-│   ├── 庄吓海博士论文-4.2-registration-framework.pdf # 配准框架
-│   ├── 主题要求_Deform_FFD_Reg.pptx          		 # 汇报要求
-│   ├── reference/                           		# 论文转录 (md, 可检索) + 抽出的插图
-│   └── notes/                               		# 课程笔记 + 作业实现
-├── lectures/              # edtrace "Python as slides": 讲代码
-│   ├── ffd_registration.py                  # FFD 内核 (纯 numpy; HTML demo 也用它)
-│   ├── test_ffd.py                          # FFD 内核的正确性检查
-│   ├── template/                            # CS336 范例讲义 + 其图片 (模板，非本汇报内容)
-│   ├── run_lecture.py                       # 运行包装
-│   ├── var/traces/                          # 生成的 trace
-│   └── index.html / viewer.html             # edtrace 查看器外壳
-└── deck/                  # HTML 幻灯片: 讲概念 + 交互演示
-    ├── ppt/                                 # 本汇报的 HTML 幻灯片 (汇报本体，在这里撰写)
+│   ├── reference/                                  # 论文原 PDF + 转录 (md, 可检索) + 抽出的插图
+│   └── notes/                                      # 课程笔记 + 作业实现
+└── deck/                  # HTML 幻灯片: 概念、公式与图示
+    ├── ppt/                                 # 本汇报的 HTML 幻灯片 (汇报本体)
     │   ├── index.html                       # $66$ 页: 封面 + 目录 + §$1$ 四页 + §$2$ 四页 + §$3$ 六页 + §$4$ 二十页 + §$5$ 九页 + §$6$ 九页 + §$7$ 七页 + §$8$ 五页
-    │   ├── style.css                        # 本汇报的版式 (已与模板各自独立)
-    │   ├── assets/img/                      # 本 deck 用到的全部插图 ($38$ 张, 见 §$2.3$)
+    │   ├── style.css                        # 本汇报的版式
+    │   ├── assets/img/                      # 画面用图与两份裁行输入 ($38$ 张, 见 §$2.3$)
     │   ├── assets/zmic_lab.png              # 右上角图案 (纯白底 + 每页右上角 Logo)
     │   ├── assets/cover/                    # 封面图形: mark.jpg (复旦+ZMIC 标识条) + campus-1..4.jpg
-    │   └── code/                            # deck 专用出图脚本 (docs/ 一个文件都不改)
-    │       ├── make_fig_displacement.py     # 生成 assets/img/fig1_1_ffd_displacement.png
-    │       ├── make_fig_mapping_rows.py     # 生成 assets/img/fig1_2_mapping_direction_rows.png
-    │       └── make_fig_joint_histogram_trim.py  # 生成 assets/img/fig1_5_joint_histogram_trimmed.png
-    ├── html_template/                       # 学术汇报模板 (样式来源，非本汇报内容; 已冻结)
-    │   ├── assets/zmic_lab.png              # 右上角图案 (纯白底 + 每页右上角 Logo)
-    │   └── assets/cover/                    # 封面图形: mark.jpg (复旦+ZMIC 标识条) + campus-1..4.jpg
-    ├── zmic_lab.png                         # 实验室标识原图 (ppt 与模板各自带一份副本)
-    ├── tools/fetch_vendor.py                # 本地化第三方资源 (Pyodide/Reveal)
-    └── vendor/                              # 下载产物
+    │   └── code/                          # 出图脚本 + 共享内核
+    │       ├── ffd_registration.py        # FFD 内核 (纯 numpy; 全部插图都用它)
+    │       ├── test_ffd.py                # 内核正确性检查
+    │       ├── make_fig_displacement.py   # 生成 assets/img/fig1_1_ffd_displacement.png
+    │       ├── make_fig_mapping_rows.py   # 生成 assets/img/fig1_2_mapping_direction_rows.png
+    │       ├── make_fig_joint_histogram_trim.py  # 生成 assets/img/fig1_5_joint_histogram_trimmed.png
+    │       └── render_pdf.py              # 66 页 → PDF (playwright + pypdf)
+    └── Chapter1-3.pdf                     # PDF 导出版 (66 / 74 / 27 页)
 ```
 
-`deck/ppt/` 由 `deck/html_template/` 复制而来，但两者**已经脱钩**:   
-模板保留自己那份可运行的示例页与样式，`deck/ppt/` 承载本汇报的内容，两份 `index.html` 不再逐字节一致.   
-还保持同源的只有**通用样式与共享资源**: `assets/base.css`、`assets/themes/`、`assets/fonts.css`、   
-`assets/animations/`、`assets/runtime.js`、`assets/zmic_lab.png` 与 `assets/cover/` —— 改这些时两处仍应对齐.   
-`style.css` 与 `index.html` 各自独立: `deck/ppt/style.css` 只留本汇报用到的规则，   
-原先按模板示例页 `data-title` 匹配的每页规则、Hadamard 引用块、指向 `fig/jacques_hadamard.jpg` 的 `url()`   
-都已删掉；模板自己那份 `fig/` 仍然可用，删掉的只是 `deck/ppt/fig/` (本汇报不用它). 
+`deck/ppt/` 是自包含的: 通用样式 (`assets/base.css`、`assets/themes/`、`assets/fonts.css`)、  
+动画 (`assets/animations/`)、运行时 (`assets/runtime.js`)、Logo 与封面图都在它自己的 `assets/` 里，  
+`index.html` 与 `style.css` 只服务这 $66$ 页；整目录拷走即可，唯一的外部依赖是 MathJax CDN (§$3.2$).  
 
 封面 (第 $1$ 页) 的图形来自老师指定的另一份汇报的封面页:   
 左上「复旦 $+$ ZMIC」标识条、右上四张复旦校园照片、一条通栏细线，  
@@ -82,17 +64,20 @@
 
 
 
-## 2. 演示形式规划
+## 2. 汇报组成
 
-### 2.1 两条轨道
+### 2.1 汇报本体
 
-| | HTML deck (`deck/`) | edtrace Python slides (`lectures/`) |
-|---|---|---|
-| 承担内容 | 概念、公式、FFD 交互演示 | 真实医学影像上的完整程序演示 |
-| 语言 | HTML + JS + Pyodide | Python |
-| 交互 | 可运行可编辑的代码块、拖动控制点 | 逐行步进、`@inspect` 展开数组 |
-| 依赖 | 浏览器 (离线可用，资源已本地化) | 本地 Python + SimpleITK |
-| 何时用 | 第 $1$–$4$ 段 | 第 $5$ 段，只切换一次 |
+| | 内容 |
+|---|---|
+| 形式 | $66$ 页静态 HTML deck (`deck/ppt/`)，按 `→` 逐条揭示 |
+| 承担内容 | 概念、公式、$2$D 图示与临床实例 |
+| 语言 | HTML + CSS + 原生 JS (`assets/runtime.js`) |
+| 依赖 | 浏览器；插图全部本地，公式走 MathJax CDN |
+| 篇幅 | 封面 $+$ 目录 $+$ §$1$–§$8$ |
+
+理论长文 (`docs/ch1_registration_basics.md`) 与 deck 并行: 长文保留推导、实测数字与取舍记录，
+两者共用同一批插图与同一个内核.
 
 
 
@@ -114,17 +99,17 @@
 | 8 | 小结与接口 |
 
 第一章的插图按 **`fig1_<节号>_<英文名>.png`** 命名: 前缀里的数字就是图所在的节号, 例如第 $4$ 节的图一律 `fig1_4_*`. 同一节下有多张图时靠英文名区分 (如 `fig1_4_before_registration`、`fig1_4_affine_table`). §$1$ 与 §$4$ 在正文里都排在最前, 因此各节的图依次是 `fig1_1_*` (§$1$)、`fig1_2_*` (§$2$)、…、`fig1_8_*` (§$8$). **面板编号每张图各自从 (a) 重新起算**; 正文指代子图时若可能与其他图混淆, 冠上图号写成 "图 $4.4$ (b)" 的形式.  
-自绘与拼版的图全部由 `docs/make_fig1.py` (§$1$–§$3$ 的自绘图 + §$4$ 的九张自绘图与两张拼版图: §$4.3.1$ 的 TPS 三张、§$4.3.2$ 的 FFD 六张 + §$5$ 的三张: 两张自绘与一张拼版图 + §$6$ 的四张自绘图 + §$7$ 与 §$8$ 各一张自绘图) 生成, 用 `lectures/.venv` 里的 Python 运行:
+自绘与拼版的图全部由 `docs/make_fig1.py` (§$1$–§$3$ 的自绘图 + §$4$ 的九张自绘图与两张拼版图: §$4.3.1$ 的 TPS 三张、§$4.3.2$ 的 FFD 六张 + §$5$ 的三张: 两张自绘与一张拼版图 + §$6$ 的四张自绘图 + §$7$ 与 §$8$ 各一张自绘图) 生成, 在仓库根用 `uv run` 运行:
 
 ```powershell
-lectures\.venv\Scripts\python.exe docs\make_fig1.py     # 重写 docs/img/fig1_*.png
+uv run python docs\make_fig1.py     # 重写 docs/img/fig1_*.png
 ```
 
 `make_fig1.py` 支持只重画一张: `--only 4_before_registration` (标签是文件名里 `fig1_` 之后的部分, 可重复), 不出图时不必重跑全部四十五张.
 
-§$4.3.1$ 那张 TPS 图另有一份**独立提取版**放在 `docs/demo/` (`tps_warp.py` + `README.md` + 产物): 它只留下画这张图所需的代码, 不引用 `lectures/ffd_registration.py`、也不读任何图像数据, 注释换成中文并把"解 $20\times20$ 方程组""Newton 求逆""两处自检"的日志写详细了些. 数值与四格布局与原脚本一致, 产物与 `docs/img/fig1_4_tps_warp.png` **逐字节相同** (实测 SHA256 相同), 两边互为回归检查.
+§$4.3.1$ 那张 TPS 图另有一份**独立提取版**放在 `docs/demo/` (`tps_warp.py` + `README.md` + 产物): 它只留下画这张图所需的代码, 不引用 `deck/ppt/code/ffd_registration.py`、也不读任何图像数据, 注释换成中文并把"解 $20\times20$ 方程组""Newton 求逆""两处自检"的日志写详细了些. 数值与四格布局与原脚本一致, 产物与 `docs/img/fig1_4_tps_warp.png` **逐字节相同** (实测 SHA256 相同), 两边互为回归检查.
 
-其中 §$1$ 的第一张图 (固定图像 / 浮动图像 / 形变后的浮动图像) 不是手调参数画出来的: 脚本用 `lectures/ffd_registration.py` 的 B 样条基做最小二乘拟合, 把"圆面 $\to$ 三角形"的径向映射拟合到控制网格上, 再用同一内核重采样, 所以那圈网格确实是位移场的可见形式; 脚本会顺手打印最大位移、格宽与折叠像素比例.
+其中 §$1$ 的第一张图 (固定图像 / 浮动图像 / 形变后的浮动图像) 不是手调参数画出来的: 脚本用 `deck/ppt/code/ffd_registration.py` 的 B 样条基做最小二乘拟合, 把"圆面 $\to$ 三角形"的径向映射拟合到控制网格上, 再用同一内核重采样, 所以那圈网格确实是位移场的可见形式; 脚本会顺手打印最大位移、格宽与折叠像素比例.
 
 §$2$ 的框架图**不引用论文原图, 而是按同一拓扑重绘的**. 原图是博士论文图 $3.5$ 的裁切, 而它的两个输入印着 "Reference Image" 与 "Floating Image" —— 正是 `materials/notation_guide.md` §$2$ 判为不可用的两个术语 (本文档的术语是固定图像与浮动图像, 且 $p(f,m)$ 里的 $f$ 必须留给**固定**图). 重绘后有两个好处: 两幅图像各占一格、四个处理步骤各占一格, 与 §$2$ 正文列出的五个技术组件一一对应, 方框上直接写本文档自己的符号 ($I_{\mathrm f},I_{\mathrm m},\mathcal M,T_\Phi,I_{\mathrm m}\circ T_\Phi$), 于是紧接其后的目标函数可以对着图读. 该图此前没有任何脚本能重建, 现在由 `make_fig1.py` 生成.
 
@@ -147,7 +132,7 @@ lectures\.venv\Scripts\python.exe docs\make_fig1.py     # 重写 docs/img/fig1_*
 
   这两条是踩过坑才加的: 曾经把行索引换算误改成取反形式, 又写了一个在比较两侧同时取反的 "校验", 于是校验与错误自洽、一路报 ok. 自检能起作用的关键是它的参照物是**源图本身**, 而不是另一段同样可能写错的代码.
 
-§$4.3.2$ 的六张 FFD 图同样自绘, 全部由 `lectures/ffd_registration.py` 的 `cubic_bspline_weights` / `displacement_field` / `jacobian` / `bending_energy` 算出来 —— 即讲座代码本身, 而不是另写一份实现 —— 内容则复用 §$4.3.1$ 的自绘图, 这样两节的图连看是同一件东西被不同方法动过:
+§$4.3.2$ 的六张 FFD 图同样自绘, 全部由 `deck/ppt/code/ffd_registration.py` 的 `cubic_bspline_weights` / `displacement_field` / `jacobian` / `bending_energy` 算出来 —— 即出图脚本与 deck 共用的那个内核, 而不是另写一份实现 —— 内容则复用 §$4.3.1$ 的自绘图, 这样两节的图连看是同一件东西被不同方法动过:
 
 - `fig1_4_ffd_lattice.png`: 控制网格本身. (a) 图像边界、内部锚点、各外扩一圈的**外圈锚点**, (b) 放大一个单元, 标出它所用到的那 $4\times4=16$ 个锚点 (指标范围 $j-1,\dots,j+2$);
 - `fig1_4_ffd_support.png`: 四段三次 B 样条基与单元 $k$ 的四个 tap. §$4.3.2$ 用它速览, 第二章 §$2.1$ 也**指向这同一个文件** (原先第二章另有一张同内容的 `fig2_1_bspline_basis.png`, 随 `make_fig2.py` 一起移除; 两张逐像素比过, 唯一差别是子图 (b) 的 legend 位置). 实测 $\max\lvert\sum_l B_l(t)-1\rvert=2.2\times10^{-16}$;
@@ -167,7 +152,7 @@ lectures\.venv\Scripts\python.exe docs\make_fig1.py     # 重写 docs/img/fig1_*
 
 > 这张底图有一个查证过的坑值得记下来: AANLIB 把同一层导出成 T1 / PD / T2 三张, 但它们**并不像素对齐**. 实测同一层的 T1 与 T2 之间 $\mathrm{MI}=0.580$ bit ($32$ bins), 反而低于相邻两层的两张 T2 ($0.909$); 而互信息对任意逐图确定性灰度映射都不变, 所以这个损失只能是几何的 (三张导出的掩膜尺寸差 $4\%$). 因此底图只当**一幅真实纹理**用, 第四格才改用构造映射; 若把它当成"已配准的多模态对", 图会印出与正文相反的读数.
 
-§$6$ 里有四张图由脚本生成, 且都用 `lectures/ffd_registration.py` 自己的内核 (`K.bending_energy`、`K.jacobian`、`K.displacement_field`), 画布与 §$4.3.2$ 相同 ($128\times128$ 像素、每维 $8$ 个单元、一格 $h=16$ 像素). 其中前两张是"场作用在图像上"的蒙太奇, 底图用 §$5$ 那张 AANLIB 切片: 切成正方形画布 (长边贴齐 $128$ 像素、居中留黑, 不裁不拉伸), 再画一层 $8$ 格均匀方格. 两张的读法**完全一样** —— 内容与画在图像里的方格一起被反向重采样; 区别一是位移场 (三格是平移/仿射/细波纹三个良性典型, 五格是同一根棋盘式探针的四档幅度), 二是后者叠了一条 $\det\mathbf J_T=0$ 的蓝线. 方格取 $1$ 像素宽、场的格宽: $2$ 与 $3$ 像素宽的线会把脑图盖住, 更密的方格则让"自交"变成一片糊:
+§$6$ 里有四张图由脚本生成, 且都用 `deck/ppt/code/ffd_registration.py` 自己的内核 (`K.bending_energy`、`K.jacobian`、`K.displacement_field`), 画布与 §$4.3.2$ 相同 ($128\times128$ 像素、每维 $8$ 个单元、一格 $h=16$ 像素). 其中前两张是"场作用在图像上"的蒙太奇, 底图用 §$5$ 那张 AANLIB 切片: 切成正方形画布 (长边贴齐 $128$ 像素、居中留黑, 不裁不拉伸), 再画一层 $8$ 格均匀方格. 两张的读法**完全一样** —— 内容与画在图像里的方格一起被反向重采样; 区别一是位移场 (三格是平移/仿射/细波纹三个良性典型, 五格是同一根棋盘式探针的四档幅度), 二是后者叠了一条 $\det\mathbf J_T=0$ 的蓝线. 方格取 $1$ 像素宽、场的格宽: $2$ 与 $3$ 像素宽的线会把脑图盖住, 更密的方格则让"自交"变成一片糊:
 
 - `fig1_6_field_examples.png`: 图像被重采样, 画在图像上的方格跟着一起被拉动. (a) 源图; (b) 整场平移 $20$ 像素; (c) $15^\circ$ 旋转加平移; (d) 波纹 $A=6$ 像素、波长 $3$ 格宽 —— 三格用的就是下一张图里那三个位移场 (同一点阵、同一画布). 标题栏写明"位移场 $\mathbf u$ 给的是采样方向, 内容朝它的反方向移动", 因为 (b) 的内容是**左**移的; 另外 (b) 里方格会"看起来只移了 $4$ 像素" ($20 \bmod 16$), 周期性格子对平移本来就有孔径问题, 那一格真正能读出平移量的是脑图整体左移、右边缘留出黑带. 构建时断言恒等场必须把源图原样重采样回来 (这条钉住 row 与 $y$ 的换算, 一个反号的 $y$ 仍然会画出一张看着合理的形变图);
 - `fig1_6_folding_fields.png`: 图像与方格一起被重采样 (与上一张同构), 位移场是棋盘式探针, 位移界 $1.5/2.5/3.0/4.0$ 格宽. (a) 源图; (b)-(e) 四档幅度, 蓝线是 $\det\mathbf J_T=0$ 等值线, 翻面比例 $0/0/3.7/23.1\%$. 棋盘式位移的周期只有 $2$ 格 ($32$ 像素), 所以 $1.5$ 格宽那一格看起来已经相当剧烈 —— 这正好是 §$4.3.2$ 那句"看起来剧烈扭曲并不等于不合法"的现成例子, 而"是否真的翻了"由蓝线与标题里的百分比给出. 构建时断言两条: 不折叠的幅度不得出现自交、最大幅度必须画出至少一处自交 —— 自交与否在**更细的探针网格** ($13$ 条/轴, 格距 $10.7$ 像素) 上判定, 因为用场自己的格宽时折叠核正好落在网格节点上、自交根本画不出来 (实测 $4.0$ 格宽下 $9$ 条网 $0$ 处自交、$13$ 条网 $96$ 处); 局部单射的映射在凸域上必是单射, 所以"不折叠却自交"是数学上不可能的事, 这条断言正是在核这件事;
@@ -175,7 +160,7 @@ lectures\.venv\Scripts\python.exe docs\make_fig1.py     # 重写 docs/img/fig1_*
 - `fig1_6_folding_bound.png`: 充分界到底有多保守, 以及阈值 $\gamma$ 买到什么. (a) 把同一个棋盘式位移的幅度从 $0.25$ 扫到 $4.5$ 格宽 ($n=6/8/16$ 三个格宽都扫、都断言), 但**只画 $n=8$** 那一条: $\min\det\mathbf J_T$ 随幅度**线性下降** (斜率 $-0.3452$ /格宽), 在 $2.90$ 格宽处过零 (另两个格宽是 $2.91$ 与 $2.77$, 相差不到 $5\%$, 所以画三条线只是重复, 也就不需要 legend 了), 过零点直接标注在图上; 两条解析界 (逐轴 $0.489$、球形 $0.626$ 格宽) 画成竖线, 取到逐轴界时 $\min\det\mathbf J_T$ 还有 $+0.83$, 门槛比界松 $5.9$ 倍. (b) $1.5/2.5/3.0/4.0$ 格宽四个幅度下 $\det\mathbf J_T$ 的归一化直方图, 翻面比例 $0/0/3.7/23.1\%$, 尾巴跨过 $0$ 就是折叠 ($40$ bins: 棋盘式位移是确定性场, 直方图天然带尖峰, 分箱再细只会变成栅栏). (c) 软约束 $\max\{0,\gamma-\det\mathbf J_T\}^2$: $\gamma=0$ 只罚真正翻面的面元, $\gamma=0.5$ 时连**不折叠**的 $2.5$ 格宽那个场 ($\min\det\mathbf J_T=+0.14$) 也有 $29.6\%$ 的面元被罚 ($1.5$ 格宽时只有 $3.7\%$), $\gamma=1$ 则在任何幅度下都罚掉约一半面元 ($48.6\sim50.0\%$, 包括取到解析界、$\min=+0.83$ 的那个安全场) —— 那时它已经不是"不许折叠", 而是要求形变处处舒展. 构建时断言钉住它: 两条解析界处翻面必须为 $0$ (三个格宽各查一次)、三条线的过零点都落在 $[2.7,3.0]$、三个格宽在 $3.0$ 格宽都必须开始折叠、翻面比例随幅度单调增、$\gamma=0$ 的覆盖必须等于翻面集合、$\gamma=1$ 的覆盖处处落在 $[40\%,60\%]$;
 - `fig1_6_folding.png`: 这一张**不是自绘图, 也不由脚本生成**: 它是 $2006$ 年那篇论文图 $2$ 的三个面板 (method A 有折叠 / method B 复合 / method C 软约束) 拼成的引用图, 与 §$4.4$ 的两张拼版同类, 只是当时直接以 PNG 提交. 文件名符合 `fig1_<节号>_<英文名>` 规范, 保留原图不动; 正文里把 (b)(c) 与 §$6$ 末段"软约束 / 复合"两条路对应起来.
 
-> 这一节还查证过一处数字冲突. 正文原先把棋盘式位移的门槛写成"$1.0$ 格宽仍不折叠、$1.5$ 格宽开始折叠", 而 §$4.3.2$ 那幅折叠图印的是"$2.5h$ 不折叠、$4.0h$ 折叠 $23.1\%$" —— 同一份文档里同一个实验给出两个门槛. 两个数其实都对, 差别只在**棋盘的外圈**: 本文档的约定 (也是 §$4.3.2$ 用 `fig1_4_ffd_ring.png` 论证过的) 是 $I_\Phi$ 整圈都当自由度, 外圈跟着一起交替, pattern 保持周期, 门槛因此是自相似的 $2.8\sim2.9$ 格宽; 而 `lectures/test_ffd.py` 那个测试只让内部 $n\times n$ 个锚点交替、外圈留 $0$, 图像边界处周期被破坏, 门槛掉到约 $1.5$ 格宽. 现在正文已删去那两句 $1.0/1.5$ 格宽的说法（门槛改由本节这张图给出），`folding_ratio` 的 docstring 与这张图都按本文档的约定写 ($2.8\sim2.9$ 格宽、界上 $+0.83$、保守 $5.9$ 倍），测试保留那个更敏感的配置并在 docstring 里写明它就是变体.
+> 这一节还查证过一处数字冲突. 正文原先把棋盘式位移的门槛写成"$1.0$ 格宽仍不折叠、$1.5$ 格宽开始折叠", 而 §$4.3.2$ 那幅折叠图印的是"$2.5h$ 不折叠、$4.0h$ 折叠 $23.1\%$" —— 同一份文档里同一个实验给出两个门槛. 两个数其实都对, 差别只在**棋盘的外圈**: 本文档的约定 (也是 §$4.3.2$ 用 `fig1_4_ffd_ring.png` 论证过的) 是 $I_\Phi$ 整圈都当自由度, 外圈跟着一起交替, pattern 保持周期, 门槛因此是自相似的 $2.8\sim2.9$ 格宽; 而 `deck/ppt/code/test_ffd.py` 那个测试只让内部 $n\times n$ 个锚点交替、外圈留 $0$, 图像边界处周期被破坏, 门槛掉到约 $1.5$ 格宽. 现在正文已删去那两句 $1.0/1.5$ 格宽的说法（门槛改由本节这张图给出），`folding_ratio` 的 docstring 与这张图都按本文档的约定写 ($2.8\sim2.9$ 格宽、界上 $+0.83$、保守 $5.9$ 倍），测试保留那个更敏感的配置并在 docstring 里写明它就是变体.
 
 §$7$ 有三张图、§$8$ 有两张, 其中自绘的只有 §$7$ 的步长图与 §$8$ 的框架回填图:
 
@@ -203,13 +188,13 @@ lectures\.venv\Scripts\python.exe docs\make_fig1.py     # 重写 docs/img/fig1_*
 | 2.6 | 改进二: 单射性条件与微分同胚 (`2000 Choi` / `2006 Rueckert`) |
 | 2.7 | 小结与待办 |
 
-第三部分 (代码实现) 待写.
+第三部分 (代码实现) 不单独成章: 内核与出图脚本在 `deck/ppt/code/`，正确性由 `test_ffd.py` 覆盖.
 
 
 
-### 2.3 HTML deck 的页面规划 (`deck/ppt/`)
+### 2.3 HTML deck 的页面清单 (`deck/ppt/`)
 
-目前 $66$ 页，覆盖第一章全部八节: §$1$ (配准问题与术语)、§$2$ (配准框架)、§$3$ (图像内插)、§$4$ (变换模型)、§$5$ (相似度度量)、§$6$ (正则化)、§$7$ (优化) 与 §$8$ (小结):
+共 $66$ 页，覆盖第一章全部八节: §$1$ (配准问题与术语)、§$2$ (配准框架)、§$3$ (图像内插)、§$4$ (变换模型)、§$5$ (相似度度量)、§$6$ (正则化)、§$7$ (优化) 与 §$8$ (小结):
 
 | 页 | 内容 | 配图 |
 |---|---|---|
@@ -289,7 +274,7 @@ lectures\.venv\Scripts\python.exe docs\make_fig1.py     # 重写 docs/img/fig1_*
 连同它的三件东西一起: 目录第 $1$ 行的 `li.is-current`、页脚之外那条"目录高亮跟随当前页"的说明、   
 以及 `index.html` 末尾读 `data-section` 并搬 `.is-current` 的 `syncTocSection()`. 各页仍留着 `data-section="<小节号>"`，   
 但它现在只是**出处标注** (这一页属哪一节)，不驱动任何行为 —— 删掉它会动 $64$ 行、换来一个纯删除的巨大 diff，   
-而它读起来仍是有用的信息. 这段判断写在 `index.html` 的注释里，不在共享的 `assets/runtime.js` (后者与模板同源，不动它). 
+而它读起来仍是有用的信息. 这段判断写在 `index.html` 的注释里，不在共享的 `assets/runtime.js` (后者是通用运行时，不动它). 
 
 §$2$ 这四页有三处是被版式逼出来的决定:
 
@@ -373,7 +358,7 @@ lectures\.venv\Scripts\python.exe docs\make_fig1.py     # 重写 docs/img/fig1_*
   原因是探针在 `</body>` 前同步执行 (量到的是没排版过的 TeX); 换成挂在 `MathJax.startup.promise` 上、并给 Edge   
   一个 `--user-data-dir` 之后才是对的. 两条都写进 §$5.5$ 了.
 
-`deck/ppt/assets/img/` 里放本 deck 用到的**全部**插图 ($38$ 张 $=$ `docs/img/` 的 $35$ 张 $+$ $3$ 张 deck 专用图)，   
+`deck/ppt/assets/img/` 里放本 deck 的画面用图与两份裁行输入 ($38$ 张 $=$ `docs/img/` 的 $35$ 张 $+$ $3$ 张 deck 专用图)，   
 于是 `deck/ppt/` 是一个自包含目录. `docs/img/` 仍是那 $35$ 张的唯一真相源，复制时逐张校验过 SHA256，   
 但其中 **$6$ 张后来为投影手工裁过白边** (`fig1_2_mapping_direction`、`fig1_4_affine_table`、`fig1_4_ffd_folding`、   
 `fig1_4_rotation_crop`、`fig1_4_tps_warp`、`fig1_5_joint_histogram`): 这 $6$ 张以 `deck/ppt/` 里的裁后版本为准，   
@@ -388,7 +373,7 @@ lectures\.venv\Scripts\python.exe docs\make_fig1.py     # 重写 docs/img/fig1_*
 由 `deck/ppt/code/make_fig_displacement.py` 生成:
 
 ```powershell
-lectures\.venv\Scripts\python.exe deck\ppt\code\make_fig_displacement.py
+uv run python deck\ppt\code\make_fig_displacement.py
 ```
 
 它**不重画**任何东西: 直接 `import` `docs/make_fig1.py`，用它的常量与 `_content` / `_rigid_inv` / `_morph` /   
@@ -416,7 +401,7 @@ lectures\.venv\Scripts\python.exe deck\ppt\code\make_fig_displacement.py
 再把两排叠起来，其余每一像素照抄 ($1399\times1181 \to 1399\times997$):
 
 ```powershell
-lectures\.venv\Scripts\python.exe deck\ppt\code\make_fig_mapping_rows.py
+uv run python deck\ppt\code\make_fig_mapping_rows.py
 ```
 
 **为什么非裁不可**: 第 $10$ 页左栏是 $1228\times860$，原图比例 $1.18$ 于是被高度卡住，缩放只到 $0.72$、   
@@ -442,64 +427,31 @@ lectures\.venv\Scripts\python.exe deck\ppt\code\make_fig_mapping_rows.py
 
 ## 3. 环境配置
 
-### 3.1 Python 环境 (`lectures/`)
+### 3.1 Python 环境 (仓库根)
 
-用 `uv` 管理. 
+出图脚本与内核用 `uv` 管理，依赖写在根 `pyproject.toml`. 
 
 ```powershell
-cd lectures
-uv sync          # 创建 .venv
+uv sync          # 在仓库根创建 .venv
 ```
 
-已装依赖:
+| 包 | 用途 |
+|---|---|
+| numpy | FFD 内核、数组运算 |
+| scipy | 内插、`ndimage`、最优化 |
+| matplotlib | 出图 (配准前后对比、曲线) |
+| pillow | 拼版、裁边、读 GIF/TIF |
 
-| 包 | 版本 | 用途 |
-|---|---|---|
-| numpy | 2.5.3 | FFD 内核、数组运算 |
-| scipy | 1.18.1 | 插值、优化器、ndimage |
-| SimpleITK | 2.5.6 | 读写 NIfTI/DICOM、重采样真实影像 |
-| matplotlib | 3.11.2 | 出图 (配准前后对比、曲线) |
-| torch | 2.14.0+cpu | edtrace 硬依赖 (CPU 版，避免数 GB 的 CUDA 栈) |
-| edtrace | 0.1.16 | Python-as-slides 框架 |
-| sympy / einops | — | 公式符号推导 / 张量记法 |
+导出 PDF 另需 `playwright` 与 `pypdf`，在可选组里: `uv sync --group pdf`. 
 
 
 
-### 3.2 HTML deck 环境 (`deck/`) 
+### 3.2 HTML deck 环境 (`deck/`)
 
 deck 是纯静态站点，不需要 Python 环境.   
-第三方资源本地化到 `deck/vendor/` ($36$ MB)，让交互演示不依赖现场网络；  
-插图也全部自带一份 (`deck/ppt/assets/img/`，$38$ 张)，所以 `deck/ppt/` 可以整目录拷走. 
-
-| 资源 | 版本 | 大小 |
-|---|---|---|
-| Pyodide 运行时 | 0.27.7 | $13.9$ MB |
-| Pyodide 包: numpy 2.0.2 / openblas / scipy 1.14.1 | — | $22.7$ MB |
-| Reveal.js | 5.2.1 | $1.2$ MB |
-
-**MathJax 是唯一的例外，它走 CDN (`tex-chtml.js`)，不在 `vendor/` 里.**   
-原先把它本地化成 `vendor/mathjax/tex-svg.js`，但那份 bundle 用的是 SVG 输出，  
-而 SVG 输出会给 `mjx-container > svg` 加 `display:block`，与本模板的排版冲突:   
-行内公式因此占据整行、把句子拆开，行间公式也失去居中余量.   
-换回 CDN 上的 CHTML 输出即恢复正常 (两者的排版行为已在浏览器里逐项实测对比).   
-代价是公式渲染依赖网络: 断网时 `$...$` 会以原始 TeX 文本显示，其余页面不受影响. 
-
-`deck/vendor/` 不提交 ($36$ MB 可由固定版本重现).   
-首次使用或重新 clone 后跑一次:
-
-```powershell
-cd lectures
-uv run python ../deck/tools/fetch_vendor.py             # 只下缺失的
-uv run python ../deck/tools/fetch_vendor.py --verify    # 只校验
-```
-
-已本地化但故意不装的是 Pyodide 版 matplotlib:   
-它会连带 fonttools / pillow / pytz 等一堆依赖.   
-deck 里的结果渲染改用 HTML canvas，  
-这样演示代码保持纯 numpy + scipy，视觉部分交给 JS，体积更小、层次也更清楚.   
-演示前演练一次: 现场网络稳定，公式走 CDN 没有问题，  
-因此把网线拔掉时只需确认两件事 —— `deck/` 与 `lectures/` 的交互演示仍可用，  
-而公式按预期退化为原始 TeX (这是已知且已接受的代价，不是故障). 
+插图全部自带一份 (`deck/ppt/assets/img/`，$38$ 张)，样式、动画与运行时也在 `deck/ppt/assets/` 里，
+所以 `deck/ppt/` 可以整目录拷走. 唯一的网络依赖是 MathJax: 公式走 CDN (`tex-chtml.js`)，  
+断网时 `$...$` 会以原始 TeX 文本显示，其余页面不受影响 (这是已知且已接受的代价，不是故障). 
 
 
 
@@ -514,41 +466,38 @@ python -m http.server 8000 --bind 127.0.0.1
 | 目标 | URL |
 |---|---|
 | HTML deck 汇报本体 (`deck/ppt/`) | `http://127.0.0.1:8000/deck/ppt/` |
-| HTML deck 模板 (`deck/html_template/`) | `http://127.0.0.1:8000/deck/html_template/` |
-| edtrace 演示 (代码) | `http://127.0.0.1:8000/lectures/` |
-| 运行某个讲义后查看 | `http://127.0.0.1:8000/lectures/?trace=var/traces/<name>.json` |
 
-`lectures/` 的 URL 不能改:   
-edtrace 的查看器把 React Router 的 `basename` 编译成了 `/lectures` 且只有一条路由 `/`，  
-目录名不是 `lectures` 就会白屏. 
+`deck/Chapter1-3.pdf` 是 PDF 导出版，可直接打开，不需要服务. 
 
 
 
-### 4.2 生成 / 更新 slides
+### 4.2 重新出图
 
 ```powershell
-cd lectures
-uv run python run_lecture.py template.lecture_17   # 写入 var/traces/lecture_17.json
+uv run python docs\make_fig1.py                               # 全部 45 张
+uv run python docs\make_fig1.py --only 4_before_registration  # 只重画一张
+uv run python deck\ppt\code\make_fig_displacement.py          # deck 专用: 位移场五格
+uv run python deck\ppt\code\make_fig_mapping_rows.py          # deck 专用: 裁行
+uv run python deck\ppt\code\make_fig_joint_histogram_trim.py
+uv run python deck\ppt\code\test_ffd.py                       # 内核自检
+uv run --group pdf python deck\ppt\code\render_pdf.py         # 66 页 → PDF
 ```
 
-> <name> 可以是带点的模块路径 (如 	emplate.lecture_17);
-> trace 仍按模块名的最后一段命名，所以搬动源码目录不会改变查看器 URL.
-> 
-> 必须用 un_lecture.py，不要用 python -m edtrace.execute:   
-> 在中文 Windows 上后者会因为 cp936 编码崩溃 (源码含 `⇒ → ≈ ∂` 或中文时必崩).   
-> `run_lecture.py` 修了三处: 编码 (打印与读取两侧)、trace 里的反斜杠路径、arXiv 编号正则. 
 
 
-
-### 4.3 edtrace 查看器按键
+### 4.3 deck 快捷键
 
 | 键 | 作用 |
 |---|---|
-| `A` | 动画模式 (讲的时候用这个) |
-| `→` / `←` | 前进 / 后退 |
-| `R` | 显示底层 Python 代码 |
-| `E` | 变量面板 (`@inspect` 的值) |
-| `N` | 备注 |
+| `→` / `Space` / `Enter` | 下一页 (含逐条揭示) |
+| `←` / `Backspace` | 上一页 |
+| `Home` / `End` | 首页 / 末页 |
+| `O` | 缩略图总览 |
+| `N` | 演讲者备注 |
+| `S` | 打开演讲者窗口 |
+| `F` | 全屏 |
+| `T` | 切换主题 |
+| `A` | 切换动画 |
 
 
 
@@ -559,9 +508,9 @@ uv run python run_lecture.py template.lecture_17   # 写入 var/traces/lecture_1
 
 ### 5.1 FFD 的数学不需要 SimpleITK
 
-用纯 numpy 实现了完整内核 (`lectures/ffd_registration.py`)，  
+用纯 numpy 实现了完整内核 (`deck/ppt/code/ffd_registration.py`)，
 覆盖 B 样条基、控制网格→位移场、重采样、SSD、NMI、bending energy、Jacobian 折叠检测、解析梯度.   
-正确性由 `lectures/test_ffd.py` 断言 (`uv run python test_ffd.py`)，分组覆盖: 
+正确性由 `deck/ppt/code/test_ffd.py` 断言 (`uv run python deck/ppt/code/test_ffd.py`)，分组覆盖:
 
 | 组 | 断言 |
 |---|---|
@@ -578,7 +527,7 @@ uv run python run_lecture.py template.lecture_17   # 写入 var/traces/lecture_1
 > 且归一化直方图还依赖自己的总质量 $Z$, 于是多出一项 $-(1/Z)\,p\,\partial Z$.
 > 正文里所有实测数字都取自 SSD、弯曲能与 Jacobian, 没有一条来自这个近似.
 
-结论: 浏览器里可以完整演示 FFD 的数学，SimpleITK 仅用于真实影像 I/O. 
+结论: FFD 的数学不需要任何医学影像库；本仓库里由脚本生成的插图都由这个 numpy 内核算出，没有任何一步依赖 SimpleITK 或真实体积 I/O.
 
 > 这里有一条约定改过，值得记下来:   
 > 早期版本把控制网格外圈固定为零位移，再用 `interior()` 切片、仅在内部做二阶差分，  
@@ -597,7 +546,7 @@ uv run python run_lecture.py template.lecture_17   # 写入 var/traces/lecture_1
 
 | 实现 | 耗时 | 说明 |
 |---|---|---|
-| 作业版 (逐像素 Python 循环) | 8.32 s | 浏览器里约 10 秒量级，不可用; 早期用稀疏 dict 存控制网格的版本为 23.3 s |
+| 作业版 (逐像素 Python 循环) | 8.32 s | 早期用稀疏 dict 存控制网格的版本为 23.3 s |
 | 向量化版 | 0.35 s | 24× 加速，逐像素差异 = 7.3e-12 (同一声明式重写，差在舍入) |
 
 另一处改进: 作业版原来在边界处索引越界，靠 `defaultdict` 静默返回零位移，边界欠约束;   
@@ -620,7 +569,7 @@ $16$ 个 tap 的循环次数固定，成本由 $h \times w$ 的数组分配与 g
 这也是它用不到 BLAS 的原因. 
 
 
-**交互演示选 $128 \times 128$**; 再大就接近或超过 $100$ ms 的单帧预算，拖动会开始跟手不上. 
+
 
 
 
@@ -634,8 +583,8 @@ $16$ 个 tap 的循环次数固定，成本由 $h \times w$ 的数组分配与 g
 | 3D 128×128×64，6×6×6 网格 | 1.0 M | ~32 s |
 | 3D 512×512×288，8×8×8 网格 | 75 M | ~95 分钟 |
 
-两条结论，都可直接进 slides: 
-1. 真实 3D 配准必须在本地跑，这决定了 edtrace 那一轨的存在. 
+两条结论:
+1. 真实 3D 配准不可能在浏览器里逐次迭代，所以 deck 只给 $2$D 图示与文献里的 3D 结果，不承诺现场跑 3D.
 2. FFD 必须用多分辨率降采样 (Schnabel 2001)——这不是优化技巧，是可行性前提.
 
 
@@ -669,7 +618,7 @@ $x$ 沿列索引方向 (向右), $y=H-\text{row}$ (向上), 原点在图像左�
 
 | 不变量 | 实测 | 说明 |
 |---|---|---|
-| 页码 | 第 $1$–$66$ 页分别是 `1/66`…`66/66` | `runtime.js` 的 `go()` 只更新 `document.querySelector('.slide-number')`，即**全页第一个**；所以页脚必须是 `.deck` 里唯一一个、且在所有 `.slide` 之外. 模板那份把页脚写在某一页里，于是除那一页外都没有页码，而那一页的号码又跟着当前页走. |
+| 页码 | 第 $1$–$66$ 页分别是 `1/66`…`66/66` | `runtime.js` 的 `go()` 只更新 `document.querySelector('.slide-number')`，即**全页第一个**；所以页脚必须是 `.deck` 里唯一一个、且在所有 `.slide` 之外. 早先那版把页脚写在某一页里，于是除那一页外都没有页码，而那一页的号码又跟着当前页走. |
 | 行间公式居中 | 偏移 $0.0$ 像素 | `mjx-container[display="true"]` 撑满父容器，居中由它自己的 `text-align:center` 完成 (`chtml.displayAlign='center'`)，所以父容器多宽都不影响. |
 | 内容越界 | $66$ 页各 $0$ 处 | `.slide` 是 `overflow:hidden`，越界的内容会被**静静裁掉**而不报错，所以这一条必须显式量，不能靠眼睛. 两种视口 ($1920\times1080$ 与 $1886\times983$) 各量一遍. 另有若干页的 `scrollHeight` 比 `clientHeight` 大几像素，那是溢进了 $48$ px 的下内边距、没有越过幻灯片边框: $1920\times1080$ 下 $4$ 页 ($2$–$8$ px，全在 §$4$)，窄视口下 $13$ 页 (最多 $35$ px，第 $36$ 页). §$5$–§$8$ 的 $30$ 页在两视口下都**既不越界也不溢内边距**，最紧的是第 $45$ 页 ($984/1032$ px，窄视口 $920/935$) 与第 $42$、$49$、$57$ 页 ($972$、$977$、$977$ px). |
 

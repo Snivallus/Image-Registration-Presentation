@@ -16,7 +16,7 @@ that every retained row and column is identical to the source.
 Writes fig1_5_joint_histogram_trimmed.png next to the source and prints the
 bands it found, so the numbers in the deck's README can be checked.
 
-    lectures\\.venv\\Scripts\\python.exe deck\\ppt\\code\\make_fig_joint_histogram_trim.py
+    uv run python deck/ppt/code/make_fig_joint_histogram_trim.py
 """
 import os
 
