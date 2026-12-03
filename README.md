@@ -5,7 +5,7 @@
 依据 `materials/` 中老师提供的论文与要求组织.   
 中文文档的撰写遵循 `materials/writing_guide.md`，本文件亦不例外. 
 
-汇报本体是一份 $66$ 页的 HTML slides (`deck/ppt/`)，讲 FFD 的概念、公式与 $2$D 图示.  
+汇报本体是一份 $101$ 页的 HTML slides (`deck/ppt/`)，三部分: 配准基础、FFD 精讲、代码实现.  
 
 理论长文在 `docs/`，按章分文件，全部插图由脚本重画或拼版 (不直接截图). 
 
@@ -36,24 +36,30 @@
 │   └── notes/                                      # 课程笔记 + 作业实现
 └── deck/                  # HTML 幻灯片: 概念、公式与图示
     ├── ppt/                                 # 本汇报的 HTML 幻灯片 (汇报本体)
-    │   ├── index.html                       # $66$ 页: 封面 + 目录 + §$1$ 四页 + §$2$ 四页 + §$3$ 六页 + §$4$ 二十页 + §$5$ 九页 + §$6$ 九页 + §$7$ 七页 + §$8$ 五页
+    │   ├── index.html                       # $101$ 页: 第一部分 $66$ (封面 + 目录 + §$1$–§$8$) + 第二部分 $21$ (第 $67$–$87$ 页) + 第三部分 $14$ (第 $88$–$101$ 页)
     │   ├── style.css                        # 本汇报的版式
-    │   ├── assets/img/                      # 画面用图与两份裁行输入 ($38$ 张, 见 §$2.3$)
+    │   ├── assets/img/                      # 第一部分画面用图与两份裁行输入 ($38$ 张, 见 §$2.3$)
+    │   │   └── oasis/                       # 第三部分的结果图 ($6$ 张, 从 notebook 输出里取, 见 §$2.4$)
+    │   ├── assets/demo_data.js              # 三个交互演示共用的 T2 切片 ($128\times128$, base64)
     │   ├── assets/zmic_lab.png              # 右上角图案 (纯白底 + 每页右上角 Logo)
     │   ├── assets/cover/                    # 封面图形: mark.jpg (复旦+ZMIC 标识条) + campus-1..4.jpg
-    │   └── code/                          # 出图脚本 + 共享内核
+    │   └── code/                          # 出图脚本 + 共享内核 + 第三部分的 notebook
     │       ├── ffd_registration.py        # FFD 内核 (纯 numpy; 全部插图都用它)
     │       ├── test_ffd.py                # 内核正确性检查
     │       ├── make_fig_displacement.py   # 生成 assets/img/fig1_1_ffd_displacement.png
     │       ├── make_fig_mapping_rows.py   # 生成 assets/img/fig1_2_mapping_direction_rows.png
     │       ├── make_fig_joint_histogram_trim.py  # 生成 assets/img/fig1_5_joint_histogram_trimmed.png
-    │       └── render_pdf.py              # 66 页 → PDF (playwright + pypdf)
-    └── Chapter1-3.pdf                     # PDF 导出版 (66 / 74 / 27 页)
+    │       ├── ffd_ssd_3d/                # 第三部分讲的那份实现
+    │       │   ├── FFD_SSD_3D.ipynb       #   三维 FFD + SSD (NumPy/SciPy + Numba)
+    │       │   └── README.md              #   依赖、数据、运行方式、与页面的对应
+    │       └── render_pdf.py              # deck → PDF (playwright + pypdf; 当前 PDF 仍是合并前的 $66$ 页版)
+    └── Chapter1-3.pdf                     # 汇报时的 PDF 导出版 ($66$ / $74$ / $27$ 页)
 ```
 
 `deck/ppt/` 是自包含的: 通用样式 (`assets/base.css`、`assets/themes/`、`assets/fonts.css`)、  
-动画 (`assets/animations/`)、运行时 (`assets/runtime.js`)、Logo 与封面图都在它自己的 `assets/` 里，  
-`index.html` 与 `style.css` 只服务这 $66$ 页；整目录拷走即可，唯一的外部依赖是 MathJax CDN (§$3.2$).  
+动画 (`assets/animations/`)、运行时 (`assets/runtime.js`)、三个交互演示 (`assets/demos.js` + `assets/demo_data.js`)、  
+Logo 与封面图都在它自己的 `assets/` 里，`index.html` 与 `style.css` 只服务这 $101$ 页；  
+整目录拷走即可，唯一的外部依赖是 MathJax CDN (§$3.2$) —— **公式需要联网**，断网时公式不显示，其余内容正常.  
 
 封面 (第 $1$ 页) 的图形来自老师指定的另一份汇报的封面页:   
 左上「复旦 $+$ ZMIC」标识条、右上四张复旦校园照片、一条通栏细线，  
@@ -70,11 +76,11 @@
 
 | | 内容 |
 |---|---|
-| 形式 | $66$ 页静态 HTML deck (`deck/ppt/`)，按 `→` 逐条揭示 |
-| 承担内容 | 概念、公式、$2$D 图示与临床实例 |
-| 语言 | HTML + CSS + 原生 JS (`assets/runtime.js`) |
-| 依赖 | 浏览器；插图全部本地，公式走 MathJax CDN |
-| 篇幅 | 封面 $+$ 目录 $+$ §$1$–§$8$ |
+| 形式 | $101$ 页静态 HTML deck (`deck/ppt/`)，按 `→` 逐条揭示；第二部分起有三个可拖动的演示 |
+| 承担内容 | 概念、公式、$2$D 图示与临床实例；第二部分是 FFD 的推导与四篇论文，第三部分是真实三维数据的实现与结果 |
+| 语言 | HTML + CSS + 原生 JS (`assets/runtime.js`、`assets/demos.js`) |
+| 依赖 | 浏览器；插图全部本地，公式走 MathJax CDN（离线时公式不显示） |
+| 篇幅 | 封面 $+$ 目录 $+$ §$1$–§$8$（第一部分） $+$ 第二部分 $21$ 页 $+$ 第三部分 $14$ 页 |
 
 理论长文 (`docs/ch1_registration_basics.md`) 与 deck 并行: 长文保留推导、实测数字与取舍记录，
 两者共用同一批插图与同一个内核.
@@ -188,13 +194,14 @@ uv run python docs\make_fig1.py     # 重写 docs/img/fig1_*.png
 | 2.6 | 改进二: 单射性条件与微分同胚 (`2000 Choi` / `2006 Rueckert`) |
 | 2.7 | 小结与待办 |
 
-第三部分 (代码实现) 不单独成章: 内核与出图脚本在 `deck/ppt/code/`，正确性由 `test_ffd.py` 覆盖.
+第三部分 (代码实现) 的实现在 `deck/ppt/code/ffd_ssd_3d/FFD_SSD_3D.ipynb`: 三维 FFD + SSD，不是本仓库
+`ffd_registration.py` 那个出图内核 —— 前者服务"讲一次真实配准"，后者服务"画图", 两者接口不通用 (见 §$2.4$).
 
 
 
 ### 2.3 HTML deck 的页面清单 (`deck/ppt/`)
 
-共 $66$ 页，覆盖第一章全部八节: §$1$ (配准问题与术语)、§$2$ (配准框架)、§$3$ (图像内插)、§$4$ (变换模型)、§$5$ (相似度度量)、§$6$ (正则化)、§$7$ (优化) 与 §$8$ (小结):
+共 $101$ 页. 下表是**第一部分** (第 $1$–$66$ 页): 覆盖第一章全部八节: §$1$ (配准问题与术语)、§$2$ (配准框架)、§$3$ (图像内插)、§$4$ (变换模型)、§$5$ (相似度度量)、§$6$ (正则化)、§$7$ (优化) 与 §$8$ (小结). 第二、三部分的 $35$ 页见 §$2.4$:
 
 | 页 | 内容 | 配图 |
 |---|---|---|
@@ -425,6 +432,59 @@ uv run python deck\ppt\code\make_fig_mapping_rows.py
 
 
 
+### 2.4 第二、三部分 (第 $67$–$101$ 页)
+
+这两部分原来由两位同学各自的 HTML 交付 (`deck/Chapter2.html` $72$ 页、`deck/Chapter3.html` $27$ 页)，
+画布 $1280\times832$、版式与第一部分不同. 合并时按第一部分重写，并按"一页一个判断"剪枝:
+
+| 部分 | 节 | 页 | 来源 |
+|---|---|---|---|
+| 第二部分 | 章节页 | $67$ | — |
+| | 2.1 从位移场到控制点 | $68$–$69$ | Chapter2 §2.1（原 $8$ 页） |
+| | 2.2 一个目标函数, 三种梯度 | $70$–$71$ | §2.2（原 $4$ 页） |
+| | 2.3 SSD 路线 | $72$–$75$ | §2.3（原 $17$ 页） |
+| | 2.4 NMI 路线 | $76$–$79$ | §2.4（原 $19$ 页） |
+| | 2.5 正则化与折叠 | $80$–$82$ | §2.5（原 $7$ 页） |
+| | 2.6 自由度 | $83$–$84$ | §2.6（原 $8$ 页） |
+| | 2.7 可逆性 | $85$–$86$ | §2.7（原 $7$ 页） |
+| | 2.8 收束 | $87$ | 原两份总结合并 |
+| 第三部分 | 章节页 | $88$ | — |
+| | 3.1 算法回顾 | $89$–$90$ | Chapter3 §研究目标、算法总览 |
+| | 3.2 数据与实验配置 | $91$–$92$ | §数据及准备、运行过程 |
+| | 3.3 代码讲解 | $93$–$97$ | §代码逐步讲解（$10$ 页压成 $5$ 页）+ notebook §2–§5 |
+| | 3.4 结果与消融 | $98$–$101$ | §实验结果（$7$ 页压成 $4$ 页） |
+
+**剪枝原则**（写这一部分时定的三条，逐页执行）:
+
+1. 一页一个判断；没有判断的页直接删（符号表、四步卡、把公式算一遍的演算页）；
+2. 数字要有出处并能改变结论，能推算的算例不进版面；
+3. 一页至多一个公式 + 一句代价/限制；两条平行卡片若只是“用途说明”，收成一句 `.bottom-note`.
+
+按此删掉的主要有: Chapter2 的图像/定义域、反向映射、位移场三页（第一部分 §$1$ 已讲）、B 样条基
+（第 $31$ 页已给四段基函数）、$16$ 个权重的数值演算、Kybic 综述、两套 B 样条的对照、紧支撑与卷积加速
+（并入 §$2.2$ 的局部性）、优化器比较、虚拟弹簧、随机变量/熵/MI 三种定义（第 $40$–$41$ 页已讲）;
+Chapter3 的封面、任务要求（作业口径）、FFD 直观页（演示并入第 $68$ 页）、工程代码组织（并入九节点）.
+
+**三个交互演示** (`assets/demos.js`，都用 `assets/demo_data.js` 里那张真实 T2 切片):
+
+| 页 | 演示 | 行为 |
+|---|---|---|
+| $68$ | 控制点拖动 + Active 开关 | 拖一个点，探测点按权重移动；关 Active 后生效权重与参数量同步下降 |
+| $72$ | SSD 滑块 | 真实剖面平移 $0.12$，残差竖线与 SSD 曲线在真实位移处取最小 |
+| $76$ | 联合直方图 | 浮动侧做灰度仿射 $0.6I+60$；对齐时点云成一条斜线，NMI 约 $1.68$，错开 $5$ 像素掉到 $1.03$ |
+
+演示都用 class 作用域、不用 id（概览 `O` 会克隆整页，重复 id 会让克隆抢走事件）；方向键只在演示内部控件聚焦时才归演示。
+底图是 `data/aanlib/mr1_024.gif`（也就是 `fig1_5_joint_histogram.png` 的底片）经 $4\times4$ 块均值降到 $128\times128$ 的结果.
+
+**第三部分的图**在 `assets/img/oasis/`，全部从 notebook 的已保存输出里取（`hist_match`、`ctrl_s1/s5`、
+`prog_s1/s5`、`final_3planes`）；`prog_*` 裁掉了图内标题带并只留前三个面板，否则图内文字在版面上小于 $10$ px.
+页面里的函数名都指向 notebook 的小节（例如 `ssd_loss_and_gradient`（§$4$）），不写 cell 序号.
+
+**这部分没做的事**（第 $101$ 页逐条列了）: 只有一对受试者、只有 SSD 一条路线、没有正则项、
+没有折叠检查、$263$ 分钟不是可用时间. 每一条都对应第二部分的一节，是"本可以加"而不是"做错了".
+
+
+
 ## 3. 环境配置
 
 ### 3.1 Python 环境 (仓库根)
@@ -480,7 +540,7 @@ uv run python deck\ppt\code\make_fig_displacement.py          # deck 专用: 位
 uv run python deck\ppt\code\make_fig_mapping_rows.py          # deck 专用: 裁行
 uv run python deck\ppt\code\make_fig_joint_histogram_trim.py
 uv run python deck\ppt\code\test_ffd.py                       # 内核自检
-uv run --group pdf python deck\ppt\code\render_pdf.py         # 66 页 → PDF
+uv run --group pdf python deck\ppt\code\render_pdf.py         # deck → PDF (101 页; 未随合并重出)
 ```
 
 
@@ -618,16 +678,16 @@ $x$ 沿列索引方向 (向右), $y=H-\text{row}$ (向上), 原点在图像左�
 
 | 不变量 | 实测 | 说明 |
 |---|---|---|
-| 页码 | 第 $1$–$66$ 页分别是 `1/66`…`66/66` | `runtime.js` 的 `go()` 只更新 `document.querySelector('.slide-number')`，即**全页第一个**；所以页脚必须是 `.deck` 里唯一一个、且在所有 `.slide` 之外. 早先那版把页脚写在某一页里，于是除那一页外都没有页码，而那一页的号码又跟着当前页走. |
+| 页码 | 第 $1$–$101$ 页分别是 `1/101`…`101/101`（`data-total` 已同步） | `runtime.js` 的 `go()` 只更新 `document.querySelector('.slide-number')`，即**全页第一个**；所以页脚必须是 `.deck` 里唯一一个、且在所有 `.slide` 之外. 早先那版把页脚写在某一页里，于是除那一页外都没有页码，而那一页的号码又跟着当前页走. |
 | 行间公式居中 | 偏移 $0.0$ 像素 | `mjx-container[display="true"]` 撑满父容器，居中由它自己的 `text-align:center` 完成 (`chtml.displayAlign='center'`)，所以父容器多宽都不影响. |
-| 内容越界 | $66$ 页各 $0$ 处 | `.slide` 是 `overflow:hidden`，越界的内容会被**静静裁掉**而不报错，所以这一条必须显式量，不能靠眼睛. 两种视口 ($1920\times1080$ 与 $1886\times983$) 各量一遍. 另有若干页的 `scrollHeight` 比 `clientHeight` 大几像素，那是溢进了 $48$ px 的下内边距、没有越过幻灯片边框: $1920\times1080$ 下 $4$ 页 ($2$–$8$ px，全在 §$4$)，窄视口下 $13$ 页 (最多 $35$ px，第 $36$ 页). §$5$–§$8$ 的 $30$ 页在两视口下都**既不越界也不溢内边距**，最紧的是第 $45$ 页 ($984/1032$ px，窄视口 $920/935$) 与第 $42$、$49$、$57$ 页 ($972$、$977$、$977$ px). |
+| 内容越界 | $1920\times1080$ 下 $101$ 页各 $0$ 处；$1886\times983$ 下 $3$ 页被裁 $5$–$20$ px（第 $26$、$36$、$43$ 页，全是第一部分） | `.slide` 是 `overflow:hidden`，越界的内容会被**静静裁掉**而不报错，所以这一条必须显式量，不能靠眼睛: 逐个元素取包围盒，与 `.slide` 的内容框（减去 $48$ px 下内边距）比，并跳过 MathJax 的字形盒（分数字形会伸出很远，但不会画出来）. $1920\times1080$ 下另有 $7$ 页的 `scrollHeight` 比 `clientHeight` 大 $3$–$24$ px，那是溢进了下内边距、没有越过幻灯片边框. 更窄的视口会裁到十几页的底部（$1600\times900$ 下 $5$ 页、$1366\times768$ 下 $20$ 页，后者的第 $67$、$90$ 页属新写的），这是"按宽度等比缩放 + 固定内边距"的既有代价: 投影片按 $1920\times1080$ 设计，第二部分起的新页面在这两个标准视口下都不越界. |
 
-同一套探针还确认了三件事: 六十六页的 `window.onerror` 全为 $0$，`.deck` 里的 `mjx-container` 共 $400$ 个   
-(其中行间 $29$ 个)、`mjx-merror` 全为 $0$，且没有一处未渲染的 `$...\cmd$` 残留在正文里. 
-($431 \to 400$ 的那一批是第 $1$–$24$ 页精简文字时删掉的行内公式 —— 行间公式仍 $29$ 条，一条没少.)
+同一套探针还确认了三件事: 合并后 $101$ 页的 `window.onerror` 全为 $0$，`.deck` 里的 `mjx-container` 共 $405$ 个   
+(其中行间 $42$ 个)、`mjx-merror` 全为 $0$，且没有一处未渲染的 `$...\cmd$` 残留在正文里. 
+(合并前那 $66$ 页是 $400$ 个 / 行间 $29$ 条；$431 \to 400$ 的那一批是第 $1$–$24$ 页精简文字时删掉的行内公式.)
 
 > 八处容易踩的地方. 一是 `.overview` 的缩略图是 `.slide` 元素**克隆**出来的 (加载时就建好，不等 `O` 键)，   
-> 所以 `document.querySelectorAll('.slide').length` 是 $132$ 而不是 $66$，`mjx-container` 也是 $800$ 而不是 $400$ ——   
+> 所以 `document.querySelectorAll('.slide').length` 是页数的两倍（当时 $132$ 而不是 $66$；合并后 $202$ 而不是 $101$），`mjx-container` 同理翻倍 ——   
 > 统计真实页数要用 `.deck > .slide`，统计正文公式要限定在 `.deck` 里. 早先有一次在缩略图里量到 `mjx-merror`，   
 > 误以为是正文公式出错；实际上正文那几页始终是 $0$.   
 > 二是**同优先级的 `!important` 是谁在后面谁赢**: `style.css` 末尾那条 `.slide mjx-container{font-size:24px !important}`   

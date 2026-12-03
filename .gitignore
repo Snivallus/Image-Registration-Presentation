@@ -5,3 +5,15 @@ __pycache__/
 
 # uv 本地缓存 (见 pyproject.toml 的 tool.uv.cache-dir)
 .uvcache/
+
+# 两位同学交付的原始 HTML: 留在工作区做对照, 不进版本库 (合并版是 deck/ppt/index.html)
+deck/Chapter*.html
+
+# 本次整理用的临时工作目录 (截图 / 测量脚本)
+.scratch/
+
+# notebook 用的独立环境 (numba 与主环境的 numpy 版本冲突)
+.venv-notebook/
+
+# 无头 Chromium 在仓库根留下的空文件 (导出 PDF / 截图检查时出现)
+debug.log
