@@ -85,6 +85,14 @@ CONTROLLER = r"""<script>
           });
         }
         var active = slides[want - 1];
+        /* The footer counter is driven by these two attributes, not by text:
+           runtime.js' go() sets them and style.css renders them with attr().
+           Without this every PDF page carried the deck's initial "1 / N". */
+        var num = document.querySelector('.slide-number');
+        if (num) {
+          num.setAttribute('data-current', String(want));
+          num.setAttribute('data-total', String(slides.length));
+        }
         var total = active ? active.querySelectorAll('.build-step').length : 0;
         var rev = active ? active.querySelectorAll('.build-step.revealed').length : 0;
         window.__dshShot = { total: slides.length, want: want, current: want,
@@ -287,16 +295,18 @@ def main():
         browser.close()
 
     pages = [Image.open(s).convert("RGB") for s in shots]
-    # Pillow writes page pt = px * 72 / resolution (calibrated: a 3840 px page
-    # comes out 1920 pt at 144, 2880 pt at 96, 3840 pt at 72).  That holds for a
-    # single image, but the multi-page `append_images` path re-infers the size
-    # from each frame's own dpi tag, which produced 1440x810 pt -- exactly half
-    # the canvas.  So the physical size is not left to Pillow: the pages are
+    # Pillow writes page pt = px * 72 / resolution, so the dpi has to be the one
+    # that maps the capture onto the design canvas: a 1920x1080 px capture at
+    # 96 dpi is 1440x810 pt, i.e. exactly DESIGN * PPT_PER_PX.  (72 * scale was
+    # wrong: it asked for 1920 pt wide pages, and the /MediaBox fix-up below then
+    # cropped a 4/3 strip off the right and top of every slide -- caught only
+    # when the media box was finally compared against a rasterised page.)
+    # The physical size is still not left to Pillow's multi-page path, which
+    # re-infers a page size per frame from each frame's dpi tag; the pages are
     # written and then their /MediaBox is set to the design canvas, 1440x810 pt
-    # for 1920x1080 px (the same page size the print path produced), while the
-    # raster inside stays at N x 1920 px.
+    # for 1920x1080 px, while the raster inside stays at N x 1920 px.
     raw = target + ".raw"
-    pages[0].save(raw, "PDF", resolution=72.0 * scale,
+    pages[0].save(raw, "PDF", resolution=96.0 * scale,
                   save_all=True, append_images=pages[1:])
     reader = PdfReader(raw)
     for pg in reader.pages:
