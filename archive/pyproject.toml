@@ -1,0 +1,30 @@
+[project]
+name = "medical-image-registration-figures"
+version = "0.1.0"
+description = "FFD 汇报的插图脚本与共享配准内核"
+requires-python = ">=3.11"
+dependencies = [
+    "matplotlib>=3.11",
+    "numpy>=2.0",
+    "pillow>=11",
+    "scipy>=1.17",
+]
+
+# 导出 PDF 才需要 (deck/ppt/code/render_pdf.py): uv sync --group pdf
+[dependency-groups]
+pdf = [
+    "playwright>=1.50",
+    "pypdf>=5",
+]
+
+# Scripts only -- there is no importable package to build or install.
+#
+# cache-dir: 本机的 uv 默认缓存 (%LOCALAPPDATA%\uv\cache) 在受限环境里读不到,
+# 因此把缓存放在仓库内 (已 gitignore). 相对路径按当前工作目录解析, 所以从仓库
+# 根目录运行 uv 命令; 换机器或能访问默认缓存时, 删掉这两行即可.
+#
+# link-mode = "copy": 工作区与缓存可能不在同一文件系统, 硬链接会失败.
+[tool.uv]
+package = false
+cache-dir = ".uvcache"
+link-mode = "copy"

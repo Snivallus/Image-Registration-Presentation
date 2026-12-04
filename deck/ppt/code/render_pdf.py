@@ -22,7 +22,7 @@ the URL by that controller, so each capture is one page load.
 
 Usage
 -----
-    uv run --group pdf python deck/ppt/code/render_pdf.py                 # 2x, all 66 slides
+    uv run --group pdf python deck/ppt/code/render_pdf.py                 # 2x, every slide
     uv run --group pdf python deck/ppt/code/render_pdf.py --scale 1       # 1x
     uv run --group pdf python deck/ppt/code/render_pdf.py --slides 12 20  # only 12..20 (test)
 
@@ -85,6 +85,14 @@ CONTROLLER = r"""<script>
           });
         }
         var active = slides[want - 1];
+        /* The footer counter is driven by these two attributes, not by text:
+           runtime.js' go() sets them and style.css renders them with attr().
+           Without this every PDF page carried the deck's initial "1 / N". */
+        var num = document.querySelector('.slide-number');
+        if (num) {
+          num.setAttribute('data-current', String(want));
+          num.setAttribute('data-total', String(slides.length));
+        }
         var total = active ? active.querySelectorAll('.build-step').length : 0;
         var rev = active ? active.querySelectorAll('.build-step.revealed').length : 0;
         window.__dshShot = { total: slides.length, want: want, current: want,
@@ -119,6 +127,18 @@ SHOT_CSS = r"""<style id="dsh-shot">
 }
 </style>
 """
+
+
+def count_slides():
+    """Slides in index.html.
+
+    This used to be the literal 66, in the default range and in the per-slide
+    state check; after the three chapter decks were merged into one 101-page
+    deck, a stale 66 silently truncated the render instead of failing.
+    """
+    with open(DECK, encoding="utf-8") as fh:
+        html = fh.read()
+    return len(re.findall(r'<section class="slide[\s">]', html))
 
 
 def build_shot_html():
@@ -219,7 +239,8 @@ def main():
     ap.add_argument("--out", help="output PDF path")
     args = ap.parse_args()
 
-    lo, hi = args.slides if args.slides else (1, 66)
+    total = count_slides()
+    lo, hi = args.slides if args.slides else (1, total)
     scale = args.scale
     work = build_shot_html()
     tmp = os.path.join(tempfile.gettempdir(), ".dsh-shot-pngs")
@@ -251,7 +272,7 @@ def main():
                 "(i) => i.complete && i.naturalWidth > 0)", timeout=30000)
             page.wait_for_timeout(250)          # let the fade-in transition finish
             m = page.evaluate(MEASURE)
-            if m["slides"] != 66 or m["active"] != 1:
+            if m["slides"] != total or m["active"] != 1:
                 raise SystemExit("slide %d: bad deck state %r" % (n, m))
             if m["unrevealed"]:
                 raise SystemExit("slide %d: %d slides still have unrevealed "
@@ -274,16 +295,18 @@ def main():
         browser.close()
 
     pages = [Image.open(s).convert("RGB") for s in shots]
-    # Pillow writes page pt = px * 72 / resolution (calibrated: a 3840 px page
-    # comes out 1920 pt at 144, 2880 pt at 96, 3840 pt at 72).  That holds for a
-    # single image, but the multi-page `append_images` path re-infers the size
-    # from each frame's own dpi tag, which produced 1440x810 pt -- exactly half
-    # the canvas.  So the physical size is not left to Pillow: the pages are
+    # Pillow writes page pt = px * 72 / resolution, so the dpi has to be the one
+    # that maps the capture onto the design canvas: a 1920x1080 px capture at
+    # 96 dpi is 1440x810 pt, i.e. exactly DESIGN * PPT_PER_PX.  (72 * scale was
+    # wrong: it asked for 1920 pt wide pages, and the /MediaBox fix-up below then
+    # cropped a 4/3 strip off the right and top of every slide -- caught only
+    # when the media box was finally compared against a rasterised page.)
+    # The physical size is still not left to Pillow's multi-page path, which
+    # re-infers a page size per frame from each frame's dpi tag; the pages are
     # written and then their /MediaBox is set to the design canvas, 1440x810 pt
-    # for 1920x1080 px (the same page size the print path produced), while the
-    # raster inside stays at N x 1920 px.
+    # for 1920x1080 px, while the raster inside stays at N x 1920 px.
     raw = target + ".raw"
-    pages[0].save(raw, "PDF", resolution=72.0 * scale,
+    pages[0].save(raw, "PDF", resolution=96.0 * scale,
                   save_all=True, append_images=pages[1:])
     reader = PdfReader(raw)
     for pg in reader.pages:

@@ -1,0 +1,1114 @@
+/* HTML deck styles for the FFD registration report (deck/ppt).
+   This file carries only this report's rules; the styles shared by every
+   slide live in assets/base.css, and the palette in assets/themes/. */
+
+/* ============================================================
+   BRANDING — pure white background + lab logo
+   style.css is the last stylesheet loaded, so this :root block
+   overrides the theme's --bg (academic-paper sets #fdfcf8).
+   Only --bg is overridden: fonts, accents, radii and card styles
+   all stay academic-paper. --bg-soft is unused by this template.
+   ============================================================ */
+:root {
+  --bg: #ffffff;
+}
+
+/* Top-right lab logo. Absolute inside .slide (the nearest positioned
+   ancestor), so it never enters the flex flow and never shifts text.
+   Tuned for the 1920x1080 canvas: 150px wide sits inside the slide's
+   96px horizontal padding, clear of headings. */
+.slide-logo {
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  width: 150px;
+  height: auto;
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Print / handout: the logo would sit on top of page content, so drop it. */
+@media print {
+  .slide-logo { display: none !important; }
+}
+
+/* ============================================================
+   SLIDE FRAME
+   ============================================================ */
+/* base.css pads 72px top and bottom; every page here starts with the
+   kicker + h2 block, so a slightly tighter top keeps the content inside
+   the 1080px canvas while still clearing the logo (top 24 + ~78 = 102).
+   The bottom is trimmed to 48px as well: the footer sits at bottom 24px and
+   is only ~20px tall, so 48px still clears it, and the 16px bought here go
+   straight to the tallest item on the page (the figure on page 4). */
+.slide {
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+
+/* ============================================================
+   COVER PAGE — graphics from the teacher-specified cover page
+   Source layout is a 1280x832 canvas; this deck is 1920x1080, so
+   every value below is the source value x1.5 (source in comment).
+   ============================================================ */
+
+/* On the cover the top-right corner belongs to the campus photos, and the
+   mark strip on the left already carries the ZMIC logo — so no .slide-logo
+   here. Inner pages keep it on every slide. */
+.slide[data-title="封面"] .slide-logo { display: none; }
+
+/* Left: 复旦校徽 + 复旦校名 + ZMIC, one combined banner.
+   source: left 39, top 22, width 316, height 92, scaled 1.5x.
+   Then the banner is cut to 0.75 and the photo strip to 0.72 of that.  The deck
+   is a fixed 1920x1080 canvas whose absolutely positioned cover graphics do NOT
+   scale with the window, so how much room the two corners have depends on the
+   window width.  With these values the banner ends at left + 355 and the strip
+   starts at right - 688, i.e. the gap is `viewport - 1055`:
+   737 px at 1920 wide (measured), 181 px at 1236, and they first touch around
+   1055 px wide.  At the source size (474 + 954) they first touched at 1611 px,
+   which is what made the top row read as one overlapping block.  The source's
+   own proportions are kept -- only the scale changes. */
+.cover-mark {
+  position: absolute;
+  left: 58px;
+  top: 30px;
+  width: 355px;
+  height: 104px;
+  object-fit: contain;
+  object-position: left center;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Right: four campus photos in an even grid.
+   source: right 36, top 16, width 636, height 91, grid gap 4, scaled 1.5x,
+   then reduced to 0.72 like the banner above. */
+.cover-campus-strip {
+  position: absolute;
+  right: 54px;
+  top: 30px;
+  width: 688px;
+  height: 99px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  z-index: 3;
+  pointer-events: none;
+}
+.cover-campus-strip img {
+  height: 99px;
+  width: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Full-width hairline. source: top 135, left/right 60, 1px #cbd8e2.
+   Pulled up with the graphics above. */
+.cover-rule {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 172px;
+  height: 1px;
+  background: #cbd8e2;
+  z-index: 3;
+}
+
+/* Centred title block. The slide is a flex column with justify-content:center,
+   so this sits in the middle of the canvas by itself; the graphics above are
+   absolutely positioned and take no flow space. */
+.cover-center {
+  width: 100%;
+  text-align: center;
+}
+.slide[data-title="封面"] .cover-center .h1 {
+  font-size: 80px !important;
+  letter-spacing: .02em;
+  margin: 0 0 46px;
+}
+
+/* Three presenter placeholders, one per part of the report. */
+.cover-names {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  font-size: 34px;
+  letter-spacing: .04em;
+  color: var(--text-2);
+}
+.cover-names i {
+  font-style: normal;
+  font-size: 24px;
+  color: var(--text-3);
+}
+
+/* ============================================================
+   HEADINGS
+   ============================================================ */
+/* Kicker — section tag at top of each slide */
+.kicker {
+  font-size: 28px !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-3);
+  margin-bottom: 4px;
+}
+
+.slide h1, .slide .h1 {
+  font-size: 72px !important;
+  font-weight: 800 !important;
+  line-height: 1.2;
+}
+
+.slide h2, .slide .h2 {
+  font-size: 54px !important;
+  font-weight: 700 !important;
+  line-height: 1.25;
+}
+
+.slide h3, .slide .h3 {
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.slide h4 {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 0 0 6px 0;
+}
+
+/* Body & description text.
+   base.css never resets <p>, so the browser default (1em top and bottom, i.e.
+   48 px at 24 px body text) applies. Section 4's pages carry four to six
+   paragraphs each, which made that default the single biggest cost there
+   (page 24 alone spent 174 px on margins); tightening it here helps every page
+   and costs nothing visually, because the paragraphs are separated by real
+   content, not by air. */
+.slide p, .slide li, .slide .dim {
+  font-size: 24px;
+  line-height: 1.5;
+  margin: 10px 0;
+}
+.slide h2, .slide .h2 { margin-bottom: 8px; }
+/* One step down, for the deck's single height-bound page (§5's joint-histogram
+   page): at 54 px the heading costs 68 px, at 46 px it costs 57 px, and that
+   11 px is most of what the page was over by. */
+.slide .h2-sm { font-size: 46px !important; }
+
+.slide .lede {
+  font-size: 28px;
+  color: var(--text-1);
+}
+
+/* ============================================================
+   CONTENT PAGES §1
+   ============================================================ */
+
+/* Two-column splits. The canvas is a fixed 1920x1080, so the column
+   widths are in px where the figure needs a guaranteed size. */
+.split {
+  display: grid;
+  gap: 30px;
+  align-items: start;
+}
+.split-11-9 { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+.split-10-12 { grid-template-columns: 660px minmax(0, 1fr); }
+
+/* Figures and their captions */
+.fig-block {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fig-block figcaption {
+  font-size: 20px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+/* width/height auto + both max constraints = scale to fit, ratio preserved.
+   base.css already sets img{max-width:100%;display:block}.
+   The max-heights are in vh because the whole deck is: .deck is 100vw x 100vh
+   and every slide is inset:0, so vh keeps the figure proportional to the
+   canvas instead of pinning it to one screen size. */
+.fig-wide,
+.fig-fill {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+}
+.fig-wide { max-height: 52vh; }   /* 1880x780 → ratio 2.41, width-limited here */
+/* Page 4's figure is the tallest thing on its slide and was capped by this
+   value, not by the column width: at 58vh it stopped at 657x570 while its
+   column was 707 wide (50px of width unused). 68vh gives 771x668.
+   At this value the caption runs 9px into the slide's 48px bottom padding, so
+   its box does overlap the footer's band -- but not the page number itself:
+   measured, the caption's last line ends 27px left of it. A longer caption
+   would close that gap, so re-measure if this text grows. */
+.fig-fill { max-height: 68vh; }
+.fig-tall { max-height: 62vh; }   /* 1264x1360 → ratio 0.93, height-limited */
+
+/* A standalone remark, set off from whatever precedes it. Without the bar it
+   reads as a continuation of the figure caption directly above it. */
+.bottom-note {
+  margin: 12px 0 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+  font-size: 22px;
+  color: var(--text-1);
+}
+
+/* ============================================================
+   CONTENT PAGES §2
+   ============================================================ */
+
+/* --- P7 / P13: full-width band figures -------------------------
+   Two figures are ~2.9 wide and both want the whole row: the section-2
+   framework diagram (1890x648, ratio 2.92) and the section-3 interpolation
+   geometry (1890x645, ratio 2.93). At 1728 px they are 592/590 px tall with
+   their 14 pt box titles and 12 pt panel titles landing at ~27 px and ~25 px,
+   larger than the 24 px body text. They therefore share this class instead of
+   .fig-wide, whose 52vh would clamp them to 561 px and throw away 30 px of a
+   row that is not tight to begin with.
+   56vh is only a backstop for a window shorter than the 1920x1080 canvas. */
+.fig-band {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 56vh;
+}
+
+/* Five cards in one row, matching the figure's six boxes: ① uses two of them.
+   The order is the document's ①-⑤, not the figure's layout, so the numbering
+   is what ties the two together. */
+.comp-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+.comp {
+  border-top: 2px solid var(--accent);
+  padding-top: 10px;
+}
+.comp-no {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+}
+.comp h4 { font-size: 23px; margin: 8px 0 4px; }
+.comp p { font-size: 20px; line-height: 1.45; }
+
+/* --- P8: two equation bands ------------------------------------- */
+.band-label {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+/* Display math: MathJax's chtml.displayAlign:'center' centres the container,
+   so nothing here needs to do it. The font size is set per block because this
+   page's two formulas *are* the content.
+   The selector carries .slide on purpose: the file ends with
+   `.slide mjx-container { font-size: 24px !important; }` for inline math, which
+   has the same specificity as a bare `.eq-display mjx-container` and comes
+   later, so the bare form silently loses (measured: display math came out at
+   24 px, the container only 30 px tall).
+
+   Why the size is a clamp instead of a constant: a wide display formula is
+   clipped, not wrapped, when the window is narrow.  Page 23's `\begin{cases}`
+   block is 787 px wide at 36 px type, and its column is only ~65% of the
+   viewport, so below ~1840 px of window it started running off the slide
+   (measured at 1566 px: 47 px past the slide edge; the `.slide` overflow just
+   cut it).  2.15vw - 5.3px gives exactly 36 px at 1920 and 24 px at 1366, which
+   is what the formula needs to fit the column at both.  Verified across the
+   deck: at 1920 the clamp resolves to 36 px on every page, so nothing else
+   changes there. */
+.eq-display { margin: 8px 0 6px; font-size: 24px; }
+.slide .eq-display mjx-container {
+  font-size: clamp(22px, calc(2.15vw - 5.3px), 36px) !important;
+}
+
+/* Three cards in one row: M / R / lambda of the objective function. */
+.three-up {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.three-up .card p { font-size: 22px; }
+
+/* --- P9: the three routes --------------------------------------- */
+.route-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+.route {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px;
+  background: var(--surface-2);
+  border-left: 4px solid var(--accent);
+}
+.route h4 { font-size: 28px; margin: 0 0 12px; }
+.route p { font-size: 23px; }
+/* The English term, wherever a Chinese term is introduced (§2's three routes,
+   §3's three methods and its interpolation artefacts). */
+.en-term {
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+/* Pinned to the bottom, so the three cards' cost lines sit on one line even
+   though the hybrid card has none. */
+.route-cost {
+  margin: auto 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 21px !important;
+  color: var(--text-2);
+}
+
+/* --- P10: the two-row mapping figure + the key points ------------
+   The figure is 1399x997 (ratio 1.40) after code/make_fig_mapping_rows.py
+   removes the blank band between its two rows. Against the 1228x860 this
+   column can offer, that scales to ~0.86 and puts the in-figure text at
+   ~18 px -- against ~15 px for the untrimmed figure, whose ratio is 1.18 and
+   which is therefore capped by the height.
+   76vh is the backstop: measured on the 1920x1080 canvas the figure is 821 px
+   tall (76.0vh), which leaves the section heading above it and nothing below. */
+.fig-rows {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 76vh;
+}
+.split-map {
+  grid-template-columns: minmax(0, 1fr) 470px;
+  align-items: center;
+}
+.key-col {
+  border-top: 2px solid var(--accent);
+  padding-top: 16px;
+}
+.key-col h4 { font-size: 26px; margin: 0 0 10px; }
+.key-col .point-list li { font-size: 22px; line-height: 1.45; }
+.key-col .bottom-note { margin-top: 16px; }
+
+/* ============================================================
+   CONTENT PAGES §3
+   ============================================================ */
+
+/* --- P11: the two readings of I_m -------------------------------
+   Here the symbol itself is the content, so it is display math inside the
+   card instead of inline math in the heading: that is what makes the two
+   cards read as one definition split in two. */
+.def-card { padding: 26px 30px; }
+.def-card .def-eq { margin: 0 0 12px; }
+.slide .def-card .def-eq mjx-container { font-size: 40px !important; }
+.def-card p { font-size: 24px; }
+
+/* --- P12: one band per interpolation method ---------------------- */
+.method-band + .method-band { margin-top: 12px; }
+.method-head { margin: 0; font-size: 27px; font-weight: 600; }
+.method-head b { color: var(--accent); }
+/* 32px, and the display margins pulled in further than the shared rule above:
+   band ③ alone carries the tensor product *and* the three-case kernel, and all
+   three bands plus their headings have to share one 870 px column. Measured:
+   34px with MathJax's default 1em margins ran the page 236 px past the canvas. */
+.slide .method-band .eq-display mjx-container { font-size: 32px !important; }
+.method-band .eq-display { margin: 6px 0 4px; }
+.method-band .eq-display mjx-container[display="true"] { margin: .3em 0 .2em; }
+/* The property lines sit at the caption tier (21px), one step below body text. */
+.method-band > p:last-child { font-size: 21px; }
+
+/* --- P14: the real-scan comparison + what to pick ----------------- */
+.split-compare {
+  grid-template-columns: minmax(0, 1fr) 600px;
+  align-items: center;
+}
+/* Height-capped: this figure is 1.44 wide, so letting it fill its column would
+   push the caption (and the page) past the canvas. 70vh is measured to keep
+   the whole page inside the 984 px content box with room to spare. */
+.fig-compare {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 70vh;
+}
+
+/* --- P15: three places interpolation shows up, plus two caveats --- */
+/* The two notes are different in kind -- one is a property of the objective,
+   the other a sampling rule -- so they are two cards, not one card with two
+   paragraphs. */
+.note-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+.note-pair .card h4 { font-size: 25px; }
+.note-pair .card p { font-size: 22px; }
+
+/* --- P16: the closing displacement field + the key points --------- */
+.fig-fields {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 55vh;
+}
+
+/* ============================================================
+   CONTENT PAGES §4
+   ============================================================ */
+
+/* --- figure slots ------------------------------------------------
+   Section 4 has 15 figures whose native ratios run from 0.94 to 3.40, and its
+   pages carry far more text than sections 2 and 3 did, so one cap cannot serve
+   them all: each figure gets the height its own page can spare. The slots are
+   named by the vh they cap at, because that number is the thing being chosen.
+   Every cap is in vh for the same reason as everywhere else: .deck is
+   100vw x 100vh and slides are inset:0, so figures scale with the canvas, and
+   a shorter window clamps the figure instead of pushing it off the slide. */
+.fig-fit { display: block; margin: 0 auto; width: auto; height: auto; max-width: 100%; }
+.fig-h38 { max-height: 38vh; }
+.fig-h42 { max-height: 42vh; }
+.fig-h44 { max-height: 44vh; }
+.fig-h52 { max-height: 52vh; }
+.fig-h58 { max-height: 58vh; }
+.fig-h62 { max-height: 62vh; }
+.fig-h64 { max-height: 64vh; }
+.fig-h72 { max-height: 72vh; }
+.fig-h78 { max-height: 78vh; }
+/* Section 5 only.  These have to be declared *after* .fig-fit and written on the
+   same element as it: a bare `.fig-hNN` is one class and loses the specificity
+   tie to `.fig-fit` (also one class, also setting `height: auto`), so the cap
+   silently does nothing -- measured, an image that should have been 313 px came
+   out at its natural width-limited 516 px, which pushed its page 265 px past
+   the canvas.  All the other .fig-hNN values above are only ever used on
+   elements that do not carry .fig-fit, which is why they read fine as bare
+   classes.  The two section-5 slots cap at the values measured on their pages
+   rather than at a round vh: 68vh is the most the joint-histogram page can
+   spend on its figure, and 24vh the most the summary page can. */
+.fig-fit.fig-h24 { max-height: 24vh; }
+.fig-fit.fig-h29 { max-height: 29vh; }
+.fig-fit.fig-h32 { max-height: 32vh; }
+.fig-fit.fig-h64 { max-height: 64vh; }
+/* §6–§8.  Named per section because each number is the value measured for that
+   one page, and because the digits themselves collide with §5's: §6's panorama
+   is 50vh while §8's is also 50vh but a different page's budget.
+   The two 64s are the same shape of decision as §5's: a 1.89:1 two-row figure
+   plus a kicker, a heading and one reading line leaves 695 px, i.e. 64vh. */
+.fig-fit.fig-s6h38 { max-height: 38vh; }
+.fig-fit.fig-s6h50 { max-height: 50vh; }
+.fig-fit.fig-s6h62 { max-height: 62vh; }
+.fig-fit.fig-s6h64 { max-height: 64vh; }
+.fig-fit.fig-s7h64 { max-height: 64vh; }
+.fig-fit.fig-s7h70 { max-height: 70vh; }
+.fig-fit.fig-s7h78 { max-height: 78vh; }
+.fig-fit.fig-s8h50 { max-height: 50vh; }
+.fig-fit.fig-s8h67 { max-height: 67vh; }
+/* Section 4's display formulas are supporting detail rather than the page's
+   headline (section 2's two bands are), so they step down from 36 px. That is
+   ~17% of their height, which is what several of these pages were over by. */
+.slide .eq-sm mjx-container { font-size: 30px !important; }
+/* Two figures side by side; both are height-capped at the same value so the
+   captions start on one line. */
+.fig-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.fig-pair img {
+  display: block; margin: 0 auto; width: auto; height: auto;
+  max-width: 100%; max-height: 56vh;
+}
+
+/* --- tables ------------------------------------------------------ */
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th, .tbl td {
+  text-align: left;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--border);
+  font-size: 22px;
+  line-height: 1.4;
+  vertical-align: top;
+}
+.tbl th {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: var(--text-3);
+  border-bottom: 2px solid var(--accent);
+}
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl td:first-child { color: var(--text-1); font-weight: 600; }
+/* The nine-row survey on the section's last page: same table, caption tier, so
+   that it, the conclusion and the key-points bar all fit on one page. */
+.tbl-tight th, .tbl-tight td { padding: 6px 16px; font-size: 20px; }
+.tbl-tight th { font-size: 19px; }
+/* The three-row degrees-of-freedom table sits in half a page. */
+.tbl-side { width: auto; min-width: 720px; }
+.tbl-side th, .tbl-side td { font-size: 21px; padding: 8px 20px 8px 0; }
+
+/* --- page-specific splits ---------------------------------------- */
+/* Locally affine: the figure is 818x868, so it is given a fixed column and the
+   two formulas take the rest. */
+/* Widened for §4's locally-affine page: the figure gives up 60 px and the text
+   column gains them, because that page's `\begin{cases}` block is the widest
+   thing in the deck (787 px at 36 px type) and it has to live in the right
+   column.  The image column starts at 640 and may shrink -- the figure is
+   `width: auto`, so it follows the column down, which is what keeps the page
+   inside the canvas on a smaller window. */
+.split-la {
+  grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+  align-items: center;
+}
+/* Shrink the image rather than let the column be overrun, and keep the text
+   column left-aligned to its own edge so it sits closer to the figure. */
+.split-la > figure { justify-self: start; }
+.split-la img { max-height: 66vh; }
+
+/* ============================================================
+   PAGE 2 — TABLE OF CONTENTS
+   ============================================================ */
+.toc {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px;
+  align-items: stretch;
+}
+.toc-col {
+  display: flex;
+  flex-direction: column;
+  border-left: 3px solid var(--border);
+  padding-left: 24px;
+}
+.toc-col.is-active { border-left-color: var(--accent); }
+.toc-part {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  color: var(--text-3);
+}
+.toc-col.is-active .toc-part { color: var(--accent); }
+.toc-head h3 {
+  font-size: 34px;
+  margin: 2px 0 12px;
+}
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.toc-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 22px;
+  line-height: 1.4;
+  padding: 9px 0;
+  color: var(--text-2);
+  border-bottom: 1px dashed var(--border);
+}
+.toc-list li b {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+/* The rows carry no "current section" state: the first column is marked once, by
+   `.toc-col.is-active` on the column itself (the part this chapter covers), and
+   no row is highlighted.  The former `li.is-current` rule and its scripted
+   follower were removed together -- see the note at the top of index.html's
+   script block. */
+.toc-tbd {
+  flex: 1;
+  min-height: 260px;
+  margin: 6px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-3);
+  font-size: 22px;
+}
+.toc-speaker {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 21px;
+  color: var(--text-3);
+}
+.toc-speaker b {
+  font-family: var(--font-mono);
+  font-size: 21px;
+  color: var(--text-1);
+}
+
+/* ============================================================
+   PAGE 5 — THE THREE REGISTRATION CATEGORIES
+   ============================================================ */
+.cat {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.cat:last-of-type { border-bottom: 0; }
+.cat-no {
+  flex: 0 0 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-size: 26px;
+  font-weight: 700;
+}
+.cat h4 { font-size: 29px; margin: 0 0 4px; }
+.cat p { font-size: 23px; }
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card { padding: 18px 22px; }
+.card p, .card li { font-size: 24px; }
+.card h4 { font-size: 28px; }
+.card-tight { padding: 14px 20px; }
+.card-tight h4 { font-size: 26px; margin-bottom: 2px; }
+.card-tight p { font-size: 23px; }
+.card-warn {
+  background: var(--surface-2);
+  border-left: 4px solid var(--accent);
+  padding: 14px 18px;
+  font-size: 22px;
+}
+.card-warn p {
+  margin: 4px 0;
+  font-size: 22px;
+}
+
+/* ============================================================
+   EQUATIONS
+   ============================================================ */
+.eq-pair { margin: 10px 0 8px; }
+.eq-block { margin: 6px 0; }
+.eq-block mjx-container { font-size: 22px !important; }
+/* MathJax's own stylesheet gives every display container `margin: 1em 0`.
+   At 34-36 px that is 68 px per equation, and page 12 carries four of them:
+   272 px of a 984 px content box, which is what pushed that page 236 px past
+   the canvas. Tightened here so each equation sits close to its own heading
+   and note. The selector's specificity (0,2,1) beats MathJax's (0,1,1), so no
+   !important is needed -- verified by measuring the rendered box. */
+.eq-display mjx-container[display="true"] {
+  margin: .4em 0 .3em;
+}
+/* A display equation must never reach past its own box.  MathJax sizes the
+   container to its content, so a wide formula spills out of a narrow column and
+   `.slide { overflow: hidden }` cuts it off at the canvas edge with no error --
+   measured on page 23's `\begin{cases}` (a 2-column table, so its width is the
+   sum of both column maxima) in a 645 px column: the formula came out 787 px
+   wide and ran 47 px past the slide's edge.  The formula itself was then
+   shortened to 581 px, and this rule is the backstop: `max-width:100%` makes an
+   over-wide equation scroll inside its own box, which keeps it inside the slide
+   and makes the problem visible instead of silent.
+   `min-width:0` on the column is what lets the scroll box take the width it has
+   rather than the width its content wants. */
+.split > div, .split > figure { min-width: 0; }
+.eq-display mjx-container[display="true"] {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* ============================================================
+   LISTS
+   ============================================================ */
+.slide ul {
+  padding-left: 1.4em;
+}
+.slide ul li {
+  margin-bottom: 10px;
+  font-size: 24px;
+  line-height: 1.5;
+}
+/* Bottom-bar points: bullets in the accent colour, block centred as a whole
+   but the text left-aligned. */
+.point-list {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: inline-block;
+  text-align: left;
+}
+.point-list li {
+  position: relative;
+  padding-left: 1.4em;
+  margin-bottom: 6px;
+  font-size: 23px;
+}
+.point-list li::before {
+  content: "▪";
+  position: absolute;
+  left: .3em;
+  color: var(--accent);
+}
+
+/* ============================================================
+   BUILD ANIMATION — revealed one keypress at a time
+   ============================================================ */
+.build-step {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.build-step.revealed {
+  opacity: 1;
+}
+
+/* ============================================================
+   BARS / FOOTER / HINT
+   ============================================================ */
+.bottom-bar {
+  margin-top: 20px;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+.bottom-bar p { font-size: 24px; }
+/* The key-points bar is on two pages now (6 and 16), and page 16 has a figure
+   above it, so it is kept as short as three items allow. Measured on page 16:
+   23 px items with 6 px gaps and 14 px padding gave 204 px, this gives 170 px. */
+.bottom-bar .point-list li { font-size: 22px; margin-bottom: 4px; }
+
+/* One deck-level footer, outside every .slide: runtime.js updates the first
+   .slide-number it finds, so a per-slide footer would only ever number the
+   slide it lives in. Right-aligned to keep clear of the key hint. */
+.deck-footer {
+  justify-content: flex-end;
+  font-size: 16px !important;
+}
+
+/* Keyboard hint. Nearly invisible until pointed at: it is a convenience for
+   the presenter, not part of the design, and the cover is a formal page. */
+.key-hint {
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  font-size: 11px;
+  color: #484f58;
+  opacity: .07;
+  z-index: 100;
+  transition: opacity .25s var(--ease);
+}
+.key-hint:hover { opacity: .9; }
+@media print { .key-hint { display: none !important; } }
+
+/* ============================================================
+   SPACING / GRID UTILITIES
+   ============================================================ */
+.mt-s { margin-top: 10px; }
+.mt-m { margin-top: 18px; }
+.mt-l { margin-top: 32px; }
+.ml-m { margin-left: 18px; }
+.mb-0 { margin-bottom: 0 !important; }
+.tc { text-align: center; }
+.dim { color: var(--text-3); }
+.g2 { gap: 20px; }
+.g3 { gap: 14px; }
+
+/* ============================================================
+   CONTENT PAGES §5
+   ============================================================ */
+
+/* --- P37: the two families of measures ---------------------------
+   Two cards, one per family, because the section's whole point is that the
+   families differ in the grey-level relation they *assume*, not in accuracy.
+   The four numbered items then appear one row below as a single line: they are
+   a list of what exists, not four more things to read. */
+.fam-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+.fam-pair .card h4 { font-size: 27px; margin-bottom: 10px; }
+.fam-list { margin: 0; padding-left: 1.3em; }
+.fam-list li { font-size: 22px; margin-bottom: 6px; }
+.fam-count {
+  display: flex;
+  gap: 34px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 26px;
+}
+.fam-count li { margin: 0; font-size: 26px; }
+
+/* --- P38-P41: the definitions of the four measures ----------------
+   SSD, CC, NMI are the page's headline (36px, the .eq-display default);
+   CC and MI carry a two-line alignment and step down to .eq-sm (30px) so the
+   equation and the paragraph under it both fit the 984px box. */
+.eq-lg { margin: 14px 0 10px; }
+
+/* --- P43: the three estimation choices ----------------------------
+   Three columns rather than three stacked bands: each choice is one sentence
+   plus two numbers, and stacking them would leave the page two-thirds empty.
+   The items are build steps, so they are revealed one at a time anyway. */
+.det-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  align-items: stretch;
+}
+.det {
+  padding: 16px 20px;
+  background: var(--surface-2);
+  border-left: 4px solid var(--accent);
+}
+.det h4 { font-size: 26px; margin: 0 0 6px; }
+.det h4 b { color: var(--accent); }
+.det p { font-size: 22px; margin: 0; line-height: 1.45; }
+
+/* --- P42: the four readings as one HTML line -----------------------
+   835 px is what the page has left for the figure after the kicker, heading and
+   this line (149 px).  835 px of a 1.92:1 figure is 1602 px wide, whereas the
+   file is 1952 px wide natively, so its in-figure text lands at ~13 px -- one
+   step below the ~15-16 px it gets on the other figure pages.  That is the
+   price of repeating the readings at body size; the alternative measured worse
+   (a figure at its natural 1491 px with no line leaves 116 px of the page
+   empty).  The line must stay on ONE line: it is 39 px, and a second line
+   would eat the figure twice over. */
+.read-row {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 22px;
+  line-height: 1.35;
+  color: var(--text-1);
+}
+
+/* --- P42 / P44 / P45: the four wide section-5 figures --------------
+   joint_histogram (1952x1018, ratio 1.92) takes the full row; the others are
+   width-limited (ratios 3.35 and 3.57), so their caps only have to keep each
+   page's own captions in view.  The caps themselves are declared next to
+   .fig-fit, where their specificity matters. */
+.fig-block .cap { font-size: 21px; line-height: 1.45; color: var(--text-3); }
+
+/* ============================================================
+   CONTENT PAGES §6, §7, §8
+   ============================================================ */
+
+/* --- P63: the component table, now full width --------------------
+   This page used to be a two-column split (table | 三根支柱 card), and the
+   split was sized to the table's own content: its third column needs 620 px of
+   text at 20 px type and the table wants ~876 px in all, so the grid column was
+   set to 880 px (first two cells pinned at 150/60) instead of the round 1040 px
+   that had stretched the third column to 812 px and left a 190 px hole at the
+   table's right edge.
+   The page has since been changed to one full-width table with the 三根支柱
+   paragraph as a note under it, so `.split-s8` has no element left to match and
+   its rules were dropped; the content sizing above is kept here as the record of
+   why the old split looked wrong.  Nothing on this page needs a page-specific
+   width now -- `.tbl-s5` (0,2,1) is all that is still applied. */
+
+/* --- P51 / P56 / P64: tables whose first column is a symbol or a
+   label rather than a sentence.  `.tbl td:first-child` was introduced for §5's
+   four-measure table, where the first cell IS the row's name; on these tables
+   the name is in the second cell (§6's constants) or the first cell is a plain
+   value (§6/§8's sections).  The rule is (0,2,1), so it beats a bare class, and
+   the class that counters it carries `.slide` for the same reason.  The class
+   keeps §5's name because that is the rule it is overriding. */
+.slide .tbl-s5 td:first-child { font-weight: 400; color: var(--text-2); }
+
+/* ============================================================
+   MATH (inline)
+   ============================================================ */
+.slide mjx-container {
+  font-size: 24px !important;
+}
+
+/* ============================================================
+   PART DIVIDER — one page per part (2 and 3)
+   ============================================================ */
+.part-divider .pd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 600px;
+  gap: 64px;
+  align-items: start;
+}
+.part-divider .pd-lede {
+  font-size: 26px;
+  line-height: 1.5;
+  color: var(--text-2);
+  max-width: none;
+}
+.part-divider ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.part-divider li {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  font-size: 23px;
+  line-height: 1.3;
+}
+.part-divider li:last-child { border-bottom: 1px solid var(--border); }
+.part-divider li b {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.part-divider li small {
+  display: block;
+  font-size: 19px;
+  color: var(--text-3);
+  margin-top: 2px;
+}
+.part-divider .pd-speaker {
+  margin-top: 22px;
+  font-size: 21px;
+  color: var(--text-3);
+}
+
+/* ============================================================
+   DEMO — interactive block (assets/demos.js)
+   ============================================================ */
+/* Demo block: figure on the left, read-outs in a side panel.  The SVG is
+   sized by height so a wide slide does not turn the lattice into a 800px-tall
+   picture; the panel keeps the numbers next to the thing they describe. */
+.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 44px;
+  align-items: center;
+  margin-top: 12px;
+}
+.demo-stage { display: flex; justify-content: center; }
+.demo-svg { width: auto; height: min(560px, 54vh); max-width: 100%; display: block; }
+.demo-side { display: flex; flex-direction: column; gap: 16px; }
+.demo-domain { fill: var(--surface-2); stroke: var(--border); stroke-width: 1.5; }
+.demo-support-box { fill: var(--accent); opacity: .07; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 6 6; }
+.demo-line { fill: none; stroke: var(--border-strong); stroke-width: 1.4; }
+.demo-spoke { stroke: var(--accent); opacity: .3; stroke-linecap: round; }
+.demo-anchor { fill: var(--text-3); }
+.demo-support-pt { fill: var(--accent); opacity: .92; }
+.demo-handle { fill: var(--accent-3); stroke: var(--bg); stroke-width: 2.5; cursor: grab; }
+.demo-handle:active { cursor: grabbing; }
+.is-off { fill: none; stroke: var(--text-3); stroke-width: 2; opacity: .55; }
+.demo-probe-pt { fill: var(--text-1); }
+.demo-vector { stroke: var(--bad); stroke-width: 3; stroke-linecap: round; }
+.demo-vector-tip { fill: var(--bad); }
+.demo-label { font-family: var(--font-sans); font-size: 20px; fill: var(--text-2); }
+
+.demo-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.demo-stats > div {
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+  padding: 8px 12px;
+  font-size: 19px;
+  line-height: 1.3;
+  color: var(--text-2);
+}
+.demo-stats b {
+  display: block;
+  font-size: 24px;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font-size: 19px;
+  color: var(--text-2);
+}
+.demo-bar button {
+  font: inherit;
+  font-size: 19px;
+  padding: 5px 16px;
+  background: var(--surface-2);
+  color: var(--text-1);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.demo-bar button:hover { border-color: var(--accent); color: var(--accent); }
+.demo-bar label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.demo-bar input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+.demo-hint { font-size: 19px; color: var(--text-3); line-height: 1.45; margin: 0; }
+
+.demo-axis { stroke: var(--border-strong); stroke-width: 1.2; }
+.demo-curve-f { fill: none; stroke: var(--text-1); stroke-width: 2.4; }
+.demo-curve-m { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 7 5; opacity: .75; }
+.demo-resid { stroke: var(--bad); stroke-width: 2; opacity: .55; }
+.demo-curve-b { fill: none; stroke: var(--accent); stroke-width: 2.4; }
+.demo-cursor { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 4 4; }
+.demo-cursor-dot { fill: var(--accent-3); }
+.demo-range { width: 100%; accent-color: var(--accent); margin: 6px 0 2px; }
+.demo-truth { stroke: var(--text-3); stroke-width: 1.4; stroke-dasharray: 6 4; opacity: .8; }
+.demo-frame { fill: none; stroke: var(--border-strong); stroke-width: 1.2; }
+.demo-cell { fill: var(--accent); }
+
+/* ============================================================
+   CODE — one or two short listings per page (§3 of part 3)
+   Plain <pre> plus three inline hooks: .c comment, .k keyword, .hl the one
+   line the page is about.  No syntax highlighter: the listings are 6-10
+   lines and hand-marked, which keeps the deck free of a build step.
+   ============================================================ */
+.code {
+  margin: 0;
+  padding: 16px 20px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+  font-family: var(--font-mono);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--text-1);
+  overflow: hidden;
+  tab-size: 4;
+}
+.code .c { color: var(--text-3); }
+.code .k { color: var(--accent); font-weight: 600; }
+.code .hl { background: rgba(26, 58, 122, .10); }
+.code-cap {
+  font-size: 18px;
+  color: var(--text-3);
+  margin: 10px 0 0;
+  font-family: var(--font-mono);
+}

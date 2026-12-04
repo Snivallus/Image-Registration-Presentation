@@ -1,0 +1,3075 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-themes="academic-paper,minimal-white,editorial-serif,corporate-clean,tokyo-night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图像配准与自由形变 · 汇报</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" id="theme-link" href="assets/themes/academic-paper.css">
+<link rel="stylesheet" href="assets/animations/animations.css">
+<link rel="stylesheet" href="style.css">
+<script>
+MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+  chtml: { displayAlign: 'center' },
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body class="tpl-presenter-mode-reveal">
+<div class="deck">
+
+  <!-- ============================================================
+       PAGE 1 — 封面
+  ============================================================ -->
+  <section class="slide" data-title="封面">
+    <!-- 封面图形: 左上 复旦+ZMIC 标识条, 右上 四张校园照片, 通栏细线.
+         版式取自老师指定的封面页 (画布 1280x832 -> 1920x1080, 即 1.5 倍等比).
+         本页隐藏 .slide-logo: 右上角让给校园照片, 且标识条自带 ZMIC 标识.
+         不设指导老师一行, 只在标题下留三名人名占位符. -->
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <img class="cover-mark" src="assets/cover/mark.jpg" alt="复旦大学与 ZMIC 标识">
+    <div class="cover-campus-strip" role="img" aria-label="复旦大学校园照片">
+      <img src="assets/cover/campus-1.jpg" alt="复旦大学校园">
+      <img src="assets/cover/campus-2.jpg" alt="复旦大学校园">
+      <img src="assets/cover/campus-3.jpg" alt="复旦大学校园">
+      <img src="assets/cover/campus-4.jpg" alt="复旦大学校园">
+    </div>
+    <div class="cover-rule"></div>
+    <div class="cover-center">
+      <h1 class="h1 anim-fade-up">图像配准与自由形变</h1>
+      <div class="cover-names anim-fade-up">
+        <span>雍崔扬</span><i>·</i><span>王乾龙</span><i>·</i><span>朱彦旸</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 2 — 目录
+       三部分各占一栏, 按 -> 逐栏出现.
+       第一部分的小节已定 (第一章 8 节), 不再标"当前讲到哪一节"——原先那套
+       高亮 (li.is-current + 每页的 data-section + 跟随当前页的脚本) 已整段移除.
+       第二、三部分的小节名现按"问题"而非按论文组织 (讲解顺序 = 理解顺序):
+       第二部分 7 节, 第三部分 4 节; 逐节页数见每部分开头的章节页.
+  ============================================================ -->
+  <section class="slide" data-title="目录">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">Contents</p>
+    <h2 class="h2">目录</h2>
+    <div class="toc mt-m">
+      <div class="toc-col is-active build-step" data-build="1">
+        <div class="toc-head">
+          <span class="toc-part">第一部分</span>
+          <h3>基础知识 (50 分钟)</h3>
+        </div>
+        <ol class="toc-list">
+          <li><b>第 1 节</b> 配准问题与术语</li>
+          <li><b>第 2 节</b> 配准框架</li>
+          <li><b>第 3 节</b> 图像内插</li>
+          <li><b>第 4 节</b> 变换模型</li>
+          <li><b>第 5 节</b> 相似度度量</li>
+          <li><b>第 6 节</b> 正则化</li>
+          <li><b>第 7 节</b> 优化</li>
+          <li><b>第 8 节</b> 小结</li>
+        </ol>
+        <div class="toc-speaker">讲述人 <b>雍崔扬</b></div>
+      </div>
+      <div class="toc-col build-step" data-build="2">
+        <div class="toc-head">
+          <span class="toc-part">第二部分</span>
+          <h3>FFD 精讲 (50 分钟)</h3>
+        </div>
+        <ol class="toc-list">
+          <li><b>第 9 节</b> 从位移场到控制点</li>
+          <li><b>第 10 节</b> 一个目标函数, 三种梯度</li>
+          <li><b>第 11 节</b> SSD 路线</li>
+          <li><b>第 12 节</b> NMI 路线</li>
+          <li><b>第 13 节</b> 正则化与折叠</li>
+          <li><b>第 14 节</b> 自由度: 多层与稀疏</li>
+          <li><b>第 15 节</b> 可逆性: 受限小变换</li>
+        </ol>
+        <div class="toc-speaker">讲述人 <b>王乾龙</b></div>
+      </div>
+      <div class="toc-col build-step" data-build="3">
+        <div class="toc-head">
+          <span class="toc-part">第三部分</span>
+          <h3>代码实现 (30 分钟)</h3>
+        </div>
+        <ol class="toc-list">
+          <li><b>第 16 节</b> 算法回顾</li>
+          <li><b>第 17 节</b> 数据与实验配置</li>
+          <li><b>第 18 节</b> 代码讲解</li>
+          <li><b>第 19 节</b> 实验结果与消融</li>
+        </ol>
+        <div class="toc-speaker">讲述人 <b>朱彦旸</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 3 — 1.1 配准是什么
+       docs/ch1_registration_basics.md §1 第 1-3 段 + fig1_1_registration_concept.png
+       (图 1880x780, 比例 2.41, 适合整行宽幅)
+       data-section 只是这几个页面的出处标注 (这一页属第 1 节); 它不再驱动任何
+       行为——原先"目录高亮跟随当前页"的那段脚本已整个删掉.
+  ============================================================ -->
+  <section class="slide" data-title="配准概念" data-section="1">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">1.1 Concept</p>
+    <h2 class="h2">什么是图像配准</h2>
+    <p class="lede mt-s"><b>图像配准</b> (image registration) 是求一个坐标映射 (coordinate map)，
+      <br>把一幅图像映射到另一幅图像上去，
+      <br>使映射后的点与另一幅图像上的点 (近似) 落在同一个解剖位置.</p>
+    <figure class="fig-block mt-s">
+      <img class="fig-wide" src="assets/img/fig1_1_registration_concept.png"
+           alt="固定图像、浮动图像与形变后的浮动图像">
+    </figure>
+    <p class="bottom-note">配准让两幅图像进入同一个「坐标系」，因而可以融合或比较它们携带的信息.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 4 — 1.2 术语与位移场
+       docs/ch1_registration_basics.md §1 第 4-8 段
+       配图由 deck/ppt/code/make_fig_displacement.py 生成 (deck 专用, 不在 docs/img 里)
+  ============================================================ -->
+  <section class="slide" data-title="术语与位移场" data-section="1">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">1.2 Terminology</p>
+    <h2 class="h2">术语与位移场</h2>
+    <div class="split split-11-9 mt-s">
+      <!-- ===== 左: 术语与两个定义式 ===== -->
+      <div>
+        <p>给定坐标变换 $T:\Omega_{\mathrm f}\mapsto\Omega_{\mathrm m}$，图像<b>重采样</b> (resampling) 
+          <br>是指在固定图像坐标上计算浮动图像的灰度值.</p>
+        <div class="card card-accent card-tight mt-s">
+          <h4>固定图像 (fixed image) $I_{\mathrm f}$</h4>
+          <p class="mb-0">提供重采样的参考格点，在整个配准过程中不动.</p>
+        </div>
+        <div class="card card-accent card-tight mt-s">
+          <h4>浮动图像 (moving image) $I_{\mathrm m}$</h4>
+          <p class="mb-0">被重采样，得到 $I_{\mathrm m}\circ T$.</p>
+        </div>
+        <p>我们需要找到一个坐标变换 $T$，
+          <br>让 $I_{\mathrm f}$ 和 $I_{\mathrm m}\circ T$ 在某种度量下尽量近似.</p>
+      </div>
+      <!-- ===== 右: 控制网格、形变结果与正向位移场 ===== -->
+      <figure class="fig-block">
+        <img class="fig-fill" src="assets/img/fig1_1_ffd_displacement.png"
+             alt="源图像与控制点正向位移、形变后的图像、正向位移场的两个分量与模长">
+        <figcaption>(a) 中的箭头与 (c) (d) (e) 的三个场画的是<b>正向</b>位移
+          $\mathbf w(\mathbf x)=T^{-1}(\mathbf x)-\mathbf x$; 
+          (b) 的虚线圆是固定图像的边界.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 5 — 1.3 三类配准
+       docs/ch1_registration_basics.md §1 第 9-11 段 + fig1_1_registration_categories.png
+       (图 1264x1360, 比例 0.93, 竖图占左栏)
+  ============================================================ -->
+  <section class="slide" data-title="三类配准" data-section="1">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">1.3 Categories</p>
+    <h2 class="h2">按图像来源分三类</h2>
+    <div class="split split-10-12 mt-s">
+      <figure class="fig-block">
+        <img class="fig-fill fig-tall" src="assets/img/fig1_1_registration_categories.png"
+             alt="三类配准各举一例: 同一受试者两次扫描、CT 与 MR、图谱与个体">
+        <figcaption>三类各举一例: (a) 与 (b) 是同一受试者的两次扫描，
+          (c) 与 (d) 是同一受试者的 CT 与 MR，(e) 与 (f) 是图谱与个体受试者.</figcaption>
+      </figure>
+      <div>
+        <div class="cat build-step" data-build="1">
+          <div class="cat-no">①</div>
+          <div>
+            <h4>同一受试者不同时间</h4>
+            <p class="mb-0">监测病灶变化、对比增强前后; 形变主要来自呼吸、心跳、
+              体位与患者移动.</p>
+          </div>
+        </div>
+        <div class="cat build-step" data-build="2">
+          <div class="cat-no">②</div>
+          <div>
+            <h4>不同模态</h4>
+            <p class="mb-0">CT 与 MR、PET 与 CT 之间; 两幅图的灰度不再有稳定的对应关系，
+              逐像素比较失效，需要互信息一类度量.</p>
+          </div>
+        </div>
+        <div class="cat build-step" data-build="3">
+          <div class="cat-no">③</div>
+          <div>
+            <h4>不同受试者或人群</h4>
+            <p class="mb-0">建立图谱、做群体分析; 形变最大，
+              也最需要约束来防止出现非物理的形变.</p>
+          </div>
+        </div>
+        <p class="bottom-note mt-m">三类看重的技术完全不同，
+          后面几节会看到它们各自把哪一种相似度度量推上前台.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 6 — 1.4 维数与本节要点
+       docs/ch1_registration_basics.md §1 第 12-13 段 + 本节小结
+  ============================================================ -->
+  <section class="slide" data-title="维数与要点" data-section="1">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">1.4 Dimensions</p>
+    <h2 class="h2">维数与本节要点</h2>
+    <div class="grid g2 mt-s">
+      <div>
+        <h4>图像的维度</h4>
+        <ul>
+          <li>可以是 $2$D、$3$D，也可以带时间维 (即 $3$D$+$t，常记 $4$D).</li>
+          <li>两幅图像的维数可以相同 (如 $2$D 到 $2$D、$3$D 到 $3$D)，
+            也可以不同 ($2$D 到 $3$D).</li>
+        </ul>
+        <div class="card card-warn mt-s">
+          <p>本汇报只讨论<b>维数相同</b>的情形.</p>
+        </div>
+      </div>
+      <div>
+        <h4>配准的产物</h4>
+        <ul>
+          <li>变换本身 $T$; </li>
+          <li>变换后的图像，即重采样后的浮动图像 $I_{\mathrm m}\circ T$; </li>
+          <li>或者两者都给.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="bottom-bar mt-l">
+      <h4>本节要点</h4>
+      <ul class="point-list">
+        <li class="build-step" data-build="1">配准是求一个坐标映射，
+          让两幅图像的解剖位置对上.</li>
+        <li class="build-step" data-build="2">固定图像 $I_{\mathrm f}$ 提供参考格点、全程不动，
+          浮动图像 $I_{\mathrm m}$ 被重采样.</li>
+        <li class="build-step" data-build="3">位移场 $\mathbf u$ 与坐标映射 $T$ 携带同一个形变信息; 
+          按来源分三类，按维数只讨论同维.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 7 — 2.1 配准框架的五个组件
+       docs/ch1_registration_basics.md §2 第 1 段 + fig1_2_registration_framework.png
+       (图 1890x648, 比例 2.92; 框内标题 14 pt @150dpi, 全行宽显示时约 27 px,
+        比正文的 24 px 还大, 所以这张图不需要任何放大处理.)
+       底下五张卡片就是图里的六个框: ① 占固定图像与浮动图像两个框.
+  ============================================================ -->
+  <section class="slide" data-title="配准框架" data-section="2">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">2.1 Components</p>
+    <h2 class="h2">配准框架的五个组件</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-band" src="assets/img/fig1_2_registration_framework.png"
+           alt="配准的迭代闭环: 固定图像与浮动图像、图像建模(内插)、坐标变换、代价函数与优化">
+    </figure>
+    <div class="comp-row mt-s">
+      <div class="comp build-step" data-build="1">
+        <div class="comp-no">①</div>
+        <h4>两幅灰度图像</h4>
+        <p class="mb-0">固定图像与浮动图像; 图中占两个框.</p>
+      </div>
+      <div class="comp build-step" data-build="2">
+        <div class="comp-no">②</div>
+        <h4>内插</h4>
+        <p class="mb-0">由离散格点图像建立空间连续的灰度模型.</p>
+      </div>
+      <div class="comp build-step" data-build="3">
+        <div class="comp-no">③</div>
+        <h4>空间变换模型</h4>
+        <p class="mb-0">待求的 $T_\Phi$，其中 $\Phi$ 是它的参数.</p>
+      </div>
+      <div class="comp build-step" data-build="4">
+        <div class="comp-no">④</div>
+        <h4>相似度度量</h4>
+        <p class="mb-0">作为目标函数的一项，也可再含正则项; 即图中的「代价函数 $\mathcal M$」.</p>
+      </div>
+      <div class="comp build-step" data-build="5">
+        <div class="comp-no">⑤</div>
+        <h4>优化方法</h4>
+        <p class="mb-0">搜索使目标函数最小的参数，其中还可含平滑位移场的正则化步骤.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 8 — 2.2 目标函数与迭代
+       docs/ch1_registration_basics.md §2 第 2-3 段, 两条公式带.
+       符号一律按 materials/notation_guide.md: J(Phi) 是目标函数,
+       M 是匹配准则, R 是正则项, lambda 是权重, alpha_t 步长, g_t 搜索方向,
+       varepsilon 停止阈值; 词的采用式是「目标函数」, 不写「代价函数」.
+  ============================================================ -->
+  <section class="slide" data-title="目标函数与迭代" data-section="2">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">2.2 Objective</p>
+    <h2 class="h2">目标函数与迭代</h2>
+    <div class="eq-band mt-m">
+      <p class="band-label">目标函数</p>
+      <div class="eq-display">$$J(\Phi) = \mathcal M\big(I_{\mathrm f},\, I_{\mathrm m}\circ T_\Phi\big)
+        + \lambda\,\mathcal R(T_\Phi)$$</div>
+      <div class="three-up mt-s">
+        <div class="card card-accent card-tight">
+          <h4>$\mathcal M$ 匹配准则</h4>
+          <p class="mb-0">越小说明两幅图像越像. 距离型准则直接进入目标函数;
+            相似度型 (如互信息) 取负号后进入.</p>
+        </div>
+        <div class="card card-accent card-tight">
+          <h4>$\mathcal R$ 正则项</h4>
+          <p class="mb-0">越小说明形变越合理.</p>
+        </div>
+        <div class="card card-accent card-tight">
+          <h4>$\lambda$ 权重</h4>
+          <p class="mb-0">正则项的权重，调节两项的相对大小.</p>
+        </div>
+      </div>
+      <div class="card card-warn mt-s">
+        <p>只有 $\mathcal M$ 时，高自由度的变换可以靠剧烈扭曲把任何两幅图凑得很像，
+          得到的位移场没有解剖意义.</p>
+      </div>
+    </div>
+    <div class="eq-band mt-l">
+      <p class="band-label">迭代求解</p>
+      <div class="eq-display">$$\Phi_{t+1} = \Phi_t + \alpha_t\,\mathbf g_t(\Phi_t)$$</div>
+      <p class="mb-0">$t$ 是迭代序号，$\alpha_t$ 是步长，$\mathbf g_t$ 是搜索方向 (最简单取负梯度 $-\nabla_\Phi J$);
+        <br>迭代从初始参数 $\Phi_0$ 出发，直到满足收敛条件 (例如 $\lVert\nabla_\Phi J\rVert<\varepsilon$) 或达到迭代上限.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 9 — 2.3 按相似性怎么算的三条路线
+       docs/ch1_registration_basics.md §2 第 4 段, 无配图.
+       文档只给了「代价」的定性说法, 没有这三条路线的目标函数写法,
+       因此本页不写公式——补公式等于自己造式子.
+  ============================================================ -->
+  <section class="slide" data-title="三条技术路线" data-section="2">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">2.3 Approaches</p>
+    <h2 class="h2">按相似性算的三条路线</h2>
+    <p class="lede mt-s">按相似性怎么算，配准分成三条路线.</p>
+    <div class="route-row mt-m">
+      <div class="route build-step" data-build="1">
+        <h4>基于灰度 <span class="en-term">iconic</span></h4>
+        <p>直接比较两幅图像的灰度，全自动，不需要提取特征.</p>
+        <p class="route-cost">代价: 计算量大.</p>
+      </div>
+      <div class="route build-step" data-build="2">
+        <h4>基于特征或地标 <span class="en-term">geometric</span></h4>
+        <p>先在两幅图中找出对应点或对应结构，只对这些对应点求误差.</p>
+        <p class="route-cost">收益: 快而稳. 代价: 需要可靠的检测算法或人工选点.</p>
+      </div>
+      <div class="route build-step" data-build="3">
+        <h4>混合 <span class="en-term">hybrid</span></h4>
+        <p>两者同时进入目标函数，例如灰度相似度加上一组地标弹簧.</p>
+      </div>
+    </div>
+    <p class="bottom-note mt-l">三条路线的差别只在 $\mathcal M$ 怎么算:
+      <br>基于灰度直接用第 $5$ 节的相似度度量，基于地标用对应点之间的误差，混合则把两项相加.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 10 — 2.4 正向映射与反向映射 + 本节要点
+       docs/ch1_registration_basics.md §2 第 5-6 段 + fig1_2_mapping_direction_rows.png
+       图由 deck/ppt/code/make_fig_mapping_rows.py 生成: 把文档那张图的两排之间的
+       空白带 (180 px) 抽掉再叠起来, 否则这张图的宽比只有 1.18, 高度被卡住后
+       图内文字只剩约 15 px; 裁行后是 1399x997 (比例 1.40), 图内文字约 18 px.
+       本页不写图注: 图自己带着四段注解, 而右边那三条要点把结论说完了.
+  ============================================================ -->
+  <section class="slide" data-title="映射方向" data-section="2">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">2.4 Mapping</p>
+    <h2 class="h2">正向映射与反向映射</h2>
+    <div class="split split-map mt-s">
+      <figure class="fig-block">
+        <img class="fig-rows" src="assets/img/fig1_2_mapping_direction_rows.png"
+             alt="上排正向映射: 输入像素的落点会重叠, 也会留下空洞; 下排反向映射: 每个输出格恰好被赋值一次">
+      </figure>
+      <div class="key-col">
+        <h4>本节要点</h4>
+        <ul class="point-list">
+          <li class="build-step" data-build="1">配准框架由五个组件构成: 两幅灰度图像、内插、
+            空间变换模型、相似度度量、优化方法.</li>
+          <li class="build-step" data-build="2">写成目标函数 $J(\Phi)=\mathcal M+\lambda\mathcal R$
+            后，由优化方法迭代地最小化; 按相似性怎么算分三条路线.</li>
+          <li class="build-step" data-build="3">变换的实现有正向与反向两种;
+            <br><b>本汇报一律采用反向映射.</b></li>
+        </ul>
+        <p class="bottom-note">反向映射让每个输出格恰好被赋值一次，代价是采样位置可能落在
+          浮动图像之外，需要一套越界处理规则.
+          <span class="dim">越界处理见第 $3$ 节.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 11 — 3.1 为什么需要内插
+       docs/ch1_registration_basics.md §3 第 1-4 段, 无配图.
+       文档在这里还有一段 numpy 坐标兑换的 blockquote ($[\mathrm{col}]=x$、
+       $[\mathrm{row}]=n_{\mathrm{row}}-y$); 那是写给实现者的, 归第三部分代码实现,
+       本页不放——于是这一页靠字号与留白撑开.
+  ============================================================ -->
+  <section class="slide" data-title="为什么需要内插" data-section="3">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">3.1 Why</p>
+    <h2 class="h2">为什么需要内插</h2>
+    <p class="lede mt-s">数字图像只在规则格点上给出灰度值，
+      <br>而配准里要取灰度的位置是连续的 (位移是实数)，
+      <br>因此必须先把图像从格点延拓到整个定义域.</p>
+    <p class="mt-s"><b>内插</b> (interpolation) 就是用已知格点上的值来估计未知位置的值的过程.</p>
+    <div class="grid g2 mt-m">
+      <div class="card card-accent def-card">
+        <div class="def-eq">$$I_{\mathrm m}(\mathbf i)$$</div>
+        <p class="mb-0">自变量是格点索引 $\mathbf i\in\Omega_{\mathbb Z}$:
+          该格点上的采样值.</p>
+      </div>
+      <div class="card card-accent def-card">
+        <div class="def-eq">$$I_{\mathrm m}(\mathbf x)$$</div>
+        <p class="mb-0">自变量是连续坐标 $\mathbf x\in\Omega_{\mathrm m}$:
+          内插出来的值.</p>
+      </div>
+    </div>
+    <p class="mt-m">同一个符号 $I_{\mathrm m}$ 表示这两件事，靠自变量区分.</p>
+    <p class="bottom-note">下一页的内插公式对任意一幅图像都成立，所以简记作 $I$;
+      在配准里这个 $I$ 通常就是浮动图像 $I_{\mathrm m}$.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 12 — 3.2 三种内插方法
+       docs/ch1_registration_basics.md §3 第 5-8 段, 三条公式带.
+       公式里的 $\mathrm d x$ 是正体 d (与维度 $d$ 区分), 照 notation_guide §1.6.
+       文档里双线性那条写的是 \begin{align}; MathJax 在 $$ 里不接 align,
+       本页改用 \begin{aligned}.
+  ============================================================ -->
+  <section class="slide" data-title="三种内插方法" data-section="3">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">3.2 Methods</p>
+    <h2 class="h2">三种内插方法</h2>
+    <!-- 没有引言行: 「区别只在用几个邻近格点、按什么权重」已经由三个方法名与三条公式
+         自己说完了, 而这一页的高度是硬的 (三条公式 + 三个方法名 + 三行性质)。 -->
+    <div class="method-band mt-s">
+      <p class="method-head"><b>①</b> 最邻近内插 <span class="en-term">nearest neighbor</span></p>
+      <div class="eq-display">$$I(\mathbf x) := I(\mathbf i^\star),\qquad
+        \mathbf i^\star := \arg\min_{\mathbf i\in\Omega_{\mathbb Z}}
+        \lVert\mathbf x-\mathbf i\rVert_2$$</div>
+      <p>得到的是分片常值函数，计算最便宜，会在边缘附近产生锯齿状的失真.</p>
+    </div>
+    <div class="method-band">
+      <p class="method-head"><b>②</b> 双线性内插 <span class="en-term">bilinear</span></p>
+      <div class="eq-display">$$\begin{aligned}
+        I(\mathbf x) = &\,(1-{\mathrm d}x)(1-{\mathrm d}y)\,I(x_0,y_0)
+          + {\mathrm d}x(1-{\mathrm d}y)\,I(x_0+1,y_0)\\
+        &+\,(1-{\mathrm d}x){\mathrm d}y\,I(x_0,y_0+1)
+          + {\mathrm d}x\,{\mathrm d}y\,I(x_0+1,y_0+1)
+        \end{aligned}$$</div>
+      <p>取包围 $\mathbf x$ 的 $4$ 个格点，按到 $\mathbf x$ 的距离做线性加权.</p>
+    </div>
+    <div class="method-band">
+      <p class="method-head"><b>③</b> 双三次内插 <span class="en-term">bicubic</span></p>
+      <div class="eq-display">$$I(\mathbf x) = \sum_{l_x=0}^{3}\sum_{l_y=0}^{3}
+        W\big(x-x_{l_x}\big)\,W\big(y-y_{l_y}\big)\,I\big(x_{l_x},y_{l_y}\big),
+        \qquad x_{l_x}=x_0-1+l_x,\quad y_{l_y}=y_0-1+l_y$$</div>
+      <div class="eq-display">$$W(t):=\begin{cases}
+        \frac32|t|^3-\frac52|t|^2+1, & 0\le|t|\le1\\[2pt]
+        -\frac12|t|^3+\frac52|t|^2-4|t|+2, & 1<|t|<2\\[2pt]
+        0, & 2\le|t|
+        \end{cases}$$</div>
+      <p>取 $4\times4=16$ 个格点，一阶导数连续，比双线性光滑，代价是不保持取值范围——强边缘附近会出现过冲.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 13 — 3.3 三种方法的差别一次看完
+       docs/ch1_registration_basics.md §3 第 9-10 段 + fig1_3_interpolation_methods.png
+       (图 1890x645, 比例 2.93, 与 §2 那张流程图同宽比, 共用 .fig-band)
+  ============================================================ -->
+  <section class="slide" data-title="采样几何与权重核" data-section="3">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">3.3 Geometry</p>
+    <h2 class="h2">三种内插方法的区别</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-band" src="assets/img/fig1_3_interpolation_methods.png"
+           alt="(a) 采样几何: 双线性用包围 x 的 4 个格点, 双三次用虚线框里的 4x4=16 个; (b) 三种方法的权重核与三次 B 样条核; (c) 一条台阶边上的重建, 双三次出现过冲与下冲">
+    </figure>
+    <div class="card card-warn mt-s">
+      <p>双三次内插与三次 B 样条内插<b>不是一回事</b>: 
+        <br>前者直接对格点值加权求和，后者要先解一组线性方程求出 B 样条系数，再用基函数重建.</p>
+    </div>
+    <p class="bottom-note">如果连二阶导数也要求连续 (例如对灰度求二阶导)，可以改用三次 B 样条内插.
+      <br>再往上有 sinc 一类理论上更精确的高阶方法，计算量过大，很少用于配准中的重采样.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 14 — 3.4 同一张扫描件上的对比
+       docs/ch1_registration_basics.md §3 第 11-13 段 + fig1_3_interpolation_comparison.png
+       (图 1710x1185, 比例 1.44, 高度受限, 所以左图右文)
+  ============================================================ -->
+  <section class="slide" data-title="真实扫描件对比" data-section="3">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">3.4 Comparison</p>
+    <h2 class="h2">同一张扫描件上的对比</h2>
+    <div class="split split-compare mt-s">
+      <figure class="fig-block">
+        <img class="fig-compare" src="assets/img/fig1_3_interpolation_comparison.png"
+             alt="同一张扫描件降采样 13 倍再用三种方法放大: (a) 最邻近留下块状台阶, (b) 双线性整体偏模糊, (c) 双三次最清晰">
+        <figcaption>同一张扫描件先按面积平均降采样 $13$ 倍，再用三种方法放大回原尺寸;
+          上行整幅，下行是框出区域的原尺寸局部放大.</figcaption>
+      </figure>
+      <div>
+        <h4>速度与精度的取舍</h4>
+        <ul>
+          <li>最邻近最快最粗糙;</li>
+          <li>双线性快、精度够用，是配准里最常用的选择;</li>
+          <li>三次及以上最精确也最慢.</li>
+        </ul>
+        <div class="card card-warn mt-s">
+          <p>配准里还要多考虑一条: 
+            <br>相似度对参数的导数要用到灰度的空间导数，
+            <br>于是内插的<b>光滑阶数</b>直接决定能不能用解析梯度.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 15 — 3.5 内插出现在哪三个地方
+       docs/ch1_registration_basics.md §3 第 14-16 段, 无配图.
+       「内插伪影」这里只留论断: 它的台阶图归 §7 (fig1_7_step_size 的面板 (a)
+       画的正是这条起伏), 不在这里重复画一张.
+  ============================================================ -->
+  <section class="slide" data-title="内插出现在哪三个地方" data-section="3">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">3.5 Practice</p>
+    <h2 class="h2">内插出现在哪三个地方</h2>
+    <div class="three-up mt-m">
+      <div class="card card-accent">
+        <h4>① 重采样浮动图像</h4>
+        <p class="mb-0">对每个固定格点取一次内插值，得到 $I_{\mathrm m}\circ T$;
+          这是配准里最频繁的操作，它的速度直接决定整个配准的耗时.</p>
+      </div>
+      <div class="card card-accent">
+        <h4>② 计算联合直方图</h4>
+        <p class="mb-0">互信息要统计灰度对
+          $\big(I_{\mathrm f}(\mathbf i),\ I_{\mathrm m}(T(\mathbf i))\big)$ 落在哪个 bin 里.
+          一种做法是<b>部分体积内插</b>: 把双线性的四个权重摊到相邻的四个 bin 上.</p>
+      </div>
+      <div class="card card-accent">
+        <h4>③ 求相似度的梯度</h4>
+        <p class="mb-0">解析梯度里含 $\nabla(I_{\mathrm m}\circ T)$，
+          而连续坐标处的梯度只能由内插提供.</p>
+      </div>
+    </div>
+    <div class="note-pair mt-m">
+      <div class="card card-warn">
+        <h4>内插伪影 <span class="en-term">interpolation artefact</span></h4>
+        <p class="mb-0">内插在改变灰度的同时，也改变了相似度的取值; 它自身的分段结构还会给目标函数
+          叠加以 $1$ 像素为周期的细小起伏，使优化在亚像素尺度上出现局部极值.</p>
+      </div>
+      <div class="card">
+        <h4>采样越界</h4>
+        <p class="mb-0">采样位置落到浮动图像之外时，常用三种处理: 填一个常数 (常取 $0$)、
+          取最近的边界像素、或把这个点排除在相似度之外. 三种做法会改变边界附近的对齐结果，
+          <b>本汇报一律按填 $0$ 处理</b>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 16 — 3.6 形变的最终形式: 位移场 + 本节要点
+       docs/ch1_registration_basics.md §3 第 17-18 段 + fig1_3_displacement_fields.png
+       (图 1650x735, 比例 2.24)
+  ============================================================ -->
+  <section class="slide" data-title="位移场" data-section="3">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">3.6 Displacement</p>
+    <h2 class="h2">形变的最终形式: 位移场</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-fields" src="assets/img/fig1_3_displacement_fields.png"
+           alt="(i) 方块与它弯成的圆; (a) 水平方向位移 u1 与 (b) 垂直方向位移 u2 的两个曲面">
+    </figure>
+    <p class="bottom-note">位移是实数，落点一般不在格点上——这正是本节所述的内插问题;
+      下一节讨论这样的位移场由什么模型产生.</p>
+    <div class="bottom-bar mt-s">
+      <h4>本节要点</h4>
+      <ul class="point-list">
+        <li class="build-step" data-build="1">配准要取灰度的位置是连续的 (位移是实数)，
+          所以必须内插; 同一个 $I_{\mathrm m}$ 既指采样值也指内插值，靠自变量区分.</li>
+        <li class="build-step" data-build="2">三种内插方法:
+          最邻近最快最粗糙，双线性是配准里最常用的选择，三次及以上最精确也最慢.</li>
+        <li class="build-step" data-build="3">光滑阶数决定能不能用解析梯度;
+          分段结构还会在亚像素尺度上留下局部极值; 采样越界一律填 $0$.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 17 — 4.1 变换模型概览
+       docs/ch1_registration_basics.md §4 第 1-2 段, 无配图.
+       文档在这里其实给了两套分法: 「三类模型」(仿射 / 局部仿射 / 非线性) 与
+       「三档配准」(刚性 / 仿射 / 形变). 讲台上混着说会乱, 所以本页以三类模型
+       为主线, 三档压进底部一句; 自由度表按「保留了什么」排.
+  ============================================================ -->
+  <section class="slide" data-title="变换模型概览" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.1 Overview</p>
+    <h2 class="h2">变换模型: 按自由度分三类</h2>
+    <p class="lede mt-s">变换模型决定待求参数的自由度，也决定能贴合多细的局部差异.</p>
+    <div class="three-up mt-m">
+      <div class="card card-accent">
+        <h4>仿射变换</h4>
+        <p class="mb-0">点映到点、直线映到直线，并保持直线的平行性; 整幅图像一起变换，
+          只有 $6$ ($2$D) 或 $12$ ($3$D) 个自由度.</p>
+      </div>
+      <div class="card card-accent">
+        <h4>局部仿射变换</h4>
+        <p class="mb-0">给若干个局部区域各配一个仿射变换，区域之外用它们的加权平均.</p>
+      </div>
+      <div class="card card-accent">
+        <h4>非线性变换</h4>
+        <p class="mb-0">也叫形变变换; 允许逐点的位移，自由度可达上千.</p>
+      </div>
+    </div>
+    <p class="mt-m">自由度越高越能贴合局部差异，同时越容易拟合噪声、越容易产生非物理的形变 (甚至折叠).</p>
+    <table class="tbl tbl-side mt-s">
+      <thead>
+        <tr><th>变换</th><th>$2$D 自由度</th><th>$3$D 自由度</th><th>保留</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>刚性 (rigid)</td><td>$3$</td><td>$6$</td><td>距离、夹角</td></tr>
+        <tr><td>相似 (similarity)</td><td>$4$</td><td>$7$</td><td>夹角 (保角)</td></tr>
+        <tr><td>仿射 (affine)</td><td>$6$</td><td>$12$</td><td>直线的平行性</td></tr>
+      </tbody>
+    </table>
+    <p class="bottom-note">
+      刚性配准只允许整幅旋转与平移，仿射配准再放开缩放、剪切与反射，形变配准允许逐点的位移. 
+      <br>自由度越高越能贴合局部差异，也越需要正则项约束.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 18 — 4.2 配准前的同一例
+       docs/ch1_registration_basics.md §4 第 3 段 (含 4-6 段的固定/浮动定义)
+       + fig1_4_before_registration.png (3612x1062, 比例 3.40).
+       这张图的面板字母 (i)(ii)(iii) 在 0.48 倍下只有约 4 px, 所以面板名与
+       结论一律由 HTML 承担——图负责画面, 文字负责命名.
+  ============================================================ -->
+  <section class="slide" data-title="配准前" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.2 Before</p>
+    <h2 class="h2">乳腺 MR 配准</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit" src="assets/img/fig1_4_before_registration.png"
+           alt="(i) 未移动的扫描、(ii) 移动体位后的扫描、(iii) 两者未配准时的差图">
+      <figcaption>(i) 与 (ii) 是同一位志愿者两次扫描的同一层图像 (两次扫描之间移动过体位);
+        (iii) 是两者未配准时的差图，里面满是失配条纹.</figcaption>
+    </figure>
+    <div class="grid g2 mt-m">
+      <div class="card card-accent card-tight">
+        <h4>固定图像 $I_{\mathrm f}$——(i)</h4>
+        <p class="mb-0">移动体位前的扫描，提供重采样的参考格点，<br>配准中始终不动.</p>
+      </div>
+      <div class="card card-accent card-tight">
+        <h4>浮动图像 $I_{\mathrm m}$——(ii)</h4>
+        <p class="mb-0">移动体位后的扫描，被重采样到 (i) 的格点上.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 19 — 4.3 刚性 → 仿射 → 形变
+       docs/ch1_registration_basics.md §4 第 4-6 段 + §4.1 的「代价」那段
+       + fig1_4_registration_progression.png (3612x1983, 比例 1.82).
+       文档把「仿射描述不了局部形变」写在 §4.1 里, 但它指着的是这张图, 所以
+       本页把代价与结论并在一起.
+  ============================================================ -->
+  <section class="slide" data-title="三档结果" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.3 Three tiers</p>
+    <h2 class="h2">刚性 → 仿射 → 形变</h2>
+    <p class="lede mt-s">上排 (a)–(c) 是刚性、仿射、形变三种变换的配准结果，下排 (d)–(f) 是对应的差图.</p>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-h62" src="assets/img/fig1_4_registration_progression.png"
+           alt="上排是刚性、仿射、形变三种变换的配准结果，下排是对应的差图">
+    </figure>
+    <p class="bottom-note">刚性配准后差图里仍有大量失配; 仿射配准改善有限，它描述不了局部形变;
+      <br>形变配准后差图明显变暗，残差显著减小.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 20 — 4.4 仿射变换与齐次坐标
+       docs/ch1_registration_basics.md §4.1 第 1-8 段.
+       「仿射先行三理由」放在页尾: 它是这一页的自然收束.
+  ============================================================ -->
+  <section class="slide" data-title="仿射变换" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.4 Affine</p>
+    <h2 class="h2">仿射变换与齐次坐标</h2>
+    <p class="lede mt-s">仿射变换把点映到点、直线映到直线，并保持直线的平行性，因此保持物体的形状.</p>
+    <div class="eq-display mt-s">$$
+      \begin{bmatrix}x_{\text{new}}\\ y_{\text{new}}\\ 1\end{bmatrix}
+      =
+      \begin{bmatrix}
+        a_{11} & a_{12} & a_{13}\\
+        a_{21} & a_{22} & a_{23}\\
+        0 & 0 & 1
+      \end{bmatrix}
+      \begin{bmatrix}x\\ y\\ 1\end{bmatrix}
+    $$</div>
+    <p>用<b>齐次坐标</b>可以把平移也写成矩阵乘法; $2$D 有 $6$ 个自由度，$3$D 有 $12$ 个.
+      它包含平移、旋转、缩放、剪切与反射.</p>
+    <div class="grid g2 mt-s">
+      <div class="card card-accent card-tight">
+        <h4>① 相似变换 ($4$ / $7$): 旋转、平移与各向同性缩放</h4>
+        <div class="eq-display">$$
+          \begin{bmatrix}x_{\text{new}}\\ y_{\text{new}}\\ 1\end{bmatrix}
+          =
+          \begin{bmatrix}
+            r\cos\theta & -r\sin\theta & t_x\\
+            r\sin\theta & r\cos\theta & t_y\\
+            0 & 0 & 1
+          \end{bmatrix}
+          \begin{bmatrix}x\\ y\\ 1\end{bmatrix}
+        $$</div>
+      </div>
+      <div class="card card-accent card-tight">
+        <h4>② 刚性变换</h4>
+        <p class="mb-0">相似变换取 $r=1$，只保留旋转与平移; 它保持任意两点之间的距离.
+          若允许反射 (行列式取负)，则朝向被反转，得到镜像变换.</p>
+      </div>
+    </div>
+    <p class="bottom-note">仿射先行有三个理由: ① 自由度低，优化稳健，不容易陷进局部极值;
+      <br>② 它是全局的，捕获范围大，能把两幅图像先摆到大致对齐的位置;
+      <br>③ 它给后面的形变配准提供初值——高自由度模型的优化只在初值附近收敛，初值差会直接毁掉结果.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 21 — 4.5 六种基本形式
+       docs/ch1_registration_basics.md §4.1 第 4 段 + fig1_4_affine_table.png
+       (1257x1227, 比例 1.02, 英文教材裁剪图). 整页只放标题与图; 六种形式的中文
+       名字放在图下的一行注里, 因为表面行名是英文.
+  ============================================================ -->
+  <section class="slide" data-title="六种基本形式" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.5 Six forms</p>
+    <h2 class="h2">六种基本形式</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-h78" src="assets/img/fig1_4_affine_table.png"
+           alt="六种仿射基本形式的矩阵、坐标方程与字母 T 的形变示例">
+    </figure>
+  </section>
+
+  <!-- ============================================================
+       PAGE 22 — 4.6 旋转例子的两个实现细节
+       docs/ch1_registration_basics.md §4.1 第 9-11 段 +
+       fig1_4_rotation_interpolation.png (1521x1144) 与 rotation_crop.png (1092x997).
+       两张并排, 都按 56vh 封顶——这是「两个细节」最省的排法.
+  ============================================================ -->
+  <section class="slide" data-title="旋转的两个细节" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.6 Rotation</p>
+    <h2 class="h2">旋转例子的两个实现细节</h2>
+    <p class="lede mt-s">下面把图像旋转 $-21^\circ$ (即图上顺时针 $21^\circ$).</p>
+    <div class="fig-pair mt-s">
+      <figure class="fig-block">
+        <img src="assets/img/fig1_4_rotation_interpolation.png"
+             alt="三种内插赋灰度值的结果与放大后的边界像素">
+        <figcaption><b>① 灰度内插:</b> 旋转后的落点一般不在格点上，必须内插才能赋灰度值;
+          三种方法在放大后的边界像素上差别一目了然.</figcaption>
+      </figure>
+      <figure class="fig-block">
+        <img src="assets/img/fig1_4_rotation_crop.png"
+             alt="裁剪回原尺寸与保留整幅大图两种画布处理">
+        <figcaption><b>② 画布处理:</b> 旋转后图像的包围矩形变大，于是要选——
+          裁掉超出部分保持原尺寸，或者保留整幅大图并给多出来的区域填值 (常填 $0$).</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 23 — 4.7 局部仿射: 区域控制 + 全局影响
+       docs/ch1_registration_basics.md §4.2.2 (局部仿射) + fig1_4_local_affine.png
+       (818x868, 比例 0.94, 原生尺寸最小的图, 所以在左栏能到 0.86 倍).
+       右栏只留"定义 + 两个式子 + 折叠的代价 + 交接", 三处删减:
+       原「基本思想可以概括为…区域内严格线性, 区域外受所有区域影响」与标题和首句
+       重复; 折叠那段原来把复合式写全, 而第 28 页专门讲折叠、第 54 页讲复合, 这里
+       只需点到; 收束句只留两个改进方向, 不再解释它们分别是什么 (第 24 页就展开).
+       删掉后右栏从 773 px 降到约 560 px, 与左栏图形 (743 px) 相当.
+  ============================================================ -->
+  <section class="slide" data-title="局部仿射" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.7 Locally affine</p>
+    <h2 class="h2">局部仿射: 区域控制 + 全局影响</h2>
+    <div class="split split-la mt-s">
+      <figure class="fig-block">
+        <img class="fig-fit" src="assets/img/fig1_4_local_affine.png"
+             alt="(a) 原始网格与标记区域，(b)–(d) 几种区域配置下把方格区域扭成非均匀形变的结果">
+        <figcaption>(a) 是原始网格 (深色方块是标记区域)，(b)–(d) 是几种区域配置下的结果.</figcaption>
+      </figure>
+      <div>
+        <p>做法是给若干个局部区域各配一个仿射变换，区域之外再用这些变换的加权平均:</p>
+        <div class="eq-display">$$
+          T(\mathbf x) :=
+          \begin{cases}
+          G_i(\mathbf x), & \mathbf x\in\Omega_i,\ i=1,\dots,n\\[2pt]
+          \sum_{i=1}^{n}w_i(\mathbf x)\,G_i(\mathbf x),
+            & \mathbf x\notin\bigcup_{i=1}^{n}\Omega_i,
+          \end{cases}
+        $$</div>
+        <p>其中 $G_i$ 是分配给区域 $\Omega_i$ 的仿射变换，
+          <br>$\rho_i(\mathbf x)$ 是 $\mathbf x$ 到 $\Omega_i$ 的距离:</p>
+        <div class="eq-display">$$
+          w_i(\mathbf x) := \frac{\rho_i(\mathbf x)^{-p}}{\sum_{k=1}^{n}\rho_k(\mathbf x)^{-p}}
+        $$</div>
+        <p class="mb-0">权重之和为 $1$，常用 $p=1.5$.</p>
+        <div class="card card-warn mt-s">
+          <p class="mb-0">它不保证光滑，容易产生<b>折叠</b>; 缓解办法是把一个大形变拆成
+            若干小的局部仿射<b>依次作用</b> (复合).</p>
+        </div>
+        <p class="bottom-note">两个改进方向: 区域控制改成<b>点控制</b>，全局影响改成<b>局部影响</b>——
+          这就是下一小节.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 24 — 4.8 径向基样条与薄板样条
+       docs/ch1_registration_basics.md §4.3 开头的两类样条 + §4.3.1 第 1-5 段
+       + fig1_4_tps_kernel.png (1620x675, 比例 2.40).
+       文档 §4.3 开头那段「控制点怎么选」(地标 / 伪地标) 挪到了第 29 页——
+       伪地标就是规则网格, 放在 FFD 那一页更顺.
+  ============================================================ -->
+  <section class="slide" data-title="径向基样条" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.8 RBF</p>
+    <h2 class="h2">径向基样条与薄板样条</h2>
+    <p class="lede mt-s">用样条建模形变分两类: 径向基函数 (RBF) 样条与规则网格上的自由形变.</p>
+    <p class="mt-s">RBF 是最直接的一类: 位移由若干个只依赖距离的核函数叠加而成，最后那个仿射部分是为了让整体趋势更容易被表达; 
+      <br>它的特点是<b>点控制 $+$ 全局影响 $+$ 控制点可任意配置</b>——每个控制点的移动都会影响整幅图像.</p>
+    <div class="eq-display eq-sm">$$
+      T(\mathbf x) = \sum_{i=1}^{n}\mathbf b_i\,\sigma\big(\lVert\mathbf x-\mathbf p_i\rVert_2\big)
+      + \big(\mathbf A\mathbf x+\mathbf t\big)
+    $$</div>
+    <p><b>薄板样条</b> (thin-plate spline, TPS) 是 RBF 里最常用的一种，取核函数
+      $\sigma(d):=d^2\log d$.</p>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-h38" src="assets/img/fig1_4_tps_kernel.png"
+           alt="(a) d²log d 的核函数剖面，内嵌小图把 d<1 那段负值放大 40 倍; (b) 同一个核在平面上的径向形状">
+    </figure>
+  </section>
+
+  <!-- ============================================================
+       PAGE 25 — 4.9 薄板样条的内插函数
+       docs/ch1_registration_basics.md §4.3.1 第 6-10 段, 无配图.
+       文档里那个三行的矩阵展开式收成两行 (矩阵形式 + 紧凑形式);
+       参数个数 2(n+3) 与「薄板」名字的来源都留在本页.
+  ============================================================ -->
+  <section class="slide" data-title="薄板样条的内插函数" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.9 TPS formula</p>
+    <h2 class="h2">薄板样条的内插函数</h2>
+    <p class="lede mt-s">给定固定图像上的 $n$ 个控制点 $\phi_1,\dots,\phi_n$ 与浮动图像上
+      对应的控制点 $\phi_1',\dots,\phi_n'$:</p>
+    <div class="eq-display mt-s">$$
+      \begin{aligned}
+      T(x,y)
+      &= \begin{bmatrix}a_{11} & a_{21} & a_{31}\\ a_{12} & a_{22} & a_{32}\end{bmatrix}
+         \begin{bmatrix}x\\ y\\ 1\end{bmatrix}
+         + \sum_{i=1}^{n}\begin{bmatrix}b_{i1}\\ b_{i2}\end{bmatrix}
+           \sigma\big(\lVert\phi_i-(x,y)\rVert_2\big)\\[4pt]
+      &= \mathbf A\begin{bmatrix}x\\ y\\ 1\end{bmatrix}
+         + \mathbf B\begin{bmatrix}
+           \sigma(\lVert\phi_1-(x,y)\rVert_2)\\ \vdots\\
+           \sigma(\lVert\phi_n-(x,y)\rVert_2)\end{bmatrix}
+      \end{aligned}
+    $$</div>
+    <p>其中 $\mathbf A\in\mathbb R^{2\times3}$，$\mathbf B\in\mathbb R^{2\times n}$，
+      共 $2(n+3)$ 个参数.</p>
+    <p class="mt-m"> "薄板" 这个名字来自构造原理: 经过这 $n$ 对控制点的内插函数里，薄板样条是<b>弯曲能最小</b>的那一个. 
+      <br>这个弯曲能就是第 $6$ 节要用的正则项——区别在于 TPS 把它当作内插的构造原理，而 FFD 把它当作位移场的惩罚项.</p>
+    <div class="card card-warn mt-s">
+      <p>TPS 的两个代价: 
+        <br>① 每个控制点都影响整幅图像，动一个点整幅跟着动，局部想改一点点是做不到的; 
+        <br>② 控制点较多时 $\mathbf\Sigma$ 变成大稠密矩阵，线性方程组的求解代价较为昂贵.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 26 — 4.10 从 n 对控制点到线性方程组
+       docs/ch1_registration_basics.md §4.3.1 第 11-14 段.
+       推导分三步: 2n 个方程 -> 补 6 个正交条件 -> 合成块方程组.
+  ============================================================ -->
+  <section class="slide" data-title="TPS 的线性方程组" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.10 TPS system</p>
+    <h2 class="h2">从 $n$ 对控制点到线性方程组</h2>
+    <p class="lede mt-s">薄板样条要求目标图像的控制点与源图像的控制点完全重合，
+      <br>于是 $n$ 对控制点提供 $2n$ 个方程.</p>
+    <div class="eq-display mt-s">$$
+      \mathbf P' = \mathbf A\mathbf P + \mathbf B\mathbf\Sigma,
+      \qquad
+      \mathbf P = \begin{bmatrix}x_1&\cdots&x_n\\ y_1&\cdots&y_n\\ 1&\cdots&1\end{bmatrix}
+      \in\mathbb R^{3\times n},\quad
+      \mathbf\Sigma = \big[\sigma(\lVert\phi_i-(x_j,y_j)\rVert_2)\big]_{ij}
+      \in\mathbb R^{n\times n}
+    $$</div>
+    <p class="mt-s">总参数量 $2(n+3)$ 比 $2n$ 多 $6$ 个，所以要再补 $6$ 个方程保证解唯一:</p>
+    <div class="eq-display">$$
+      \mathbf B\mathbf P^\top = \begin{bmatrix}
+      b_{11} & \cdots & b_{n1}\\
+      b_{12} & \cdots & b_{n2}\\
+      \end{bmatrix}
+      \begin{bmatrix}
+      x_1 & \cdots & x_n\\ 
+      y_1 & \cdots & y_n\\ 
+      1 & \cdots & 1
+      \end{bmatrix}^\top 
+      =
+      \begin{bmatrix}
+        0 & 0 & 0\\
+        0 & 0 & 0
+      \end{bmatrix}
+      = 0_{2\times3}
+    $$</div>
+    <p class="mt-s">两步合起来就是一个线性方程组:</p>
+    <div class="eq-display">$$
+      \begin{bmatrix}\mathbf A & \mathbf B\end{bmatrix}
+      \begin{bmatrix}\mathbf P & 0_{3\times3}\\ \mathbf\Sigma & \mathbf P^\top\end{bmatrix}
+      =
+      \begin{bmatrix}\mathbf P' & 0_{2\times3}\end{bmatrix}
+    $$</div>
+    <p class="mb-0">求解它即可得到参数矩阵 $\mathbf A$ 与 $\mathbf B$.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 27 — 4.11 正方形弯成外接圆
+       docs/ch1_registration_basics.md §4.3.1 第 16-17 段
+       + fig1_4_tps_warp.png (1188x925, 比例 1.28).
+  ============================================================ -->
+  <section class="slide" data-title="TPS 的例子" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.11 TPS example</p>
+    <h2 class="h2">正方形弯成它的外接圆</h2>
+    <p class="lede mt-s">用 $17$ 对控制点把正方形弯成外接圆: 每边 $5$ 个共 $16$ 个等分点，再加中心点; 
+      <br>对应点由径向映射给出，每个点沿半径向外顶到外接圆上.</p>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-h64" src="assets/img/fig1_4_tps_warp.png"
+           alt="(a) 原始内容与控制点，箭头是控制点的位移; (b) 重采样后的浮动图像; (c)(d) 正向位移场的两个分量">
+      <figcaption>图 (a) 的箭头是控制点的位移 $\mathbf c_i=\phi_i'-\phi_i$;
+        (b) 是按内插公式重采样后的 $I_{\mathrm m}\circ T$，正方形已被形变成一个近似圆的多边形;
+        <br>(c)(d) 是这个形变的正向位移场 $\mathbf T^{-1}(\mathbf x)-\mathbf x$ 的两个分量.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================
+       PAGE 28 — 4.12 TPS 的折叠
+       docs/ch1_registration_basics.md §4.3.1 第 18-19 段
+       + fig1_4_tps_folding.png (1620x555, 比例 2.92, 整行宽).
+  ============================================================ -->
+  <section class="slide" data-title="TPS 的折叠" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.12 TPS folding</p>
+    <h2 class="h2">TPS 只保证穿过控制点对</h2>
+    <p class="lede mt-s">它不保证形变处处可逆. 
+      <br>下面用同一组控制点演示这个短处，
+      <br>只改动一处——把中心那个控制点单独上移 $1.5$ 个半边长.</p>
+    <figure class="fig-block mt-s">
+      <img class="fig-band" src="assets/img/fig1_4_tps_folding.png"
+           alt="(a) 原始控制点与位移，只有中心点在动; (b) 等距网格的自交就是折叠; (c) 用 Jacobian 行列式的符号标出同一件事">
+    </figure>
+    <p class="bottom-note">(b) 里网格线的自交就是<b>折叠</b>: 两个不同的源点被映到同一个位置，
+      于是那里没有单值的逆映射.
+      <br>(c) 用 $\det\mathbf J_T$ 的符号标出同一件事: 黑线是 $\det\mathbf J_T=0$ 的等值线，
+      线内那片蓝色区域 $\det\mathbf J_T<0$.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 29 — 4.13 自由形变: 点控制 + 局部影响 + 规则网格
+       docs/ch1_registration_basics.md §4.3.2 第 1-6 段 + §4.3 开头的控制点两条路.
+  ============================================================ -->
+  <section class="slide" data-title="FFD 的思想" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.13 FFD idea</p>
+    <h2 class="h2">自由形变: 点控制 $+$ 局部影响 $+$ 规则网格</h2>
+    <p class="lede mt-s">替代方案是把 TPS 的「点控制 $+$ 全局影响 $+$ 控制点任意配置」
+      <br>换成「点控制 $+$ 局部影响 $+$ 规则化控制点」，
+      <br>这就是<b>自由形变</b>(free-form deformation, FFD).</p>
+    <p class="mt-s">FFD 把控制点等距排成规则网格，此时控制点只是变换的参数化手段，
+      <br>并不对应任何解剖结构，因此称为<b>伪地标</b> (pseudo-landmark).</p>
+    <p class="mt-s">值得注意的是，FFD 只要求控制点排成规则网格，<b>没有指定用哪组基函数</b>:
+      <br>它最早使用全局支撑的 Bernstein 多项式;
+      医学图像配准把它换成三次 B 样条，换来局部支撑与 $C^2$ 连续.
+      <br>所以 B 样条只是 FFD 的一种基函数选择——本汇报说 FFD 时默认指 B 样条 FFD.</p>
+
+    <table class="tbl mt-m">
+      <thead>
+        <tr><th></th><th>薄板样条</th><th>FFD</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>控制点位置</td><td>任意</td><td>规则网格，均匀间隔</td></tr>
+        <tr><td>影响范围</td><td>全局: 移动一个控制点影响整幅图像</td>
+            <td>局部: 只影响周围 $4^d$ 个单元</td></tr>
+        <tr><td>参数个数 ($2$D)</td><td>$2(n+3)$，$n$ 是控制点数</td>
+            <td>$2(n_1+3)(n_2+3)$</td></tr>
+        <tr><td>求解方式</td><td>解一个稠密线性方程组</td><td>迭代优化相似度</td></tr>
+        <tr><td>主要代价</td><td>控制点多时求解昂贵</td>
+            <td>自由度多，需要正则化与多分辨率策略</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============================================================
+       PAGE 30 — 4.14 FFD 的参数化
+       docs/ch1_registration_basics.md §4.3.2 第 7-9 段
+       + fig1_4_ffd_lattice.png (1680x750, 比例 2.24).
+  ============================================================ -->
+  <section class="slide" data-title="FFD 的参数化" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.14 FFD lattice</p>
+    <h2 class="h2">FFD 的参数化: 锚点与张量积</h2>
+    <p class="lede mt-s">把二维图像看作一个网格图，每个网格交点是一个控制点;
+      <br>锚点位置由一个固定格点给出: $\phi_{\mathbf i}=\mathbf o+\mathbf i\odot\mathbf h$.</p>
+    <p>设第 $r$ 维划成 $n_r$ 个单元，格宽为 $h_r$; 真正参与优化的是每个锚点上的
+      <b>控制点位移</b> $\mathbf c_{\mathbf i}$.
+      <br>注意锚点并不只落在图像内部——每边还要再外扩一圈，它们落在图像边界之外，
+      却仍然参与参数化.</p>
+    <div class="eq-display eq-sm">$$
+      T_\Phi(\mathbf x)=\mathbf x+\sum_{l_1=0}^{3}\dotsm\sum_{l_d=0}^{3}
+      \Big[\prod_{r=1}^{d}B_{l_r}(u_r)\Big]\,\mathbf c_{\lfloor\mathbf x/\mathbf h\rfloor-\mathbf 1+\mathbf l},
+      \qquad
+      u_r=\frac{x_r}{h_r}-\Big\lfloor\frac{x_r}{h_r}\Big\rfloor
+    $$</div>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-h44" src="assets/img/fig1_4_ffd_lattice.png"
+           alt="(a) 细黑框是图像边界，白色锚点在图像内部，灰色锚点是外扩的那一圈; (b) 放大一个单元，落在其中的点只用周围 4x4=16 个控制点">
+    </figure>
+  </section>
+
+  <!-- ============================================================
+       PAGE 31 — 4.15 三次 B 样条基与两条再现性
+       docs/ch1_registration_basics.md §4.3.2 第 10-12 段
+       + fig1_4_ffd_support.png (1802x680, 比例 2.65).
+  ============================================================ -->
+  <section class="slide" data-title="B 样条基" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.15 B-spline basis</p>
+    <h2 class="h2">三次 B 样条基与两条再现性</h2>
+    <p class="mt-s">三次均匀 B 样条基由四段组成:</p>
+    <div class="eq-display eq-sm">$$
+      B_0(t)=\frac{(1-t)^3}{6},\quad
+      B_1(t)=\frac{3t^3-6t^2+4}{6},\quad
+      B_2(t)=\frac{-3t^3+3t^2+3t+1}{6},\quad
+      B_3(t)=\frac{t^3}{6}
+    $$</div>
+    <p>它们满足两条恒等式 $\sum_{l=0}^{3}B_l(t)=1$ 与 $\sum_{l=0}^{3}B_l(t)\,(l-1)=t$
+      (实测误差均为 $2.2\times10^{-16}$).</p>
+    <p>前一条给出<b>常值再现</b>: 整个控制网格取同一个位移时，位移场就是恒定的 $\mathbf c$，
+      即一次纯平移.
+      <br>两条合起来给出<b>线性再现</b>: 控制点位移取自同一个仿射函数时，FFD 输出的位移场就是那个仿射函数.</p>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-h42" src="assets/img/fig1_4_ffd_support.png"
+           alt="(a) 四段基函数，在 [0,1] 上非负且四者之和恒为 1; (b) 每条曲线放回自己的锚点，一个锚点的支撑横跨 4 个单元">
+    </figure>
+  </section>
+
+  <!-- ============================================================
+       PAGE 32 — 4.16 外圈为什么必须是自由度
+       docs/ch1_registration_basics.md §4.3.2 第 13 段
+       + fig1_4_ffd_ring.png (1680x690, 比例 2.43).
+       这一段的实测数字 (5.00 / 4.17 / 4.31 / 四角 3.47 起) 是文档里最硬的一段,
+       所以整段都留在版面上, 图只负责剖面与整幅场.
+  ============================================================ -->
+  <section class="slide" data-title="外圈必须是自由度" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.16 Ring</p>
+    <h2 class="h2">外圈为什么必须是自由度</h2>
+    <p class="mt-s">要使常值再现与线性再现真正成立，落在图像边界之外的那一圈控制点也必须当成自由度. 
+      <br>若把外圈固定为零位移，图像边界就被钉在恒等映射上，而且两侧钉得还不一样紧.</p>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-h58" src="assets/img/fig1_4_ffd_ring.png"
+           alt="(a) 下边界那一行的位移剖面: 红线处处为 5，蓝线两端被钉住且左右不对称; (b) 蓝线那一种约定下的整幅垂直位移">
+    </figure>
+    <p class="bottom-note">所以本汇报的约定是: 控制点指数集 $I_\Phi$ (每维 $n_r+1$ 个内部锚点，两端再各外扩一圈) 全部都是自由度，
+      <br>边界像素才能拿到完整的 $4^d$ 支撑.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 33 — 4.17 格宽决定能贴多细
+       docs/ch1_registration_basics.md §4.3.2 第 14-16 段
+       + fig1_4_ffd_cell.png (2190x1290, 比例 1.70, 3 行 x 4 列 = 12 格).
+       按你的要求: 整页只放标题与图, 不加文字——三个格宽的残差 (2.77 / 1.94 /
+       0.54 像素) 只在讲的时候说.
+  ============================================================ -->
+  <section class="slide" data-title="格宽" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.17 Cell size</p>
+    <h2 class="h2">格宽决定能贴多细</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-h78" src="assets/img/fig1_4_ffd_cell.png"
+           alt="三行依次是 4、6、8 个单元; 四列依次是边界与锚点、垂直位移、位移模长、Jacobian 行列式">
+    </figure>
+  </section>
+
+  <!-- ============================================================
+       PAGE 34 — 4.18 位移界与折叠
+       docs/ch1_registration_basics.md §4.3.2 第 17-18 段
+       + fig1_4_ffd_folding.png (1269x939, 比例 1.35).
+  ============================================================ -->
+  <section class="slide" data-title="位移界与折叠" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.18 Folding bound</p>
+    <h2 class="h2">位移界与折叠</h2>
+    <p class="lede mt-s">控制点位移的大小直接关系到折叠.
+      <br>位移界
+      $\delta_{\mathbf c}:=\max_{\mathbf i\in I_\Phi}\lVert\mathbf c_{\mathbf i}\rVert_\infty$
+      有一个解析的<b>充分</b>条件:</p>
+    <div class="eq-display eq-sm">$$
+      \delta_{\mathbf c}<\kappa_d^{-1}h
+      \quad\Longrightarrow\quad
+      \text{位移场处处 } \det\mathbf J_T>0 \text{，不会折叠}
+    $$</div>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-h52" src="assets/img/fig1_4_ffd_folding.png"
+           alt="相邻锚点朝相反方向推的棋盘式位移: 上排位移界 2.5h 时网格线仍不相交，下排 4.0h 时网格线开始自交">
+    </figure>
+    <p class="bottom-note">注意这是充分不必要条件: 超过这个界并不必然折叠，只是不再有保证.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 35 — 4.19 同一个形变, 两种参数化
+       docs/ch1_registration_basics.md §4.3.2 第 19 段
+       + fig1_4_tps_vs_ffd.png (2250x1080, 比例 2.08).
+  ============================================================ -->
+  <section class="slide" data-title="TPS 与 FFD 的对比" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.19 TPS vs FFD</p>
+    <h2 class="h2">同一个形变，两种参数化</h2>
+    <p class="lede mt-s">两行是同一个形变: 把上一小节那个正方形弯成它的外接圆
+      (半径 $32\sqrt2=45.25$ 像素).</p>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-h62" src="assets/img/fig1_4_tps_vs_ffd.png"
+           alt="上排 TPS 的位移场是光滑的一整片; 下排 FFD 的位移场由局部基函数拼出来">
+    </figure>
+    <p class="bottom-note">上排 TPS 用 $17$ 个全局支撑的控制点，下排 FFD 用 $16\times16$ 个单元的规则点阵.
+      <br>同样的精度，FFD 的参数多了一个数量级——这就是「局部影响」的代价.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 36 — 4.20 其他非线性变换 + 本节要点
+       docs/ch1_registration_basics.md §4.4 全节 (9 行模型表) + 本节小结.
+  ============================================================ -->
+  <section class="slide" data-title="其他非线性变换" data-section="4">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">4.20 Other models</p>
+    <h2 class="h2">其他非线性变换</h2>
+    <p class="lede mt-s">非线性变换也叫形变变换，自由度很高，能贴合局部差异.
+      <br>问题在于「什么样的形变是合理的」没有唯一答案，常用模型汇总如下:</p>
+    <table class="tbl tbl-tight mt-s">
+      <thead>
+        <tr><th>模型</th><th>思想</th><th>正则项 / 约束</th><th>特点</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>弹性 (elastic)</td><td>把图像看作弹性体，外力与内力平衡</td>
+            <td>弹性势能 (Lamé 常数)</td><td>适合小形变; 大位移下不成立</td></tr>
+        <tr><td>粘性流体 (viscous fluid)</td><td>用速度场随时间演化</td>
+            <td>流体力学方程</td><td>允许大形变; 计算贵</td></tr>
+        <tr><td>扩散 (diffusion)</td><td>直接对位移场求 Laplacian</td>
+            <td>$\lVert\nabla^2\mathbf u\rVert^2$</td><td>形式简单; 无物理对应</td></tr>
+        <tr><td>曲率 (curvature)</td><td>惩罚位移场的曲率</td>
+            <td>$\lVert(\nabla^2)^2\mathbf u\rVert^2$</td><td>比扩散更光滑</td></tr>
+        <tr><td>LDDMM</td><td>时变速度场 $+$ 流，求测地线</td>
+            <td>速度场的度量</td><td>数学完备; 天然保拓扑; 计算最贵</td></tr>
+        <tr><td>生物力学模型</td><td>用组织的本构关系</td>
+            <td>材料参数</td><td>最真实; 需要标定，计算量大</td></tr>
+        <tr><td>知识驱动 / 统计先验</td><td>用形状统计模型约束形变</td>
+            <td>形状先验</td><td>适合结构已知的解剖</td></tr>
+        <tr><td>任务特定约束</td><td>刚性保持、体积保持、边界条件</td>
+            <td>显式约束</td><td>与具体临床问题绑定</td></tr>
+        <tr><td>离散优化</td><td>把位移场离散成图，用图割求标签</td>
+            <td>MRF 能量</td><td>与连续优化并列的路线</td></tr>
+      </tbody>
+    </table>
+    <p class="bottom-note">这些支线本汇报不再展开. 
+      <br> 选择 FFD 作为主题的理由: 它「参数化 $+$ 局部支撑 $+$ 规则网格」，模型容易写清、容易实现，计算也足够高效;
+      <br>而它留下的问题也很明确——格宽限制了局部形变能力，位移过大又会折叠.</p>
+    <div class="bottom-bar mt-s">
+      <h4>本节要点</h4>
+      <ul class="point-list">
+        <li class="build-step" data-build="1">变换模型按自由度分三类: 仿射、局部仿射、非线性.
+          仿射先行是为了把两幅图摆到大致对齐的位置，并给形变配准提供初值.</li>
+        <li class="build-step" data-build="2">薄板样条是「点控制 $+$ 全局影响 $+$ 控制点任意配置」:
+          精确穿过控制点对，但动一个点整幅图跟着动，控制点多时求解昂贵.</li>
+        <li class="build-step" data-build="3">FFD 换成「点控制 $+$ 局部影响 $+$ 规则网格」，
+          每个点只用周围 $4^d$ 个控制点; 格宽决定能贴多细，位移界
+          $\delta_{\mathbf c}<\kappa_d^{-1}h$ 保证不折叠.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 37 — 5.1 概览: 两族度量
+       docs/ch1_registration_basics.md §5 第 1-2 段 (两族四个度量的总纲).
+       逐条揭示: 先同模态那族, 再只要求类别对应那族, 最后是四者进入目标函数的方式.
+  ============================================================ -->
+  <section class="slide" data-title="相似度度量概览" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.1 Overview</p>
+    <h2 class="h2">相似度度量: 四把尺子</h2>
+    <p class="lede mt-s">第 $2$ 节的匹配准则 $\mathcal M$ 到这里才落成能算的量.
+      常用的度量分两族，区别不在精度，而在<b>它假设两幅图之间有怎样的灰度关系</b>.</p>
+    <div class="fam-pair mt-s">
+      <div class="card build-step" data-build="1">
+        <h4>① 灰度相等族 <span class="en-term">same intensity</span></h4>
+        <ul class="fam-list">
+          <li><b>灰度平方差之和</b> (SSD): 假设对应点的灰度相同</li>
+          <li><b>相关系数</b> (CC): 假设两幅图的灰度成仿射关系</li>
+        </ul>
+        <p class="dim mb-0">同模态、同序列、增益不同——灰度本身可比.</p>
+      </div>
+      <div class="card build-step" data-build="2">
+        <h4>② 灰度类别对应族 <span class="en-term">class correspondence</span></h4>
+        <ul class="fam-list">
+          <li><b>互信息</b> (MI): 只要求灰度类别对应，不比灰度值</li>
+          <li><b>归一化互信息</b> (NMI): MI 按重叠区归一化，重叠区会变时更稳</li>
+        </ul>
+        <p class="dim mb-0">多模态、增强前后——灰度关系未知.</p>
+      </div>
+    </div>
+    <ul class="fam-count mt-s">
+      <li class="build-step" data-build="3"><b>①</b> $\mathcal S_{\mathrm{SSD}}$</li>
+      <li class="build-step" data-build="3"><b>②</b> $\mathcal S_{\mathrm{CC}}$</li>
+      <li class="build-step" data-build="3"><b>③</b> $\mathrm{MI}$</li>
+      <li class="build-step" data-build="3"><b>④</b> $\mathrm{NMI}$</li>
+    </ul>
+    <p class="bottom-note build-step" data-build="3">四者进目标函数的方式不同: SSD 本身是距离 (越小越好)，
+      <br>而 CC、MI、NMI 都是相似度 (越大越好)，所以后三者在 $\mathcal M$ 里要取负号.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 38 — 5.2 SSD
+       docs/ch1_registration_basics.md §5 ①.
+  ============================================================ -->
+  <section class="slide" data-title="SSD" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.2 SSD</p>
+    <h2 class="h2">灰度平方差之和</h2>
+    <p class="lede mt-s">把两幅图在重叠区内对应点的灰度差平方加起来，再按像素数归一化.
+      <br>它假设<b>对应点的灰度相同</b>.</p>
+    <div class="eq-display eq-lg mt-s">$$\mathcal S_{\mathrm{SSD}}\big(I_{\mathrm f},I_{\mathrm m}\circ T\big)
+      =\frac{1}{|\Omega_{\mathbb Z}|}\sum_{\mathbf i\in\Omega_{\mathbb Z}}
+      \big(I_{\mathrm f}(\mathbf i)-I_{\mathrm m}(T(\mathbf i))\big)^2$$</div>
+    <div class="note-pair">
+      <div class="card">
+        <h4>为什么是平方</h4>
+        <p class="mb-0">正负差一视同仁，大偏差罚得更重; 最小值 $0$ 只在逐点相等时取到，
+          于是它本身就是距离.</p>
+      </div>
+      <div class="card card-warn">
+        <h4>什么时候失效</h4>
+        <p class="mb-0">灰度整体偏移或缩放 (例如增益不同) 会让它在完全对齐时也不为零——两幅图明明对齐了，$\mathcal S_{\mathrm{SSD}}$ 却还挂着几百.</p>
+      </div>
+    </div>
+    <p class="bottom-note mt-s">它只在同一模态、灰度关系稳定的场合可用.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 39 — 5.3 CC
+       docs/ch1_registration_basics.md §5 ②.
+  ============================================================ -->
+  <section class="slide" data-title="相关系数" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.3 CC</p>
+    <h2 class="h2">相关系数</h2>
+    <p class="lede mt-s">把两幅图的灰度各自减去重叠区内的平均灰度，再求归一化内积.
+      <br>它把「灰度差多少」换成了「灰度一起不一起变.</p>
+    <div class="eq-display eq-sm mt-s">$$\begin{aligned}
+      \mathcal S_{\mathrm{CC}}\big(I_{\mathrm f},I_{\mathrm m}\circ T\big)
+      =\frac{\sum_{\mathbf i}\big(I_{\mathrm f}(\mathbf i)-\overline{I}_{\mathrm f}\big)
+      \big(I_{\mathrm m}(T(\mathbf i))-\overline{I}_{\mathrm m\circ T}\big)}
+      {\sqrt{\sum_{\mathbf i}\big(I_{\mathrm f}(\mathbf i)-\overline{I}_{\mathrm f}\big)^2}\;
+      \sqrt{\sum_{\mathbf i}\big(I_{\mathrm m}(T(\mathbf i))-\overline{I}_{\mathrm m\circ T}\big)^2}}
+      \end{aligned}$$</div>
+    <p class="mt-s">其中 $\overline{I}$ 是重叠区内的平均灰度，两个减均值把「亮度」与「对比度」从比较里去掉.
+      于是它容忍两幅图灰度之间的仿射关系 ($I_{\mathrm f}\approx b\,I_{\mathrm m}+a$)，也比 SSD 抗噪声.</p>
+    <div class="card card-warn mt-s">
+      <h4>什么时候失效</h4>
+      <p class="mb-0">它仍然要求「灰度大的地方对应灰度大的地方」，灰度关系必须是<b>单调</b>的.
+        <br>模态一变，这个前提就不成立 (超声的亮斑在 CT 里可能是一片暗区).</p>
+    </div>
+    <p class="bottom-note">到这里两个度量都还在比灰度<b>值</b>.
+      <br>下面换成只比灰度的<b>类别</b>: 不比差多少，只问「这两个灰度是不是常常一起出现」.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 40 — 5.4 互信息
+       docs/ch1_registration_basics.md §5 ③.
+  ============================================================ -->
+  <section class="slide" data-title="互信息" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.4 MI</p>
+    <h2 class="h2">互信息</h2>
+    <p class="lede mt-s">前两种直接比灰度值，互信息只假设灰度<b>类别</b>对应:
+      <br>先统计两幅图的<b>联合直方图</b> $p(f,m)$，再用信息论里的熵衡量两者的依赖程度.</p>
+    <div class="eq-display eq-sm mt-s">$$\begin{aligned}
+      \mathrm{MI}\big(I_{\mathrm f},I_{\mathrm m}\circ T\big)
+      &=H\big(I_{\mathrm f}\big)+H\big(I_{\mathrm m}\circ T\big)-H\big(I_{\mathrm f},I_{\mathrm m}\circ T\big)\\
+      &=\sum_{f,m}p(f,m)\log\frac{p(f,m)}{p(f)\,p(m)}
+      \end{aligned}$$</div>
+    <p class="mt-s">其中 $f$ 与 $m$ 是在同一采样位置上分别从 $I_{\mathrm f}$ 与 $I_{\mathrm m}\circ T$ 取到的灰度;
+      <br>$H(\cdot)$ 是边缘熵，$H(\cdot,\cdot)$ 是联合熵，$p(\cdot)$ 与 $p(\cdot,\cdot)$ 由联合直方图估出.
+      <br>同一个式子有三种读法:</p>
+    <table class="tbl tbl-tight mt-s">
+      <thead>
+        <tr><th>读法</th><th>写成什么</th><th>怎么理解</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>分布之间的距离</td>
+            <td>联合分布 $p(f,m)$ 与「两图独立」时 $p(f)p(m)$ 的 KL 距离</td>
+            <td>依赖越强 $=$ 对得越齐</td></tr>
+        <tr><td>直方图的扩散程度</td>
+            <td>联合直方图越集中，$\mathrm{MI}$ 越大</td>
+            <td>配准 $=$ 集中 (下一页看图)</td></tr>
+        <tr><td>不确定性的减少</td>
+            <td>知道 $I_{\mathrm f}$ 之后 $I_{\mathrm m}\circ T$ 还剩多少不确定性</td>
+            <td>剩得越少越对齐</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============================================================
+       PAGE 41 — 5.5 NMI 与符号约定
+       docs/ch1_registration_basics.md §5 ④ + 四者进目标函数那一段.
+  ============================================================ -->
+  <section class="slide" data-title="NMI 与符号约定" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.5 NMI</p>
+    <h2 class="h2">归一化互信息</h2>
+    <p class="lede mt-s">重叠区变小会让熵的估计整体变小，$\mathrm{MI}$ 的取值因而随重叠区大小改变——
+      优化就可能偏好「多把重叠区留在外面」的变换. 归一化互信息用两者的<b>比</b>代替<b>差</b>:</p>
+    <div class="eq-display mt-s">$$\mathrm{NMI}\big(I_{\mathrm f},I_{\mathrm m}\circ T\big)
+      =\frac{H\big(I_{\mathrm f}\big)+H\big(I_{\mathrm m}\circ T\big)}
+      {H\big(I_{\mathrm f},I_{\mathrm m}\circ T\big)}$$</div>
+    <p class="mt-s">它对重叠区的变化不敏感，因此在变换明显改变重叠区时比 $\mathrm{MI}$ 稳.</p>
+    <div class="card card-warn mt-s">
+      <h4>进目标函数要带符号</h4>
+      <p class="mb-0">$\mathcal S_{\mathrm{SSD}}$ 本身是距离 (越小越好)，
+        $\mathcal S_{\mathrm{CC}}$、$\mathrm{MI}$、$\mathrm{NMI}$ 都是相似度 (越大越好)，
+        所以后三者在 $\mathcal M$ 里要取负号——<br>这正是第 $2$ 节「相似度取负号」那句的来历.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 42 — 5.6 四个度量各自把什么当作「对齐」
+       docs/ch1_registration_basics.md §5 + fig1_5_joint_histogram.png
+       图是 deck/ppt 里那份再裁掉两排之间 110 px 纯白带的版本
+       (code/make_fig_joint_histogram_trim.py), 比例 1.92 -> 2.15.
+       本页是 §5 最挤的一页: 图 + kicker + 标题 + 一行读数 要比 984 px 的
+       内容框多出 ~50 px, 所以标题降一档到 46 px (.h2-sm), 图取 68vh.
+       读数用 HTML 写一行而不用公式: 行内 MathJax 会让它换成两行 (量过:
+       两行 76 px), 而这一行只有 36 px.
+  ============================================================ -->
+  <section class="slide" data-title="四个度量的读数" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.6 Four readings</p>
+    <h2 class="h2 h2-sm">四个度量各自把什么当作「对齐」</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-h64" src="assets/img/fig1_5_joint_histogram_trimmed.png"
+           alt="上排: 固定图与四幅浮动图 (a) 未配准 (b) 配准且灰度相同 (c) 灰度仿射关系 (d) 灰度类别对应; 下排: 四者与固定图的联合直方图, 共用一条对数色标, 每格左上角印着四个读数 (SSD / CC / MI / NMI)">
+    </figure>
+    <p class="read-row">(a) MI 0.448 · (b) SSD 0、CC +1.000、MI 5.513 = H(I_f) ·
+      (c) SSD 1147 而 CC +1.000 · (d) CC +0.114 而 MI 4.955</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 43 — 5.7 互信息实现里的三个细节
+       docs/ch1_registration_basics.md §5 「三个细节会明显影响结果」.
+       逐条揭示 (bin / 内插 / 平滑), 数字是 fig1_5_histogram_estimation 的三个面板.
+  ============================================================ -->
+  <section class="slide" data-title="MI 的三个实现细节" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.7 Estimation</p>
+    <h2 class="h2">互信息实现里的三个细节</h2>
+    <p class="lede mt-s">$\mathrm{MI}$ 是从有限样本估出来的，所以下面三个选择会明显改变结果——
+      而优化器看到的正是这条被估出来的曲线.</p>
+    <div class="det-row mt-s">
+      <div class="det build-step" data-build="1">
+        <h4><b>①</b> bin 的划分</h4>
+        <p>灰度先量化成若干 bin. 太少会把不同灰度混进同一格 (峰值从 $6.09$ 压到 $2.75$)，
+          太多又让联合直方图过于稀疏 (粗糙度从 $0.021$ 涨到 $0.096$).</p>
+      </div>
+      <div class="det build-step" data-build="2">
+        <h4><b>②</b> 采样与分箱</h4>
+        <p>采样点落在格点之间时，可以按点取一个内插值，也可以把权重摊到相邻的 bin 上
+          (部分体积内插). 最近邻配硬分箱是台阶 (粗糙度 $0.428$)，线性内插降到 $0.032$，
+          摊权重才到 $0.006$.</p>
+      </div>
+      <div class="det build-step" data-build="3">
+        <h4><b>③</b> 直方图平滑</h4>
+        <p>用 Gaussian 核或三次 B 样条核 (Parzen 窗) 平滑直方图，使目标函数连续可导;
+          B 样条核有局部支撑，算起来更省. 粗糙度压到 $0.001$，代价是 $\sigma=2$ 个 bin 时
+          峰值只剩 $2.28$.</p>
+      </div>
+    </div>
+    <p class="bottom-note build-step" data-build="3">图例里的「粗糙度」是曲线二阶差分的均方根，
+      也就是优化器实际要走的那点抖动.</p>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit" src="assets/img/fig1_5_histogram_estimation.png"
+          alt="三格都是同一次平移扫描: (a) bin 数 8/32/256, 峰值从 6.09 压到 2.75、粗糙度从 0.021 涨到 0.096 (b) 最近邻硬分箱是台阶 (粗糙度 0.428) / 线性内插 0.032 / 部分体积内插 0.006 (c) Parzen 平滑压到 0.001, 但 σ=2 个 bin 时峰值只剩 2.28">
+    </figure>
+  </section>
+
+  <!-- ============================================================
+       PAGE 44 — 5.8 四者的适用场合 + 三个细节的效果
+       docs/ch1_registration_basics.md §5 适用场合表
+       + fig1_5_histogram_estimation.png (2160x645, 比例 3.35).
+       四行表占整行, 图与图注压到 29vh 才装得下——量过: 表 230 px 之后
+       本页只剩 754 px, 而图注自己占 75 px.
+  ============================================================ -->
+  <section class="slide" data-title="实现细节的影响与适用场合" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.8 Practice</p>
+    <h2 class="h2">三个细节的影响，与四者的适用场合</h2>
+    <table class="tbl tbl-tight mt-s">
+      <thead>
+        <tr><th>度量</th><th>假设的灰度关系</th><th>典型场合</th><th>主要弱点</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>$\mathcal S_{\mathrm{SSD}}$</td><td>对应点灰度相同</td>
+            <td>同模态、同序列、灰度稳定</td><td>灰度偏移或缩放、噪声</td></tr>
+        <tr><td>$\mathcal S_{\mathrm{CC}}$</td><td>灰度为仿射关系</td>
+            <td>同模态、增益不同</td><td>模态不同即失效</td></tr>
+        <tr><td>$\mathrm{MI}$</td><td>灰度类别对应</td>
+            <td>多模态、增强前后</td><td>对重叠区大小敏感</td></tr>
+        <tr><td>$\mathrm{NMI}$</td><td>灰度类别对应</td>
+            <td>多模态，且重叠区会变</td><td>依赖直方图估计的稳定性</td></tr>
+      </tbody>
+    </table>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit" src="assets/img/fig1_5_histogram_estimation.png"
+           alt="三格都是同一次平移扫描: (a) bin 数 8/32/256, 峰值从 6.09 压到 2.75、粗糙度从 0.021 涨到 0.096 (b) 最近邻硬分箱是台阶 (粗糙度 0.428) / 线性内插 0.032 / 部分体积内插 0.006 (c) Parzen 平滑压到 0.001, 但 σ=2 个 bin 时峰值只剩 2.28">
+      <figcaption class="cap">三条实现要点各占一格，都是同一次平移扫描: 横轴是平移量，纵轴是
+        $\mathrm{MI}$，$\Delta=0$ 处就是真正对齐的位置——而优化器实际要走的，是这条曲线上的台阶与抖动.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================
+       PAGE 45 — 5.9 本节要点
+       docs/ch1_registration_basics.md §5 末段 (基于特征那一类 + 引出 §6).
+  ============================================================ -->
+  <section class="slide" data-title="相似度度量要点" data-section="5">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">5.9 Summary</p>
+    <h2 class="h2">本节要点</h2>
+    <div class="note-pair mt-m">
+      <div class="card">
+        <h4>四个度量，两族假设</h4>
+        <ul class="fam-list">
+          <li>$\mathcal S_{\mathrm{SSD}}$: 假设对应点灰度<b>相同</b></li>
+          <li>$\mathcal S_{\mathrm{CC}}$: 假设灰度为<b>仿射</b>关系</li>
+          <li>$\mathrm{MI}$ / $\mathrm{NMI}$: 只假设灰度<b>类别对应</b></li>
+        </ul>
+        <p class="dim mb-0">灰度关系一换，能用的度量就跟着换.</p>
+      </div>
+      <div class="card">
+        <h4>三条要记住的</h4>
+        <ul class="fam-list">
+          <li>对齐决定 $\mathrm{MI}$ 高不高</li>
+          <li>灰度关系决定 $\mathrm{SSD}$ 与 $\mathrm{CC}$ 还能不能用</li>
+          <li>$\mathrm{MI}$ 的读数由 bin / 内插 / 平滑三个选择决定</li>
+        </ul>
+        <p class="dim mb-0">三种等价读法: KL 距离、直方图集中程度、不确定性减少.</p>
+      </div>
+    </div>
+    <p class="bottom-note">相似度只回答「两幅图像现在有多像」，不回答「这个形变本身是否合理」——
+      后者要靠正则项，也就是下一节.</p>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-h32" src="assets/img/fig1_5_intensity_change.png"
+           alt="同一患者增强前后: (a) 注射对比剂前 (b) 注射后 (c) 两者未配准时的差图">
+      <figcaption class="cap">同一患者增强前后: (a) 注射对比剂前、(b) 注射后、(c) 未配准时的差图——
+        增强后病灶灰度大幅升高，对应点灰度不再相同，$\mathcal S_{\mathrm{SSD}}$ 与 $\mathcal S_{\mathrm{CC}}$
+        在这里都不适用; (c) 里既有对比剂摄取造成的差异，也有患者移动造成的失配条纹.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================
+       PAGE 46 — 6.1 两类正则项
+       docs/ch1_registration_basics.md §6 第 1-5 段 (总纲).
+       逐条揭示: 先"光滑程度"那一类, 再"拓扑"那一类.
+  ============================================================ -->
+  <section class="slide" data-title="正则化概览" data-section="6">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">6.1 Overview</p>
+    <h2 class="h2">正则项: 管形变本身</h2>
+    <p class="lede mt-s">目标函数里 $\mathcal M$ 是数据项，$\mathcal R$ 管的是形变本身.
+      只有数据项时，自由度高的变换可以把任何两幅图凑得很像——代价是位移场可能剧烈扭曲甚至折叠. 
+      正则化就是把不合理的形变挑出来罚掉，它分两类:</p>
+    <div class="note-pair mt-s">
+      <div class="card build-step" data-build="1">
+        <h4>① 平滑程度 <span class="en-term">smoothness</span></h4>
+        <ul class="fam-list">
+          <li>惩罚位移的大小 $\lVert\mathbf u\rVert^2$——只压幅度，不管形状</li>
+          <li><b>弯曲能</b> $\mathcal R_{\mathrm{bend}}$——罚位移场的高阶导数</li>
+        </ul>
+        <p class="dim mb-0">问的是「这个形变光滑吗」.</p>
+      </div>
+      <div class="card build-step" data-build="2">
+        <h4>② 拓扑 <span class="en-term">topology</span></h4>
+        <ul class="fam-list">
+          <li><b>位移界</b> $\delta_{\mathbf c}<\kappa_d^{-1}h$——直接检查的充分条件</li>
+          <li><b>软约束</b>——把「$\det\mathbf J_T$ 不许跨 $0$」写进目标函数</li>
+        </ul>
+        <p class="dim mb-0">问的是「这个形变合法吗」——两回事.</p>
+      </div>
+    </div>
+    <p class="bottom-note">第 $4.18$ 节已经给过判据: 映射处处局部一一的充分条件是 Jacobian 行列式处处为正.
+      <br>两类正则项分别从「光滑」与「单射」两侧去逼近它.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 47 — 6.2 罚幅度为什么不够
+       docs/ch1_registration_basics.md §6 第 3-5 段 (朴素写法的毛病).
+       逐条揭示: 三类步长式的三种场, 说清「幅度」与「形状」两件事.
+  ============================================================ -->
+  <section class="slide" data-title="罚幅度不够" data-section="6">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">6.2 Why not norm</p>
+    <h2 class="h2">罚位移大小为什么不够</h2>
+    <p class="lede mt-s">最朴素的写法是惩罚位移的大小，例如 $\lVert\mathbf u\rVert^2$.
+      它的毛病是<b>只压幅度、不管形状</b>——三个场把这件事摆清楚:</p>
+    <div class="det-row mt-s">
+      <div class="det build-step" data-build="1">
+        <h4><b>①</b> 整体平移 $20$ 像素</h4>
+        <p>被罚得很重——每个锚点的位移都拉满了，尽管这个形变完全无害.</p>
+      </div>
+      <div class="det build-step" data-build="2">
+        <h4><b>②</b> $15^\circ$ 旋转 $+$ 平移</h4>
+        <p>同样被罚得很重: 它是仿射场，各点位移都不小，但形状仍然是<b>整体</b>的.</p>
+      </div>
+      <div class="det build-step" data-build="3">
+        <h4><b>③</b> 高频波纹</h4>
+        <p>幅度只有 $6$ 像素 (平移的 $4.7\%$)，几乎不被罚——可它是三者里唯一
+          局部剧烈扭曲的那个.</p>
+      </div>
+    </div>
+    <p class="bottom-note">排序正好反了: 该罚的最轻，不该罚的最重. 更有用的做法是罚位移场的<b>高阶导数</b>，
+      其中最常用的是弯曲能.</p>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit" src="assets/img/fig1_6_field_examples.png"
+            alt="(a)(b)(c) 三个位移场的箭头图: 整场平移 20 像素 / 15 度旋转加平移 / 幅度 6 像素、波长 3 格宽的高频波纹">
+    </figure>
+  </section>
+
+  <!-- ============================================================
+       PAGE 48 — 6.3 弯曲能的定义与两条性质
+       docs/ch1_registration_basics.md §6 弯曲能公式 + 两条性质.
+  ============================================================ -->
+  <section class="slide" data-title="弯曲能" data-section="6">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">6.3 Bending energy</p>
+    <h2 class="h2">弯曲能</h2>
+    <!-- 注意 `r<s` 里的 `<` 必须写成 `&lt;`: HTML 解析器先把 `<s` 认成一个
+         删除线标签, 于是这个 div 的文本被切成几段、还塞进两个空的属性,
+         而 MathJax 拿到的 `$$...$$` 已经不成对——整条公式原地不动 (实测
+         mjx=0、merror=0、公式按 24 px 正文显示). 这是全 deck 唯一一处
+         `<` 出现在公式里, 所以也是唯一一处需要转义的地方. -->
+    <div class="eq-display eq-sm mt-s">$$\mathcal R_{\mathrm{bend}}(T)
+      =\frac{1}{V}\int_\Omega\Big[\sum_{r=1}^{d}\Big(\frac{\partial^2 T}{\partial x_r^2}\Big)^2
+      +2\sum_{r&lt;s}\Big(\frac{\partial^2 T}{\partial x_r\partial x_s}\Big)^2\Big]\mathrm d\mathbf x$$</div>
+    <p class="mt-s">其中 $V$ 是图像域的体积，用来把不同大小的图像归一化.</p>
+    <div class="note-pair mt-s">
+      <div class="card">
+        <h4>对任意仿射变换为零</h4>
+        <p class="mb-0">仿射变换的二阶导数为零，所以弯曲能只惩罚位移场里<b>非仿射</b>的那部分——这正是「先仿射、后形变」两阶段配准成立的依据.</p>
+      </div>
+      <div class="card card-warn">
+        <h4>常数网格必须给出精确的 $0$</h4>
+        <p class="mb-0">整个控制网格取同一个位移 (一次纯平移) 时，弯曲能必须是 $0$.
+          这既是理论结论，也是一个廉价的正确性检查——算出非零，就是求和的锚点范围或外圈处理错了.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 49 — 6.4 三个位移场与两种读法 (整页图)
+       fig1_6_bending_energy.png 1980x1050, 比例 1.89; 满宽 1728 时高 901 px > 可用高度,
+       所以按 79vh 放 (1609x853, 图内文字 13.5-17.8 px). 与 §5 第 42 页同类: 标题 + 图.
+  ============================================================ -->
+  <section class="slide" data-title="两种指标罚什么" data-section="6">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">6.4 What each penalty sees</p>
+    <h2 class="h2">同一个场，两种指标罚什么</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-s6h64" src="assets/img/fig1_6_bending_energy.png"
+           alt="上排 (a)(b)(c) 三个位移场的箭头图: 整场平移 20 像素 / 15 度旋转加平移 / 幅度 6 像素、波长 3 格宽的高频波纹; 下排 (d) 三个场在两个指标下的读数, 两栏排序相反 (e) 波纹波长从 2 格宽扫到 32 格宽, 弯曲能按 λ^-4 衰减">
+    </figure>
+    <p class="read-row">(d) $\sum_{\mathbf i}\lVert\mathbf c_{\mathbf i}\rVert^2=48400/48511/2277$，
+      $\mathcal R_{\mathrm{bend}}=0/5.8\times10^{-26}/16038$——两栏排序相反;
+      <br>(e) 波长越短罚得越狠，整场平移恒为 $0$</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 50 — 6.5 离散实现与高通性质
+       docs/ch1_registration_basics.md §6 离散二阶差分那段.
+  ============================================================ -->
+  <section class="slide" data-title="弯曲能的离散实现" data-section="6">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">6.5 Discrete form</p>
+    <h2 class="h2">实现: 二阶差分的平方和</h2>
+    <p class="lede mt-s">实现里不真做积分，而是对控制网格阵列求二阶差分的平方和:</p>
+    <div class="eq-display mt-s">$$\mathcal R_{\mathrm{bend}}(\Phi)\;\approx\;
+      \sum_{r=1}^{d}\;\sum_{\mathbf i}
+      \Big\lVert\mathbf c_{\mathbf i+\mathbf e_r}-2\,\mathbf c_{\mathbf i}
+      +\mathbf c_{\mathbf i-\mathbf e_r}\Big\rVert_2^2$$</div>
+    <p class="mt-s">其中 $\mathbf e_r$ 是第 $r$ 维坐标轴上的单位向量 ($r=1,\dots,d$)，
+      所以 $\mathbf c_{\mathbf i+\mathbf e_r}$ 与 $\mathbf c_{\mathbf i-\mathbf e_r}$ 就是锚点 $\mathbf i$
+      在该维两侧的邻居; 求和的遍历范围正是能取到两侧邻居的锚点 (每维两端各少一格)，
+      它对应连续式里各轴的纯二阶项.</p>
+    <div class="card card-warn mt-s">
+      <p>混合项的离散版本 (混合差分) 在实现里常省略，换来更简单的核与更快的计算；
+        代价是对剪切型的高频形变惩罚稍弱.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 51 — 6.6 第二类: 拓扑与位移界
+       docs/ch1_registration_basics.md §6 第二类正则项 + 两组常数 + 三条要点.
+  ============================================================ -->
+  <section class="slide" data-title="拓扑与位移界" data-section="6">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">6.6 Topology</p>
+    <h2 class="h2">第二类: 不许折叠</h2>
+    <p class="lede mt-s">不折叠的充要条件是 $\det\mathbf J_T>0$ 处处成立.
+      <br>对 B 样条 FFD，有一条可以直接检查的充分条件: <b>控制点位移别太大</b>.</p>
+    <table class="tbl tbl-s5 tbl-tight mt-s">
+      <thead>
+        <tr><th>位移界 $\delta_{\mathbf c}$ 的定义</th><th>条件</th><th>$d=2$ 的常数</th><th>$d=3$ 的常数</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>$\max_{\mathbf i\in I_\Phi}\lVert\mathbf c_{\mathbf i}\rVert_\infty$ (逐轴)</td>
+            <td>$\delta_{\mathbf c}<\kappa_d^{-1}h$</td><td>$\kappa_d\approx2.046393$</td>
+            <td>$\kappa_d\approx2.479472$</td></tr>
+        <tr><td>$\max_{\mathbf i\in I_\Phi}\lVert\mathbf c_{\mathbf i}\rVert_2$ (球形)</td>
+            <td>$\delta_{\mathbf c}<\varkappa_d^{-1}h$</td><td>$\varkappa_d\approx1.596416$</td>
+            <td>$\varkappa_d\approx1.654117$</td></tr>
+      </tbody>
+    </table>
+    <p class="mt-s">两组常数由三次 B 样条基的极值算出.
+      <br>三条使用要点:</p>
+    <ul>
+      <li><b>单位是格宽</b>: $\kappa_d^{-1}$ 与 $\varkappa_d^{-1}$ 要乘 $h$ 才是物理长度.</li>
+      <li><b>两个常数不可互换</b>: 逐轴条件约束各分量绝对值的最大值，球形条件约束平方和，
+        两者的强弱随情形互换.</li>
+      <li><b>充分不必要</b>: 超过这个界不必然折叠，只是不再有保证——所以它适合做安全保证，
+        不能反过来当作「折叠的判据」.</li>
+    </ul>
+  </section>
+
+  <!-- ============================================================
+       PAGE 52 — 6.7 折叠长什么样 (整页图)
+       fig1_6_folding_fields.png 2550x615, 比例 4.15; 50vh 时 1728x417, 图内文字 13-14 px.
+  ============================================================ -->
+  <section class="slide" data-title="折叠长什么样" data-section="6">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">6.7 Folding</p>
+    <h2 class="h2">折叠长什么样</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-s6h50" src="assets/img/fig1_6_folding_fields.png"
+           alt="(a) 源图; (b)-(e) 图像与方格一起被棋盘式位移重采样, 位移界 1.5/2.5/3.0/4.0 格宽, 蓝线是 det J_T = 0 等值线, 翻面比例 0/0/3.7/23.1%">
+    </figure>
+  </section>
+
+  <!-- ============================================================
+       PAGE 53 — 6.8 位移界有多保守 + 软约束
+       docs/ch1_registration_basics.md §6 软约束 + fig1_6_folding_bound.png
+       (2070x675, 比例 3.07; 38vh 时 1728x563, 图内文字 12-15 px).
+  ============================================================ -->
+  <section class="slide" data-title="软约束" data-section="6">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">6.8 Soft penalty</p>
+    <h2 class="h2">另一条路: 把拓扑写进目标函数</h2>
+    <div class="eq-display eq-sm mt-s">$$\mathcal R_{\mathrm{soft}}(T)\;\propto\;\frac{1}{V}\int_\Omega
+      \max\big\{0,\;\gamma-\det\mathbf J_T\big\}^{2}\,\mathrm d\mathbf x$$</div>
+    <p class="mt-s">当 $\det\mathbf J_T$ 低于阈值 $\gamma$ 时，按偏离阈值的程度施加惩罚.
+      <br>阈值 $\gamma$ 是超参数: 取 $0$ 就是「只罚折叠」，取大一些则要求形变处处足够舒展.  
+      <br>较高的阈值不保证不折叠，但把折叠的代价抬得很高，让优化自己躲开.</p>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-s6h38" src="assets/img/fig1_6_folding_bound.png"
+           alt="(a) min det J_T 随棋盘式位移幅度线性下降 (斜率 -0.3452/格宽), 在 2.90 格宽处过零, 两条解析界 (0.489 与 0.626 格宽) 画成竖线; (b) 四个幅度下 det J_T 的归一化直方图, 尾巴跨过 0 就是折叠; (c) 软约束的阈值 γ 从「只罚折叠」到「要求处处舒展」">
+      <figcaption class="cap">左格把「界到底有多保守」量出来: 取到逐轴界时 $\min\det\mathbf J_T$ 还有
+        $+0.83$，门槛比界松 $5.9$ 倍; 右格是阈值 $\gamma$ 罚什么.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================
+       PAGE 54 — 6.9 三条路 (整页图)
+       fig1_6_folding.png 1232x417 (2006 论文图 2 的三格拼版), 62vh 时 1232x417, 原尺寸.
+  ============================================================ -->
+  <section class="slide" data-title="三条路" data-section="6">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">6.9 Three routes</p>
+    <h2 class="h2">保拓扑的三条路</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-s6h62" src="assets/img/fig1_6_folding.png"
+           alt="同一层脑 MR 上三种位移场的网格覆盖: (a) 不带拓扑约束的标准 FFD, 网格明显折叠; (b) 若干个小 FFD 复合, 不折叠且能表达大形变; (c) 引入软约束的 FFD, 不折叠但更保守">
+    </figure>
+    <p class="read-row">(a) 标准 FFD 折叠 · (b) 复合: 构造上<b>要求</b>每一步都不折叠 ·
+      (c) 软约束: 在优化里<b>劝</b>形变别折叠</p>
+    <p class="bottom-note">正则项定了「什么样的形变算合理」，但把这个判断落到参数上还要靠优化:</p>
+  </section>
+
+
+  <!-- ============================================================
+       PAGE 55 — 7.1 优化为什么难
+       docs/ch1_registration_basics.md §7 第 1-7 段 (目标函数 + 三个原因).
+       逐条揭示: 三个原因各一项.
+       §6 末段「正则项定了'什么样的形变算合理'，但把这个判断落到参数上还要靠优化」
+       只作为第 54 页的收尾一句, 不另占一页——否则它与本页那三个原因重复.
+  ============================================================ -->
+  <section class="slide" data-title="优化概览" data-section="7">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">7.1 Overview</p>
+    <h2 class="h2">优化: 为什么比一般优化难</h2>
+    <div class="eq-display mt-s">$$J(\Phi)=\mathcal M\big(I_{\mathrm f},I_{\mathrm m}\circ T_\Phi\big)
+      +\lambda\,\mathcal R(T_\Phi)$$</div>
+    <p class="mt-s">到这里目标函数写全了，剩下的问题是: 给定 $J$，怎么找让它最小的参数 $\Phi$.
+      这件事有三个具体原因:</p>
+    <div class="det-row mt-s">
+      <div class="det build-step" data-build="1">
+        <h4><b>①</b> 参数多</h4>
+        <p>控制点位移的个数是每维锚点数的乘积，每维十几到几十个锚点时，
+          参数就有几千到几万个.</p>
+      </div>
+      <div class="det build-step" data-build="2">
+        <h4><b>②</b> 每次求值都贵</h4>
+        <p>每算一次 $J$ 都要重采样一遍浮动图像 (第 $3$ 节)，大图像上单次求值
+          就是百毫秒量级.</p>
+      </div>
+      <div class="det build-step" data-build="3">
+        <h4><b>③</b> 目标函数非凸</h4>
+        <p>相似度曲面本身就有很多局部极值，内插伪影还会在亚像素尺度上
+          叠加细小起伏.</p>
+      </div>
+    </div>
+    <p class="bottom-note">三条各自否掉一种做法: ① 否掉「逐个参数扰动」的有限差分，
+      ② 要求梯度一次算完，③ 要求从粗到细地找.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 56 — 7.2 梯度下降与三类步长
+       docs/ch1_registration_basics.md §7 迭代格式 + 三类步长 + 自适应规则.
+  ============================================================ -->
+  <section class="slide" data-title="梯度下降与步长" data-section="7">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">7.2 Step size</p>
+    <h2 class="h2">梯度下降: 迭代格式与三类步长</h2>
+    <p class="lede mt-s">最常用的是<b>梯度下降</b>，迭代格式就是第 $2$ 节那条:</p>
+    <div class="eq-display eq-sm mt-s">$$\Phi_{t+1}=\Phi_t+\alpha_t\,\mathbf g_t(\Phi_t),\qquad
+      \mathbf g_t=-\nabla_\Phi J(\Phi_t)$$</div>
+    <p class="mt-s">步长 $\alpha_t$ 的取法有三类通用做法:</p>
+    <table class="tbl tbl-s5 tbl-tight">
+      <thead>
+        <tr><th>取法</th><th>怎么取</th><th>代价</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>固定步长</td><td>$\alpha_t\equiv\alpha$</td>
+            <td>最简单; 合适的取值要靠试错，且与图像尺度、参数单位都有关</td></tr>
+        <tr><td>递减步长</td><td>$\alpha_t=\alpha_0/t$ 或 $\alpha_0\,r^{t}$ ($r<1$)</td>
+            <td>收敛有保证; 后期越来越慢</td></tr>
+        <tr><td>自适应 / 线搜索</td><td>按 $J$ 的实际下降调整: 试探性放大缩小，
+            或沿当前方向做一维搜索</td><td>要多算几次 $J$，但方向反号时能自己衰减</td></tr>
+      </tbody>
+    </table>
+    <p class="bottom-note">自适应规则的一个具体例子 (仅作示例): 连续两步方向没变就保持步长，
+      <br>方向反号就按比例 $r\in[0.5,1)$ 衰减，即 $\alpha_t=\alpha_0\prod_{k\le t}R(k)$.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 57 — 7.3 步长图 (整页图)
+       fig1_7_step_size.png 2070x1080, 比例 1.92; 79vh 时 1635x853, 图内文字 12.5-20.6 px.
+  ============================================================ -->
+  <section class="slide" data-title="台阶、抖动与三类步长" data-section="7">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">7.3 Why it is hard</p>
+    <h2 class="h2">台阶、抖动与三类步长</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-s7h64" src="assets/img/fig1_7_step_size.png"
+           alt="(a) 同一方向上的目标函数在三种直方图估计下的样子: 最近邻配硬分箱是台阶、线性内插与 Parzen 平滑只剩抖动、谷底在 s=0; (b) 同一初值下的三类步长轨迹: 固定步长在谷底来回、递减步长第 11 步就「以为收敛」、自适应第 27 步落进谷底; (c) 自适应规则自己的步长阶梯与 α0/t 对照">
+    </figure>
+    <p class="read-row">(a) 台阶与抖动就是「梯度永远不为零」的来源 ·
+      (b) 谷底半宽 $0.24$ 像素，$\alpha_0=0.48$ 像素</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 58 — 7.4 梯度怎么来 + Powell
+       docs/ch1_registration_basics.md §7 有限差分/解析梯度 + 共轭方向法.
+  ============================================================ -->
+  <section class="slide" data-title="梯度与 Powell" data-section="7">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">7.4 Gradient / Powell</p>
+    <h2 class="h2">梯度怎么来，不推梯度怎么办</h2>
+    <div class="note-pair mt-s">
+      <div class="card card-warn">
+        <h4>有限差分: 一次梯度要上万次求值</h4>
+        <p class="mb-0">对每个参数单独扰动一次再求 $J$ 的变化. 参数上万时，
+          一次梯度就是上万次目标函数求值——直接不可行.</p>
+      </div>
+      <div class="card">
+        <h4>解析梯度: 一次遍历给出整个梯度</h4>
+        <p class="mb-0">把 $J$ 对控制点位移求导，利用 B 样条的<b>局部支撑</b>，
+          一次遍历就能得到整个梯度; 代价是要把内插与相似度的导数都推出来.</p>
+      </div>
+    </div>
+    <p class="lede mt-s">目标函数不可导、或不想推梯度时，可以用<b>共轭方向法</b>，
+      <br><b>Powell 法</b>就是其中一种:</p>
+    <ul>
+      <li>先沿每个坐标轴方向各做一次<b>一维搜索</b>，每次都把当前位置移到该方向上的最优处;</li>
+      <li>把这一轮的起点与终点连成一个方向，再沿它做一次一维搜索，本轮结束;</li>
+      <li>重复，直到参数不再明显变化.</li>
+    </ul>
+    <p class="bottom-note">它不需要导数，也不需要目标函数光滑; 代价是高维时收敛慢，
+      而且更容易停在局部最优.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 59 — 7.5 Powell 与梯度下降的搜索路径 (整页图)
+       fig1_7_optimization.png 1145x548 (论文图 3.6 引用图); 70vh 时 1580x756, 原尺寸放大.
+  ============================================================ -->
+  <section class="slide" data-title="两种方法的搜索路径" data-section="7">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">7.5 Search paths</p>
+    <h2 class="h2">两种方法的搜索路径</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-s7h70" src="assets/img/fig1_7_optimization.png"
+           alt="左格 Powell 共轭方向法: 绿色虚线是搜索方向 (坐标轴方向与 P0n-P00 连成的方向), 红色折线是逐次一维搜索走出的路径; 右格梯度下降沿最陡方向前进">
+    </figure>
+    <p class="read-row">左: 共轭方向法沿各个方向逐次搜索 · 右: 梯度下降沿最陡方向前进</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 60 — 7.6 多分辨率 (整页图)
+       fig1_7_multiresolution.png 954x418 (2001 Schnabel 图 1 引用图); 78vh 时原尺寸 954x418.
+       原文图注「中间分辨率会把上一级低分辨率的形变修掉一部分」正是第 7 节「每层只需在上一层
+       附近搜索"那句.
+  ============================================================ -->
+  <section class="slide" data-title="多分辨率" data-section="7">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">7.6 Multi-resolution</p>
+    <h2 class="h2">多分辨率: 由粗到细</h2>
+    <p class="lede mt-s">
+      格宽小能贴细节，但自由度多、容易折叠; 格宽大平滑，但贴不上细节.
+      <br>做法是按格子粗细排若干层，第 $1$ 层最粗、第 $L$ 层最细，从粗到细逐层优化.</p>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-s7h78" src="assets/img/fig1_7_multiresolution.png"
+           alt="上排是单分辨率在三级格宽下的位移场, 最细的那级出现 Folding; 下排是多分辨率把三级叠加起来的结果, 叠加后网格不再折叠">
+      <figcaption class="cap">上排: 单分辨率在三级格宽下，最细的一级出现 <b>Folding</b> ·
+        下排: 多分辨率把三级叠加起来，网格不再折叠.</figcaption>
+    </figure>
+    <p class="bottom-note">各层的变换有两种组织方式: 把各层的局部变换<b>相加</b>，或者把各层<b>复合</b>起来.
+      <br>前者实现简单; 后者能表达更大的形变，代价是要按顺序逐层作用.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 61 — 7.7 停止条件
+       docs/ch1_registration_basics.md §7 末段.
+  ============================================================ -->
+  <section class="slide" data-title="停止条件" data-section="7">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">7.7 Stopping</p>
+    <h2 class="h2">停止条件: 阈值不能取太小</h2>
+    <p class="lede mt-s">停止条件通常是: 梯度范数小于阈值 $\varepsilon$，或步长缩到极小，
+      或到达迭代上限.</p>
+    <div class="note-pair mt-s">
+      <div class="card card-warn">
+        <h4>另一半的坑: 步长自己缩小时</h4>
+        <p class="mb-0">「每步的变化量小于阈值」会在离极值还很远的地方就成立——
+          判据以为收敛了，其实没有. 第 $7.3$ 节图 (b) 里递减步长那条曲线就是这件事:
+          它在第 $11$ 步就停下来，离谷底还差 $1.84$ bit.</p>
+      </div>
+      <div class="card">
+        <h4>阈值为什么不能取太小</h4>
+        <p class="mb-0">内插伪影带来的亚像素起伏会让梯度永远不为零
+          (第 $7.3$ 节图 (a))，把时间耗在无意义的抖动上.</p>
+      </div>
+    </div>
+    <p class="bottom-note">到这里第一章的七节就齐了: 数据项、正则项与优化三者互相牵制——
+      自由度高的模型需要更强的正则化，更强的正则化又需要更好的优化才收敛得动.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 62 — 8.1 框架回填 (整页图)
+       fig1_8_framework_recap.png 1890x859, 比例 2.20; 78vh 时 1616x734, 图内文字约 9-13 px.
+       这张图的每一格自带节号与答案, 所以整页只留图与一条读数行——与 §5 第 42 页同类.
+  ============================================================ -->
+  <section class="slide" data-title="框架回填" data-section="8">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">8.1 Recap</p>
+    <h2 class="h2">小结</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-s8h67" src="assets/img/fig1_8_framework_recap.png"
+           alt="第 2 节那张框架图原样重画, 每一格补上它是哪一节、那一节给的是什么答案: §1 两幅图像 / §3 内插 / §4 变换模型 / §5 相似度与 §6 正则化共占代价函数那一格 / §7 优化">
+    </figure>
+  </section>
+
+  <!-- ============================================================
+       PAGE 63 — 8.2 组件表 + 三根支柱
+       docs/ch1_registration_basics.md §8 的 6 行组件表 + "三根支柱"那段.
+       左表按框架图的六个方框走; 第 2 节正文写的是「五个技术组件」, 那个计数把固定图像与
+       浮动图像算作一格 (代价函数是另一格), 这里按图走, 所以是六行.
+  ============================================================ -->
+  <section class="slide" data-title="组件表与三根支柱" data-section="8">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">8.2 Components</p>
+    <h2 class="h2">每一格的分工</h2>
+    <table class="tbl tbl-s5 tbl-tight">
+      <thead>
+        <tr><th>组件</th><th>节</th><th>关键内容</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>图像对</td><td>$1$</td>
+            <td>固定图像 $I_{\mathrm f}$ 提供参考格点，浮动图像 $I_{\mathrm m}$ 被重采样</td></tr>
+        <tr><td>内插</td><td>$3$</td>
+            <td>最邻近 / 双线性 / 双三次; 也是联合直方图与求梯度的底座</td></tr>
+        <tr><td>变换模型</td><td>$4$</td>
+            <td>仿射 → 局部仿射 → 样条非线性 (薄板样条、B 样条 FFD) → 其他非线性</td></tr>
+        <tr><td>相似度度量</td><td>$5$</td>
+            <td>SSD 与 CC (灰度关系稳定) / MI 与 NMI (灰度类别对应)</td></tr>
+        <tr><td>正则化</td><td>$6$</td>
+            <td>弯曲能 (只罚非仿射部分)，以及位移界与软约束 (防折叠)</td></tr>
+        <tr><td>优化</td><td>$7$</td>
+            <td>梯度下降 (解析梯度) 与 Powell; 多分辨率由粗到细</td></tr>
+      </tbody>
+    </table>
+    <p class="bottom-note">三根支柱互相牵制:
+      <br><b>形变模型</b>、<b>匹配准则与正则化</b>、<b>优化</b>: 三者谁也离不开谁.
+      <br>自由度高的模型需要更强的正则化; 更强的正则化又需要更好的优化才收敛得动.
+      <br>所以调参不是三个旋钮各调一遍，而是三者一起找一个平衡点.
+    </p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 64 — 8.3 三条遗留问题与三个解法
+       docs/ch1_registration_basics.md §8 「把它的遗留问题收成三条」.
+  ============================================================ -->
+  <section class="slide" data-title="三条遗留问题" data-section="8">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">8.3 Open problems</p>
+    <h2 class="h2">FFD 的遗留问题</h2>
+    <table class="tbl tbl-s5 tbl-tight mt-s">
+      <thead>
+        <tr><th>遗留问题</th><th>这一章给的解法</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>格宽限制了局部形变能力</b></td>
+            <td>多分辨率逐级细化，配合<b>非均匀</b>网格</td></tr>
+        <tr><td><b>位移过大会折叠</b></td>
+            <td>单射性<b>位移界</b>约束，或把拓扑要求写成<b>软约束</b>惩罚</td></tr>
+        <tr><td><b>单层大位移难以优化</b></td>
+            <td>把多个小的 FFD <b>复合</b>起来，或用微分同胚的构造</td></tr>
+      </tbody>
+    </table>
+    <p class="bottom-note">三条都不是「调参能解决」的问题: 
+      <br>它们各自要换一种<b>表示</b>——网格的层次、约束的形式、或者变换的复合方式.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 65 — 8.4 临床收尾 (整页图)
+       fig1_8_progression.png 1640x414 (1999 Rueckert 图 8 引用图), 比例 3.96;
+       50vh 时 1728x436, 原图放大 1.05 倍.
+  ============================================================ -->
+  <section class="slide" data-title="临床收尾" data-section="8">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">8.4 Clinical outcome</p>
+    <h2 class="h2">配准在临床上的直接用途</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-s8h50" src="assets/img/fig1_8_progression.png"
+           alt="同一患者增强前后差图的最大强度投影, 四幅依次是未配准 / 刚性 / 仿射 / 形变配准: 未配准时失配伪影把病灶埋在条纹里; 刚性配准后伪影明显减少但胸壁与皮肤的形变仍在; 配准越灵活, 病灶越清楚, 到形变配准时已是一个孤立的亮斑">
+    </figure>
+    <p class="read-row">(a) 未配准 → (b) 刚性 → (c) 仿射 → (d) 形变:
+      让增强前后的差异看得出来</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 66 — 8.5 收束
+       §8 末句 + 本 deck 的收尾.
+  ============================================================ -->
+  <section class="slide" data-title="收束" data-section="8">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">8.5 Closing</p>
+    <h2 class="h2">从框架图，回到框架图</h2>
+    <p class="lede mt-s">第一章讲的是<b>一套框架</b>，不是一个算法: 两幅图像、一个代价函数、
+      一族变换、一种优化——换掉其中任何一件，就是另一篇论文.</p>
+    <div class="note-pair mt-m">
+      <div class="card">
+        <h4>这一章回答了什么</h4>
+        <ul class="fam-list">
+          <li>模型: 仿射 → 局部仿射 → B 样条 FFD，自由度与局部性各有代价</li>
+          <li>匹配: 四种度量，按「假设的灰度关系」选</li>
+          <li>约束: 弯曲能罚非仿射部分，位移界与软约束防折叠</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>还没回答的</h4>
+        <ul class="fam-list">
+          <li>格宽与局部形变能力的矛盾 (非均匀网格)</li>
+          <li>折叠与微分同胚的严格构造</li>
+          <li>大位移的优化策略</li>
+        </ul>
+        <p class="dim mb-0">第 $8.3$ 节那张表就是这三条的入口.</p>
+      </div>
+    </div>
+    <p class="bottom-note">接下来是汇报的第二、三部分: 自由形变的理论方法与代码实现——
+      也就是把这一章的目标函数真正跑起来.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 67 — 第二部分 章节页
+       三部分各自换场一次; 本页只放节号、标题与七节清单, 不放图.
+  ============================================================ -->
+  <section class="slide part-divider" data-title="第二部分 · FFD 精讲">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">Part 2 · 50 min</p>
+    <h1 class="h1">自由形变精讲</h1>
+    <p class="pd-lede mt-s">第一部分把它讲到能画出来; 这一部分把它推成一个算子:<br>
+      能求导、能判折叠、能控自由度. 每一步都对应一篇论文里真正新增的那一环.</p>
+    <div class="pd-grid mt-m">
+      <ol>
+        <li><b>09</b><div>从位移场到控制点<small>一个控制点的影响范围 · 空间导数</small></div></li>
+        <li><b>10</b><div>一个目标函数, 三种梯度<small>匹配项、正则项, 以及"对谁求导"</small></div></li>
+        <li><b>11</b><div>SSD 路线<small>高斯噪声 → 控制点梯度 → Gauss–Newton 与局部步长</small></div></li>
+        <li><b>12</b><div>NMI 路线<small>可微联合直方图 → 同一个几何链式结构</small></div></li>
+        <li><b>13</b><div>正则化与折叠<small>弯曲能罚什么 · Jacobian 判据的边界</small></div></li>
+        <li><b>14</b><div>自由度: 多层与稀疏<small>位移相加 ≠ 复合 · 只让有信息的点参与优化</small></div></li>
+        <li><b>15</b><div>可逆性: 受限小变换<small>平滑不保证可逆 · 复合把 Jacobian 传递下去</small></div></li>
+      </ol>
+      <div>
+        <div class="card card-accent">
+          <h4>这一部分只补第一部分没有的</h4>
+          <p class="mb-0">参数化、B 样条基、格宽、外圈已在 4.14–4.17 (第 30–33 页) 讲过, 这里不复述; 每一节都从"第一部分停在哪"接着往下推.</p>
+        </div>
+        <p class="pd-speaker">讲述人 王乾龙<br>
+          内容来自 Kybic &amp; Unser (2003)、Rueckert et al. (1999)、
+          Schnabel et al. (2001)、Rueckert et al. (2006)</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 68 — 2.1 一个控制点能影响多大范围 (交互)
+       原 Chapter2 p4 (拖动演示) + p59 (Active 开关) 合到一页; p6/p7 的 16 个
+       权重数值页整页删除 —— 那套算术属于第一部分 4.14–4.17, 演示本身就能看出量级.
+       版式: 一句话结论在上, 网格图在左, 读数与开关在右侧面板, 不另起一栏文字.
+  ============================================================ -->
+  <section class="slide" data-title="影响范围" data-section="9">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">9.1 Support</p>
+    <h2 class="h2">一个控制点能影响多大范围</h2>
+    <p class="lede mt-s">每个像素只由离它最近的 16 个控制点决定, 权重从中心向外衰减;
+      <br>拖动一个点, 探测点只按自己那份权重跟着移动, 离得远的角落几乎不动.</p>
+    <div class="demo" data-demo="lattice">
+      <div class="demo-stage"></div>
+      <aside class="demo-side">
+        <div class="demo-stats">
+          <div>控制点位移 <b><span data-read="c-x">+0.0</span>, <span data-read="c-y">+0.0</span></b></div>
+          <div>探测点位移 <b><span data-read="u-x">+0.0</span>, <span data-read="u-y">+0.0</span></b></div>
+          <div>生效权重 <b data-read="w-sum">1.000</b></div>
+          <div>可优化控制点 <b data-read="n-param">36 / 36</b></div>
+        </div>
+        <div class="demo-bar">
+          <button type="button" data-demo-reset>复位</button>
+          <label><input type="checkbox" data-demo-active checked> Active</label>
+        </div>
+        <p class="demo-hint">橙点可拖动. 关掉 Active,
+      <br>这个点就退出优化: 参数量少一个,
+      <br>它那一份贡献同时归零.</p>
+      </aside>
+    </div>
+    <p class="bottom-note">16 个权重里最大的一项也不到三成: 拖动一个控制点, 走的是一小步,
+      <br>而不是整幅图跟着跳.</p>
+  </section>
+  <!-- ============================================================
+       PAGE 69 — 2.1 位移场的空间导数
+       原 Chapter2 p8 的下半页; 上半页 (为什么外扩一圈) 已由第一部分 4.16 (p32)
+       用实测数字讲完, 这里只留一句指路. 两条"用途"卡片收成一句 bottom-note,
+       避免把同一页拆成"公式 + 解说 + 两条对照"的三层结构.
+  ============================================================ -->
+  <section class="slide" data-title="空间导数" data-section="9">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">9.2 Derivatives</p>
+    <h2 class="h2">位移场的空间导数</h2>
+    <p class="mt-s">对空间坐标求导, 问的是"走到隔壁像素时位移变了多少".
+      <br>它只需要把 $B_l(s)$ 换成 $B_l'(s)$, 再乘上格宽的倒数:</p>
+    <div class="eq-display eq-sm">$$
+      \frac{\partial \mathbf u_\Phi}{\partial x}
+      =\frac{1}{h_x}\sum_{l,m}B_l'(s)\,B_m(t)\,\mathbf c_{p_x+l-1,\,p_y+m-1},
+      \qquad
+      \frac{\partial \mathbf u_\Phi}{\partial y}
+      =\frac{1}{h_y}\sum_{l,m}B_l(s)\,B_m'(t)\,\mathbf c_{p_x+l-1,\,p_y+m-1}
+    $$</div>
+    <p>形变是 $T_\Phi(\mathbf x)=\mathbf x+\mathbf u_\Phi(\mathbf x)$,
+      <br>于是它的 Jacobian 是</p>
+    <div class="eq-display">$$
+      \mathbf J_T=\mathbf I_d+\nabla\mathbf u_\Phi
+    $$</div>
+    <p>格宽在分母上: 网格越密, 同一个位移值对应的空间导数越大;
+      <br>而折叠只看 $\det\mathbf J_T$ 的符号,
+      <br>门槛因此更容易被跨过 (第 13 节)——不是位移变大了,
+      <br>而是同样的位移被摊在更短的格距上.</p>
+    <p class="bottom-note">这张 $B_lB_m$ 表有两个用途: 换成 $B'$ 再取行列式, 用来判折叠 (第 13 节);
+      <br>不动 $B$ 而对 $\mathbf c_{\mathbf i}$ 求导,
+      <br>得到优化用的梯度 (第 10–12 节).</p>
+  </section>
+  <!-- ============================================================
+       PAGE 70 — 2.2 一个目标函数, 三种导数
+       原 Chapter2 p9 (总目标) + p11 的上半段 (三段相乘的框架), 合并为一页:
+       只讲"依赖关系分成几跳", 具体因子留给下一页.
+       p9 原本还有 SSD/NMI 两栏对照, 属于第 11、12 节, 这里不重复.
+  ============================================================ -->
+  <section class="slide" data-title="目标函数" data-section="10">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">10.1 Objective</p>
+    <h2 class="h2">一个目标函数, 三种导数</h2>
+    <p class="mt-s">配准要最小化的是两项之和: 匹配得有多好, 以及形变有多不合物理.</p>
+    <div class="eq-display">$$
+      J(\Phi)=M\big(I_{\mathrm f},\,I_{\mathrm m}\circ T_\Phi\big)+\lambda R(\Phi)
+    $$</div>
+    <p>关键是两者的依赖结构不同. $R$ 只取决于形变本身, 与图像无关,
+      <br>梯度是单独一项; 而 $M$ 要走三跳才碰到控制点:</p>
+    <div class="eq-display eq-sm">$$
+      \mathbf c_{\mathbf i}
+      \;\longrightarrow\;
+      \mathbf x=\mathbf x_0+\mathbf u_\Phi(\mathbf x_0)
+      \;\longrightarrow\;
+      I_{\mathrm m}(\mathbf x)
+      \;\longrightarrow\;
+      M
+      \;\longrightarrow\;
+      J
+    $$</div>
+    <p>所以梯度可以分成三样东西分别推、再相加:
+      <br>对灰度的导数、对坐标的导数、对控制点的导数.
+      <br>上一页已经把最后一跳写出来了 (那是形变模型的事); 前两跳才是匹配项的事.</p>
+    <p>$\lambda$ 是两项之间的权重: 调大更刚、更不容易折叠, 调小更贴合,
+      <br>但也更容易把噪声当成形变 (第 13 节).</p>
+    <p class="bottom-note">把 SSD 换成 NMI, 只改最后一跳 ($M$ 对灰度的导数); 前面几跳都是几何,
+      <br>一个字都不用动—— 这就是第 11 节与第 12 节能共用同一条链的原因.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 71 — 2.2 梯度是局部累加
+       原 Chapter2 p11 的下半段 + p12 的"局部支撑 vs 中心差分"对照 + p10 的
+       图像梯度须在采样坐标处求值. p12 的数值算例整页删除.
+  ============================================================ -->
+  <section class="slide" data-title="局部累加" data-section="10">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">10.2 Chain rule</p>
+    <h2 class="h2">梯度是三段相乘, 再局部累加</h2>
+    <p class="mt-s">对一个控制点求导, 就是把三样东西乘起来, 再把用到它的那些像素加起来:</p>
+    <div class="eq-display eq-sm">$$
+      \frac{\partial J}{\partial \mathbf c_{\mathbf i}}
+      =\sum_{\mathbf x\in\Omega}
+      \underbrace{\frac{\partial M}{\partial I_{\mathrm m}(\mathbf x)}}_{\text{① 匹配项}}
+      \cdot
+      \underbrace{\frac{\partial I_{\mathrm m}(\mathbf x)}{\partial \mathbf x}}_{\text{② 图像梯度}}
+      \cdot
+      \underbrace{\frac{\partial \mathbf x}{\partial \mathbf c_{\mathbf i}}}_{\text{③ 样条权重}}
+    $$</div>
+    <p>三段的来处不同:
+      <br>① 由匹配项决定 (SSD 时就是 $2\,(I_{\mathrm m}-I_{\mathrm f})$,
+      <br>换成 NMI 则是联合直方图与熵的导数); ② 是浮动图像在<b>采样坐标</b>处的梯度,
+      <br>不是原始格点处的差分; ③ 就是上一节的 $B_l(s)B_m(t)$,
+      <br>它只对 $4\times4$ (三维 $4\times4\times4$) 个控制点非零.</p>
+    <p>这个"局部性"决定了代价: 一次扫描就能把所有控制点的梯度累加完,
+      <br>与参数量无关; 而中心差分为每个参数扰动两次、要 $2P$ 次目标求值.
+      <br>所以差分只用来做梯度校验, 不用来优化.</p>
+    <p class="bottom-note">一条几何链, 两个可替换端点: ① 由匹配项决定, ③ 由形变模型决定.
+      <br>第 11、12 节就是在这两端各换一次.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 72 — 3.1 SSD 数的是灰度差 (交互)
+       原 Chapter2 p14 (SSD 的统计解释) + p15 (一维采样位移的交互) 合并;
+       p13 (Kybic 综述) 与 p19 (两套 B 样条) 删除.
+       演示在 assets/demos.js 的 initSsd; 本页只留一句假设与读数.
+  ============================================================ -->
+  <section class="slide" data-title="SSD" data-section="11">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">11.1 SSD</p>
+    <h2 class="h2">SSD 数的是灰度的差</h2>
+    <p class="lede mt-s">把 $I_{\mathrm f}-I_{\mathrm m}\circ T$ 看成噪声,
+      <br>残差平方就是它的方差; 对齐得越好, 这条曲线越低.</p>
+    <div class="demo" data-demo="ssd">
+      <div class="demo-stage"></div>
+      <aside class="demo-side">
+        <div class="demo-stats">
+          <div>采样位移 <b data-read="s">+0 像素</b></div>
+          <div>SSD <b data-read="ssd">0.0000</b></div>
+          <div>均方根残差 <b data-read="rms">0.000</b></div>
+        </div>
+        <input class="demo-range" type="range" min="-0.2" max="0.2" step="0.005" value="0"
+               data-demo-range aria-label="采样位移">
+        <p class="demo-hint">实线是 T2 脑 MR 的一行,
+      <br>虚线是整体平移 0.12（约 15 个采样点）后的同一行.
+      <br>拖动滑块改变采样位置: 红色竖线是逐点残差,
+      <br>下方是 SSD 随位移变化的曲线.</p>
+      </aside>
+    </div>
+    <p class="bottom-note">这条曲线在正确位移处才有唯一最低点.
+      <br>若两幅图的灰度关系不是"差一个噪声" (增强前后、跨模态), 最低点就不再可靠——
+      <br>这是第 12 节换 NMI 的直接原因.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 73 — 3.2 控制点梯度
+       原 Chapter2 p16–p18 (一阶推导三步) 压成一页: 只留最终表达式与三段对应关系;
+       p10 的"图像梯度须在采样坐标求值"在这里用一句话点出.
+  ============================================================ -->
+  <section class="slide" data-title="控制点梯度" data-section="11">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">11.2 Gradient</p>
+    <h2 class="h2">控制点梯度: 残差乘图像梯度, 再乘权重</h2>
+    <p class="mt-s">把第 10 节那条链套到 SSD 上, 三段分别是残差、图像梯度与样条权重:</p>
+    <div class="eq-display eq-sm">$$
+      \frac{\partial E}{\partial \mathbf c_{\mathbf j}}
+      =\frac{2}{M}\sum_{\mathbf x}
+      \underbrace{\big(I_{\mathrm m}(T_\Phi(\mathbf x))-I_{\mathrm f}(\mathbf x)\big)}_{r_\Phi(\mathbf x)}
+      \;\nabla I_{\mathrm m}\big(T_\Phi(\mathbf x)\big)\;
+      \underbrace{\psi_{\mathbf j}(\mathbf x)}_{\text{B 样条权重}}
+    $$</div>
+    <p>三个细节决定它能不能算得快:
+      <br>图像梯度必须在<b>采样坐标</b> $T_\Phi(\mathbf x)$ 处求值,
+      <br>不能在原始格点处取差分;
+      <br>权重 $\psi_{\mathbf j}$ 只对 $4^d$ 个控制点非零 (二维 16、三维 64),
+      <br>所以一次扫描就能把梯度累加完; 归一化因子 $2/M$ 让梯度与图像尺寸无关.</p>
+    <p>这也解释了为什么 FFD 的梯度是稀疏的:
+      <br>每个像素只往自己周围的那一小块控制点回传, 整幅图扫一遍,
+      <br>所有控制点的梯度就都有了.</p>
+    <p class="bottom-note">三项里任何一项为零, 这个像素就不贡献梯度:
+      <br>残差为零 (已对齐)、图像是平的 (无纹理区)、权重为零 (太远)——
+      <br>无纹理区推不动形变, 原因就在这里.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 74 — 3.3 二阶信息与步长
+       原 Chapter2 p20 (Hessian 与 GN) + p23 (局部二次步长) 合并; p21/p22 (紧支撑与
+       卷积加速) 与 p24 (优化器比较) 删除 —— 前者是第 10 节已讲的局部性, 后者是选型.
+  ============================================================ -->
+  <section class="slide" data-title="二阶信息" data-section="11">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">11.3 Hessian</p>
+    <h2 class="h2">二阶信息: 用 Gauss–Newton 近似, 用一次试探定步长</h2>
+    <p class="mt-s">对梯度再求一次导, 得到两项: 梯度的外积, 以及残差乘插值函数的二阶导.</p>
+    <div class="eq-display eq-sm">$$
+      \nabla^2 E=\frac{2}{M}\sum_{\mathbf x}\Big[\mathbf g_{\mathbf x}\mathbf g_{\mathbf x}^{\mathsf T}
+      +r_\Phi(\mathbf x)\,\nabla^2 W_\Phi(\mathbf x)\Big],
+      \qquad
+      \mathbf H_{\mathrm{GN}}=\frac{2}{M}\sum_{\mathbf x}\mathbf g_{\mathbf x}\mathbf g_{\mathbf x}^{\mathsf T}
+    $$</div>
+    <p>第二项只在残差大时才有分量, 而且它需要一个插值函数的二阶导.
+      <br>常见做法是丢掉它 (Gauss–Newton): 残差接近零时这是好的近似,
+      <br>残差大时也只是把方向带偏一点.</p>
+    <p>步长则不必手调. 沿搜索方向把目标看成一条一维二次曲线,
+      <br>用一次试探就能估出曲率:</p>
+    <div class="eq-display eq-sm">$$
+      a\approx\frac{E(\Phi+\eta\mathbf d)-E(\Phi)-\eta\nabla E^{\mathsf T}\mathbf d}{\eta^2\|\mathbf d\|_2^2},
+      \qquad
+      \alpha^\star=-\frac{\nabla E^{\mathsf T}\mathbf d}{2a\|\mathbf d\|_2^2}
+    $$</div>
+    <p class="bottom-note">取 $\mathbf d=-\nabla E$ 时 $\alpha^\star=1/(2a)$:
+      <br>每步先试探一次估曲率, 再照二次模型走; 目标没下降就把步长减半重来.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 75 — 3.4 一次配准是一串阶段
+       原 Chapter2 p25 (双多分辨率) + p26 (mask 与停止准则) + p27 (完整算法) 合并;
+       p28 (虚拟弹簧) 与 p29 (论文实验证据) 按约定删除.
+  ============================================================ -->
+  <section class="slide" data-title="多分辨率调度" data-section="11">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">11.4 Schedule</p>
+    <h2 class="h2">一次配准是一串阶段, 不是一个优化问题</h2>
+    <p class="mt-s">多分辨率有两条轴, 必须一起动: 图像从粗到细 (8 → 4 → 2 mm),
+      <br>控制网格也从粗到细 (64 → 16 mm), 每一层的解插值成下一层的初值.
+      <br>只细化其中一条, 会得到"贴合但折皱"或"平滑但对不齐"的结果.</p>
+    <p>每条阶段内部是一个缩小版的完整问题:
+      <br>用当前层的重采样、当前层的梯度、当前层的步长,
+      <br>一直迭代到 <em>参数步长</em>小于阈值或达到 400 步上限, 然后<em>只保留控制点</em>,
+      <br>丢掉图像金字塔与 Hessian.</p>
+    <p>统计范围也要限制: 只有脑区掩膜内的像素进入 $E$ 与 $\nabla E$.
+      <br>背景里的大片零值会把残差均值拉低, 让停下来的时机提前,
+      <br>也会让无纹理区的梯度噪声进入更新.</p>
+    <p class="bottom-note">粗层负责把大位移拉回来, 细层负责细节——顺序反过来会掉进局部极小:
+      <br>细网格在错误的位置上也能把 SSD 压低.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 76 — 4.1 为什么换成 NMI (交互)
+       原 Chapter2 p30 (增强前后乳腺 MRI) + p35/p36 (配对关系与联合直方图)
+       合并; p31–p34 (随机变量、Shannon 熵、MI 三种定义、Studholme NMI)
+       整段删除 —— 熵与互信息的定义第一部分 p40–41 已给, 这里不重讲.
+  ============================================================ -->
+  <section class="slide" data-title="NMI" data-section="12">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">12.1 NMI</p>
+    <h2 class="h2">灰度关系变了, 配对关系还在</h2>
+    <p class="lede mt-s">增强前后、跨模态时两幅图的灰度值对不上, 但"哪块组织对应哪块"仍然唯一.
+      <br>NMI 数的就是这件事: 灰度配对有多确定.</p>
+    <div class="demo" data-demo="nmi">
+      <div class="demo-stage"></div>
+      <aside class="demo-side">
+        <div class="demo-stats">
+          <div>错位量 <b data-read="s">+0 像素</b></div>
+          <div>互信息 <b data-read="mi">0.000</b></div>
+          <div>NMI <b data-read="nmi">1.000</b></div>
+        </div>
+        <input class="demo-range" type="range" min="-0.2" max="0.2" step="0.005" value="0"
+               data-demo-range aria-label="错位量">
+        <p class="demo-hint">同一张 T2 切片,
+      <br>浮动侧做了灰度仿射变换 $0.6\,I+60$.
+      <br>对齐时点云落成一条斜线; 错开之后摊成一片,
+      <br>互信息随之下降.
+      <br>两幅图各自的直方图并没有变,
+      <br>变的只是配对方式.</p>
+      </aside>
+    </div>
+    <p class="bottom-note">SSD 要求两幅图<i>灰度相同</i>, NMI 只要求灰度<i>单调相关</i>. 这条要求弱得多,
+      <br>代价是每算一次梯度都要重算联合直方图.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 77 — 4.2 可微直方图
+       原 Chapter2 p37 (硬分箱为何难求导) + p38 (Parzen 核与归一化) 合并.
+  ============================================================ -->
+  <section class="slide" data-title="可微直方图" data-section="12">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">12.2 Histogram</p>
+    <h2 class="h2">直方图要能求导, 先得软化</h2>
+    <p class="mt-s">硬分箱把每个像素扔进唯一一格: 灰度动一点点, 只要没跨过格边,
+      <br>计数就完全不变—— 导数为零; 一跨过格边, 计数又跳一下.
+      <br>这样的直方图没法进梯度下降.</p>
+    <p>软化的办法是把每个像素摊到附近的几档上 (Parzen 窗),
+      <br>权重随距离连续变化:</p>
+    <div class="eq-display eq-sm">$$
+      p(i,j)=\frac{1}{Z}\sum_{\mathbf x}\kappa\big(i-I_{\mathrm f}(\mathbf x)\big)\,
+      \kappa\big(j-I_{\mathrm m}(T_\Phi(\mathbf x))\big),
+      \qquad Z=\sum_{i,j}\sum_{\mathbf x}\kappa\,\kappa
+    $$</div>
+    <p>这样 $p$ 对 $I_{\mathrm m}(T_\Phi(\mathbf x))$ 就有连续的导数,
+      <br>而它正是我们前面那条链里的第一个环节.</p>
+    <p class="bottom-note">核宽是新的超参: 太窄退化成硬分箱 (梯度又断了), 太宽则把所有结构抹平.
+      <br>归一化因子 $Z$ 不能省, 否则求导时会漏掉一项.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 78 — 4.3 NMI 的梯度
+       原 Chapter2 p39–p42 (四步推导) 压成一页 + p43 (SSD 与 NMI 共用几何链).
+  ============================================================ -->
+  <section class="slide" data-title="NMI 梯度" data-section="12">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">12.3 NMI gradient</p>
+    <h2 class="h2">NMI 把第一段拉长成两段</h2>
+    <p class="mt-s">SSD 的梯度里, 第一段是"损失对灰度"的一步. NMI 的损失不直接看灰度,
+      <br>而是看由灰度算出的联合分布, 所以这一段变成两步: 先对联合概率求导,
+      <br>再把概率对灰度求导.</p>
+    <div class="eq-display eq-sm">$$
+      \frac{\partial J}{\partial \mathbf c_{\mathbf i}}
+      =\sum_{\mathbf x}
+      \Big[\underbrace{\sum_{j}\frac{\partial\,\mathrm{NMI}}{\partial p(i,j)}\,
+      \kappa'\big(j-I_{\mathrm m}(\mathbf x)\big)}_{\text{① 换成两步}}\Big]
+      \cdot
+      \underbrace{\nabla I_{\mathrm m}(\mathbf x)}_{\text{②}}
+      \cdot
+      \underbrace{\psi_{\mathbf i}(\mathbf x)}_{\text{③}}
+    $$</div>
+    <p>方括号以外的东西与 SSD 一模一样: 同一个图像梯度, 同一张样条权重,
+      <br>同一次局部累加.</p>
+    <p>所以两篇论文的实现可以共用同一套 FFD 梯度累加代码,
+      <br>只在最前面换一个"损失怎么随灰度变"的函数.
+      <br>这也是为什么第 10 节要先讲那条链, 而不是分别讲两种方法.</p>
+    <p class="bottom-note">代价在括号里: 每算一次梯度都要重建联合直方图, 并对每个像素的每个邻档求和——
+      <br>比 SSD 的一次减法贵一个量级以上.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 79 — 4.4 NMI 路线换来了什么
+       原 Chapter2 p44 (仿射 + 局部 FFD) + p46/p47 (Rueckert 1999 实验) 合并;
+       p45 (弯曲能) 归到第 13 节, 不在这里重复.
+  ============================================================ -->
+  <section class="slide" data-title="NMI 的代价" data-section="12">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">12.4 Rueckert 1999</p>
+    <h2 class="h2">NMI 路线换来了什么, 又付出了什么</h2>
+    <p class="mt-s">Rueckert 等人的做法是把两种尺度的形变叠在一起: 先一个全局仿射,
+      <br>再一个局部 FFD, 两者一起用 NMI 优化.
+      <br>这样大位移与局部形变不必抢同一组参数.</p>
+    <p>选乳腺 MRI, 是因为增强前后同一位置的组织会因对比剂改变亮度,
+      <br>灰度差很大, 但结构对应是清楚的—— 正是 SSD 失效、NMI 还能用的场景.</p>
+    <p>代价有三条: 每次梯度要重建联合直方图;
+      <br>和平滑核宽、档数一起变成新的超参; 收敛比 SSD 慢,
+      <br>同样的迭代次数下位移场更"钝".</p>
+    <p class="bottom-note">一句话总结这一节: 匹配项换了, 几何没换.
+      <br>后面第 5、6、7 节讨论的正则化、自由度与可逆性, 对两条路线是同一套问题.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 80 — 5.1 弯曲能罚的是什么
+       原 Chapter2 p45 (弯曲能正则化) + p51 (系数 2 的来历) 合并;
+       p50 (为什么不罚位移大小或一阶导) 压成一句; p52 (连续积分与离散差分)
+       压成半句, 不再单列.
+  ============================================================ -->
+  <section class="slide" data-title="弯曲能" data-section="13">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">13.1 Bending energy</p>
+    <h2 class="h2">弯曲能罚的是二阶导</h2>
+    <p class="mt-s">正则项要能区分"允许的形变"和"不该出现的折皱". 罚位移或一阶导都不行:
+      <br>前者禁止大位移, 后者禁止剪切与缩放. 二阶导才只对"弯"收费:</p>
+    <div class="eq-display eq-sm">$$
+      R(\Phi)=\frac{1}{|\Omega|}\int_\Omega
+      \left[\Big(\frac{\partial^2 u}{\partial x^2}\Big)^2
+      +2\Big(\frac{\partial^2 u}{\partial x\,\partial y}\Big)^2
+      +\Big(\frac{\partial^2 u}{\partial y^2}\Big)^2\right]d\mathbf x
+    $$</div>
+    <p>混合项前的系数 $2$ 不是笔误: 二阶导矩阵对称,
+      <br>$\partial^2u/\partial x\partial y$ 与 $\partial^2u/\partial y\partial x$ 是同一项,
+      <br>展开平方后自然出现两次.</p>
+    <p>结果是: 纯平移、纯仿射的二阶导处处为零, 所以弯曲能不罚它们;
+      <br>只有"越弯越紧"的形变才涨.</p>
+    <p class="bottom-note">落到 FFD 上没有积分可算: 控制点等距,
+      <br>连续的二阶导退化成控制点系数的二阶差分, 一格一个数;
+      <br>于是 $R$ 就是这些差分的平方和, 其梯度也只牵扯相邻的控制点.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 81 — 5.2 Jacobian 判折叠
+       原 Chapter2 p53 (Jacobian 的行列式) + p54 (2π sin 反例) 合并;
+       p49 (平滑性/局部非退化/全局可逆三种要求) 删.
+  ============================================================ -->
+  <section class="slide" data-title="Jacobian" data-section="13">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">13.2 Jacobian</p>
+    <h2 class="h2">折叠就是 Jacobian 变了号</h2>
+    <p class="mt-s">局部有没有翻转, 只看形变的 Jacobian 行列式:
+      <br>正数表示这一小块还保持着方向, 过零变负就说明它被翻了过来.</p>
+    <div class="eq-display eq-sm">$$
+      \mathbf J_T=\mathbf I+\nabla\mathbf u,\qquad
+      \det\mathbf J_T=\Big(1+\frac{\partial u_x}{\partial x}\Big)\Big(1+\frac{\partial u_y}{\partial y}\Big)
+      -\frac{\partial u_x}{\partial y}\frac{\partial u_y}{\partial x}
+    $$</div>
+    <p>关键的一点: <b>平滑不等于不折叠</b>.
+      <br>取一条处处光滑的位移 $u_y=\sin(2\pi x)/\pi$,
+      <br>它的一阶导是 $2\cos(2\pi x)$,
+      <br>于是 $\det\mathbf J_T=1+2\cos(2\pi x)$——在三分之一的区域里是负数.
+      <br>它的二阶导是 $-4\pi\sin(2\pi x)$, 弯曲能完全有限.
+      <br>平滑的正则项压不住它.</p>
+    <p>这也解释了为什么"加正则项"和"保证可逆"是两件事:
+      <br>前者只是在目标函数里收费, 后者要求形变处处满足一个不等式.</p>
+    <p class="bottom-note">一阶导在零附近时, 弯曲能对它的约束最松——
+      <br>越平滑的形变越可能悄悄穿过 $\det=0$.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 82 — 5.3 folding ratio 是检查不是证明
+       原 Chapter2 p55 (Folding Ratio 的局限) + p49 末句合并.
+  ============================================================ -->
+  <section class="slide" data-title="folding ratio" data-section="13">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">13.3 Check</p>
+    <h2 class="h2">算出来的折叠率是检查, 不是证明</h2>
+    <p class="mt-s">实现里最常见的一句话是"折叠率 0.3%",
+      <br>它来自在采样网格上数 $\det\mathbf J_T<0$ 的比例. 这个数有用, 但它回答的不是"形变是否可逆".</p>
+    <ul class="point-list">
+      <li>它只检查<b>网格点</b>. 两个格点之间可以翻一次再翻回来, 采样点全是正的.</li>
+      <li>它依赖网格分辨率. 同一形变, 换一套更细的网格, 折叠率会变.</li>
+      <li>它给出的是"有多少比例的采样点翻转", 不是"哪些区域不可逆", 也没法直接变成约束.</li>
+    </ul>
+    <p class="mt-m">所以折叠率适合做三件事:
+      <br>比较不同方法的相对好坏、在优化时当监控量、在论文里报一个数量级.
+      <br>不适合当作"这个形变可逆"的依据.</p>
+    <p class="bottom-note">要真正保证可逆, 只有两条路: 给参数加一个充分条件 (下一节的方法 B),
+      <br>或者把形变写成若干小变换的复合.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 83 — 6.1 多层与稀疏
+       原 Chapter2 p56–p58 + p60–p61 合并; p59 的交互演示已并入 p68.
+  ============================================================ -->
+  <section class="slide" data-title="自由度" data-section="14">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">14.1 Free dof</p>
+    <h2 class="h2">让自由度落在有信息的地方</h2>
+    <p class="mt-s">两种做法都能改变"有多少参数在动", 但机理不同:</p>
+    <p><b>多层相加</b>: 把几套不同格宽的 FFD 位移场直接相加, $u=\sum_k u_k$.
+      <br>粗层管大位移, 细层管细节; 这里用的是位移相加, 不是变换复合——
+      <br>两者的区别见下一节的复合.</p>
+    <p><b>稀疏控制点</b>: 在同一套网格上, 只把"有信息"的点设为 active, 其余固定.
+      <br>判据可以是参考图像的局部梯度/方差, 也可以是当前图像对之间的局部相关性.</p>
+    <p>两者都在做同一件事: 在不增加自由度的前提下,
+      <br>把参数放到真正需要变形的地方. 无纹理区 (白质、脑室) 的自由度既推不动,
+      <br>又容易拟合噪声, 是最该被冻住的.</p>
+    <p class="bottom-note">代价是判据本身要调: 阈值太松等于没冻, 太紧则在该变形的地方也动不了.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 84 — 6.2 自由度的收益在哪里止步
+       原 Chapter2 p62 (网格细分) + p63 (原论文实验) 合并; p57 的"多级位移相加"
+       公式细节删, 只留结论.
+  ============================================================ -->
+  <section class="slide" data-title="自由度的代价" data-section="14">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">14.2 Trade-off</p>
+    <h2 class="h2">自由度的收益会停在哪</h2>
+    <p class="mt-s">把控制点间距从 32 mm 缩到 16 mm, 参数量翻四倍, 能贴合的细节也多一档.
+      <br>但再往下缩, 多出来的自由度大多在拟合噪声与插值误差, 而不是解剖结构.</p>
+    <p>原论文的对照实验正是这个结论: 把已经对齐的控制点冻成 passive 之后,
+      <br>活跃控制点与计算时间降了 60%–97%, 而配准质量没有可察觉的退步——
+      <br>省下的是算力, 不是精度. 换句话说, <b>收益来自"把参数放对地方",
+      <br>不是"参数越多越好"</b>.</p>
+    <p>这条曲线也解释了多分辨率调度为什么必须先粗后细:
+      <br>粗层用少量参数把大位移拉到附近, 细层才有机会在正确的位置上细化.
+      <br>反过来, 细层在错误的位置上也能把 SSD 压得很低——那是过拟合, 不是配准.</p>
+    <p class="bottom-note">经验上, 控制点间距取图像特征尺度的 2–3 倍是个稳妥起点;
+      <br>更细的网格要用正则项和自由度约束来兜.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 85 — 7.1 平滑不等于可逆
+       原 Chapter2 p64 (为什么标准 FFD 仍不能保证可逆) + p65 (方法 C 软惩罚) 合并.
+  ============================================================ -->
+  <section class="slide" data-title="软约束" data-section="15">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">15.1 Soft</p>
+    <h2 class="h2">软惩罚只降低折叠的概率</h2>
+    <p class="mt-s">最直接的做法是在目标函数里再加一项,
+      <br>惩罚 $\det\mathbf J_T$ 接近零或为负的地方:</p>
+    <div class="eq-display eq-sm">$$
+      R_{\mathrm{inv}}(\Phi)=\sum_{\mathbf x}
+      \max\big(0,\;\varepsilon-\det\mathbf J_T(\mathbf x)\big)^2
+    $$</div>
+    <p>它便宜、好实现、和现有的梯度框架完全兼容. 但它只是把折叠的代价抬高,
+      <br>并没有禁止折叠: 只要数据项足够强 (强到愿意为贴合多付这一项),
+      <br>解仍然可以穿过 $\det=0$.</p>
+    <p>换句话说, 软约束把"可逆"从一个硬性要求降级成了一个偏好.
+      <br>对教学与实验够用, 对"必须可逆"的场合不够.</p>
+    <p class="bottom-note">判断标准很简单: 换个初值、换个权重, 折叠率是否一直为零.
+      <br>软约束答不了这个问题, 硬约束才答得了.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 86 — 7.2 受限小变换复合
+       原 Chapter2 p66 (充分条件与格宽 h) + p67 (受限小 FFD 的复合) + p68/p69
+       (相加 vs 复合、Jacobian 链式) 压成两页中的第二页.
+  ============================================================ -->
+  <section class="slide" data-title="复合" data-section="15">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">15.2 Composition</p>
+    <h2 class="h2">把形变拆成小步, 逐步保持可逆</h2>
+    <p class="mt-s">两条硬办法, 都是给形变本身加结构, 而不是加惩罚:</p>
+    <p><b>限幅</b>: 若每个控制点位移都小于格宽的一个比例 (经典结论是 $0.4\,h$),
+      <br>则整个 FFD 一定是单射, 不需要检查.
+      <br>这条充分条件把可逆性变成了参数上的一个盒子约束.</p>
+    <p><b>复合</b>: 单个小 FFD 受限, 但把若干个复合起来, 总位移可以很大.
+      <br>因为 $\mathbf J_{T_2\circ T_1}=\mathbf J_{T_2}\cdot\mathbf J_{T_1}$,
+      <br>每个因子的行列式都为正, 乘积就为正—— 可逆性沿着复合传下去.</p>
+    <p>代价是计算与存储: 每次复合都要一套控制点, 梯度要按链式回传到每一步;
+      <br>位移相加做不到这一点, 两个可逆场的和可以折叠.</p>
+    <p class="bottom-note">这一节的结论把第二部分收在一点上: 可逆性不能靠"罚出来", 只能靠"构造出来"——
+      <br>限幅与复合是两种构造方式.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 87 — 第二部分收束
+       原 Chapter2 p70/p71/p72 (三份总结) 合并为一页: 只留一条主线与三个判断.
+  ============================================================ -->
+  <section class="slide" data-title="第二部分收束" data-section="15">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">15.3 Wrap-up</p>
+    <h2 class="h2">第二部分收束: 一条链, 三处选择</h2>
+    <p class="mt-s">七个节其实只在做一件事: 把"位移场"写成"控制点 + 权重",
+      <br>然后在这条链上做三处选择.</p>
+    <div class="grid g3 mt-m">
+      <div class="card card-accent">
+        <h4>链的第一段</h4>
+        <p class="mb-0">损失怎么随灰度变: SSD 用残差,
+      <br>NMI 用联合分布.
+      <br>这一段的复杂度决定了每次迭代的代价.</p>
+      </div>
+      <div class="card card-accent">
+        <h4>链的第三段</h4>
+        <p class="mb-0">坐标怎么随控制点变: 三次 B 样条,
+      <br>支撑只有 $4^d$ 个点.
+      <br>这一段决定了梯度能不能局部累加.</p>
+      </div>
+      <div class="card card-accent">
+        <h4>链之外</h4>
+        <p class="mb-0">哪些参数允许动、怎么保证不折叠:
+      <br>正则项、自由度筛选、限幅与复合.</p>
+      </div>
+    </div>
+    <p class="mt-m">三处选择的组合, 就是这几篇论文的全部差别:
+      <br>换第一段得到 SSD 与 NMI 两条路线; 换自由度得到多层与稀疏;
+      <br>换形变的构造方式得到"能保证可逆"的那一类方法.</p>
+    <p class="bottom-note">下一部分把这套东西落到一次真实的三维配准上:
+      <br>数据怎么准备、五个阶段怎么排、梯度怎么累加, 以及结果到底改了多少.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 88 — 第三部分 章节页
+  ============================================================ -->
+  <section class="slide part-divider" data-title="第三部分 · 代码实现">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">Part 3 · 30 min</p>
+    <h1 class="h1">代码实现</h1>
+    <p class="pd-lede mt-s">前面两部分都在纸上. 这一部分把它跑到真实的脑 MRI 上:
+      <br>五个阶段、223 步、263 分钟, 以及结果到底改了多少.</p>
+    <div class="pd-grid mt-m">
+      <ol>
+        <li><b>16</b><div>算法回顾<small>输入输出、评价边界、九节点管线</small></div></li>
+        <li><b>17</b><div>数据与实验配置<small>预处理、直方图匹配、五阶段调度</small></div></li>
+        <li><b>18</b><div>代码讲解<small>图像样条 · FFD 网格 · SSD 梯度 · 梯度下降 · 1 mm 输出</small></div></li>
+        <li><b>19</b><div>实验结果与消融<small>三切面 · 阶段推进 · 控制网格 · 没做的事</small></div></li>
+      </ol>
+      <div>
+        <div class="card card-accent">
+          <h4>代码在哪, 能不能跑</h4>
+          <p class="mb-0">Notebook: <span class="mono">deck/ppt/code/ffd_ssd_3d/FFD_SSD_3D.ipynb</span>. 需要自备 OASIS 数据 (约 1.35 GiB) 与独立环境, 步骤见同目录 README. 页面里的函数名都指向该 notebook 的小节.</p>
+        </div>
+        <p class="pd-speaker">讲述人 朱彦旸<br>
+          实现: 三维 FFD + SSD, NumPy/SciPy + Numba, 2 mm 工作网格</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 89 — 3.1 任务与边界
+  ============================================================ -->
+  <section class="slide" data-title="任务与边界" data-section="16">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">16.1 Scope</p>
+    <h2 class="h2">这一部分要跑通什么</h2>
+    <p class="mt-s">输入是两幅 T1 脑 MRI (OASIS, 官方已仿射预对齐到共同模板),
+      <br>1 mm 各向同性、$160\times224\times192$; 输出是连续的三维位移场,
+      <br>以及按它重采样后的浮动图像.</p>
+    <p>评价口径要先说清: 这份实现只报 <b>2 mm 工作层</b>的 SSD 与三切面图,
+      <br>既不重采样回 1 mm, 也不算 Dice 与 Jacobian.
+      <br>工作层与 1 mm 上的数不能混着报——体素数、插值误差、掩膜都不同; 真要报,
+      <br>按 notebook 的注, 得在 1 mm 上按统一尺度另算一次.</p>
+    <p>还有一条边界: <b>标签根本没被读进来</b>. 一旦把 <span class="mono">labelsTr</span> 放进目标函数,
+      <br>方法就不再是"两幅图像之间的配准", 而是有监督/半自动的另一种问题——
+      <br>这跟第二部分讲的目标函数不是一回事.</p>
+    <p class="bottom-note">只跑了一对受试者 (0002 → 0001). 下面的"结果"是这一对的,
+      <br>不是批量实验的统计.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 90 — 3.1 九节点
+  ============================================================ -->
+  <section class="slide" data-title="九节点" data-section="16">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">16.2 Pipeline</p>
+    <h2 class="h2">九个节点, 一条管线</h2>
+    <p class="mt-s">Notebook 按"函数能单独讲"切成八节 (第 0 节是环境, 第 1–7 节是正文);
+      <br>合起来只有九个节点, 每个节点对应一个可以单独验证的函数.</p>
+    <div class="grid g3 mt-m">
+      <div class="card card-tight">
+        <h4>① 读入与预处理</h4>
+        <p class="mb-0"><span class="mono">read_mri</span> · <span class="mono">preprocess_volume</span> · <span class="mono">match_histogram</span></p>
+      </div>
+      <div class="card card-tight">
+        <h4>② 图像样条</h4>
+        <p class="mb-0"><span class="mono">image_coefficients</span> · <span class="mono">sample_volume</span></p>
+      </div>
+      <div class="card card-tight">
+        <h4>③ 图像金字塔</h4>
+        <p class="mb-0"><span class="mono">build_image_pyramid</span> · <span class="mono">reduce_image_coefficients</span></p>
+      </div>
+      <div class="card card-tight">
+        <h4>④ 控制网格</h4>
+        <p class="mb-0"><span class="mono">build_ffd_grid</span> · <span class="mono">refine_control_grid</span></p>
+      </div>
+      <div class="card card-tight">
+        <h4>⑤ 位移与重采样</h4>
+        <p class="mb-0"><span class="mono">compute_ffd_displacement</span> · <span class="mono">warp_volume</span></p>
+      </div>
+      <div class="card card-tight">
+        <h4>⑥ 目标与梯度</h4>
+        <p class="mb-0"><span class="mono">ssd_loss_and_gradient</span></p>
+      </div>
+      <div class="card card-tight">
+        <h4>⑦ 梯度下降</h4>
+        <p class="mb-0"><span class="mono">gradient_descent</span>(二次步长与回退)</p>
+      </div>
+      <div class="card card-tight">
+        <h4>⑧ 五阶段调度</h4>
+        <p class="mb-0"><span class="mono">register_ffd_ssd</span></p>
+      </div>
+      <div class="card card-tight">
+        <h4>⑨ 结果展示</h4>
+        <p class="mb-0"><span class="mono">warp_volume</span> · <span class="mono">show_registration</span>(2 mm 三切面, 共用色标)</p>
+      </div>
+    </div>
+    <p class="bottom-note">后面五页只展开其中四个: 图像样条、控制网格、SSD 梯度、梯度下降.
+      <br>其余三个是它们的调用方.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 91 — 3.2 数据准备
+  ============================================================ -->
+  <section class="slide" data-title="数据准备" data-section="17">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">17.1 Data</p>
+    <h2 class="h2">先把两幅图放到同一个尺度上</h2>
+    <div class="split split-11-9 mt-s">
+      <div>
+        <p>四步预处理, 每一步都在补 SSD 的前提:</p>
+        <p><b>降采样到 2 mm</b>: 体素少 8 倍, 后面每一次迭代都便宜 8 倍.</p>
+        <p><b>P99 归一化</b>: 把灰度压到 $[0,1]$, 去掉不同扫描的增益差.</p>
+        <p><b>直方图匹配</b>: 让浮动图像的灰度分布对齐固定图像. 它只改灰度,
+      <br>不改位置—— 右边这对曲线匹配完之后几乎重合,
+      <br>而解剖位置一点没动.</p>
+        <p class="mb-0"><b>脑区掩膜</b>:
+      <br>固定图像灰度 $>0.08$ 再填洞.
+      <br>背景的大片零值会把残差均值拉低,
+      <br>必须排除.</p>
+      </div>
+      <figure class="fig-block">
+        <img class="fig-fill" src="assets/img/oasis/hist_match.png"
+             alt="直方图匹配前: 两幅图的灰度分布错开; 匹配后: 分布几乎重合">
+        <figcaption>匹配前 (左) 两幅图的灰度分布错开; 匹配后 (右) 几乎重合, 而解剖位置没有变.</figcaption>
+      </figure>
+    </div>
+    <p class="bottom-note">直方图匹配不是论文规定的步骤, 是工程惯例.
+      <br>它把"灰度只差噪声"这个前提尽量做成真的,
+      <br>好让 SSD 的结论站得住.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 92 — 3.2 五阶段调度
+  ============================================================ -->
+  <section class="slide" data-title="五阶段调度" data-section="17">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">17.2 Schedule</p>
+    <h2 class="h2">五个阶段: 两条轴一起动</h2>
+    <p class="mt-s">图像分辨率与控制点间距交替细化, 每一阶段的解是下一阶段的初值:</p>
+    <table class="tbl tbl-tight mt-s">
+      <thead>
+        <tr><th>阶段</th><th>图像体素</th><th>控制点间距</th><th>参数量</th><th>接受步数</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>S1</td><td>8 mm</td><td>64 mm</td><td>756</td><td>2</td></tr>
+        <tr><td>S2</td><td>4 mm</td><td>64 mm</td><td>756</td><td>12</td></tr>
+        <tr><td>S3</td><td>4 mm</td><td>32 mm</td><td>2 160</td><td>7</td></tr>
+        <tr><td>S4</td><td>2 mm</td><td>32 mm</td><td>2 160</td><td>10</td></tr>
+        <tr><td>S5</td><td>2 mm</td><td>16 mm</td><td>9 945</td><td>223</td></tr>
+      </tbody>
+    </table>
+    <p>步数不是固定预算:
+      <br>每阶段跑到 400 步上限、或参数步长小于阈值 (0.4 / 0.2 / 0.2 / 0.1 / 0.01) 就停.
+      <br>S1 只走 2 步——8 mm 的图像上能做的只有大位移.</p>
+    <p class="bottom-note">整例耗时 263 分钟, 而同一套 2 mm 参数在项目脚本里只记到 15.5 分钟——
+      <br>这类计时对机器状态极敏感, 只能说量级, 不能当效率指标;
+      <br>但两个数都还离临床可用很远.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 93 — 3.3 图像样条
+  ============================================================ -->
+  <section class="slide" data-title="图像样条" data-section="18">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">18.1 Spline</p>
+    <h2 class="h2">像素不是系数</h2>
+    <p class="mt-s">把灰度直接当 B 样条系数用, 也能插值, 但结果会额外模糊一个像素:
+      <br>插值函数在整数位置上不再等于原值. 正确做法是先解一个三对角系统,
+      <br>得到系数:</p>
+    <pre class="code"><span class="k">def</span> image_coefficients(samples):
+    <span class="c"># 灰度不是系数: 直接插值会额外平滑一个像素</span>
+    <span class="k">return</span> spline_filter(samples, order=3, mode=<span class="hl">'grid-wrap'</span>)
+
+<span class="c"># 之后每次采样: 一次查表 + 64 项累加, 同时给出解析梯度</span>
+value, gradient = sample_cubic_kernel(coeff, z, y, x)</pre>
+    <p class="code-cap">image_coefficients / sample_cubic_kernel · §2</p>
+    <p class="mt-s">预滤波只在读入时做一次; 迭代里只剩查表.
+      <br>这也解释了为什么 <span class="mono">sample_volume</span> 返回的是一个值和一个三维梯度——
+      <br>梯度正是第 11 节里 ② 那一段.</p>
+    <p class="bottom-note">周期边界 (<span class="mono">grid-wrap</span>) 不是为了好看:
+      <br>它必须与 §3 金字塔的周期 L2 投影用同一个假设, 否则粗层的系数与细层对不上.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 94 — 3.3 控制网格
+  ============================================================ -->
+  <section class="slide" data-title="控制网格" data-section="18">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">18.2 Grid</p>
+    <h2 class="h2">64 个邻居算一次, 存起来</h2>
+    <p class="mt-s">每个采样点只与 $4^3=64$ 个控制点有关. 索引和权重在阶段开始时就固定,
+      <br>不必每步重算:</p>
+    <pre class="code">grid_shape = tuple((size - 1) // spacing + <span class="hl">4</span> <span class="k">for</span> size <span class="k">in</span> volume_shape)
+Bz, By, Bx = (cubic_bspline_kernel_1d(gz - iz), cubic_bspline_kernel_1d(gy - iy),
+              cubic_bspline_kernel_1d(gx - ix))
+<span class="k">for</span> i <span class="k">in</span> range(4): <span class="k">for</span> j <span class="k">in</span> range(4): <span class="k">for</span> k <span class="k">in</span> range(4):
+    index = ((iz + i) * grid_shape[1] + iy + j) * grid_shape[2] + ix + k
+    weight = Bz[i] * By[j] * Bx[k]</pre>
+    <p class="code-cap">build_ffd_grid · §4</p>
+    <p class="mt-s">每维 +4 是边界那一圈: 三次 B 样条在边缘需要一个单元之外的控制点,
+      <br>少一圈边界就钉死了 (第一部分 4.16).
+      <br>S5 的网格是 $15\times17\times13$, 乘三个方向就是 9 945 个参数.</p>
+    <p class="bottom-note">这张 64 列的索引表是有意的空间换时间: 每个阶段建一次,
+      <br>每一步的梯度只用它做一次 <span class="mono">bincount</span>.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 95 — 3.3 SSD 梯度
+  ============================================================ -->
+  <section class="slide" data-title="SSD 梯度" data-section="18">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">18.3 Gradient</p>
+    <h2 class="h2">梯度就是一次加权 bincount</h2>
+    <p class="mt-s">目标函数与梯度共用同一次重采样: 算完残差, 顺手把梯度累加完,
+      <br>不需要再遍历一遍图像.</p>
+    <pre class="code">error = warped - fixed
+loss  = np.sum(mask * error ** 2) / mask.sum()
+common = <span class="hl">2 * mask * error / mask.sum()</span>        <span class="c"># 损失对灰度求导</span>
+force  = common[None] * image_gradient / factor <span class="c"># 再乘图像梯度</span>
+<span class="k">for</span> index, weight <span class="k">in</span> grid[<span class="hl">'neighbors'</span>]:
+    gradient[d] += np.bincount(index.ravel(),
+                               weights=(force[d] * weight).ravel())</pre>
+    <p class="code-cap">ssd_loss_and_gradient · §4</p>
+    <p class="mt-s">三样东西正好是第 11 节的三段: <span class="mono">common</span> 是残差 (①),
+      <br><span class="mono">image_gradient</span> 是采样坐标处的图像梯度 (②), <span class="mono">weight</span> 是样条权重 (③).</p>
+    <p class="bottom-note">掩膜同时进两处: 目标里按 <span class="mono">mask.sum()</span> 归一, 梯度里乘 <span class="mono">mask</span>—— 漏掉任何一处,
+      <br>梯度的尺度就和目标函数对不上.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 96 — 3.3 梯度下降
+  ============================================================ -->
+  <section class="slide" data-title="梯度下降" data-section="18">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">18.4 Descent</p>
+    <h2 class="h2">每步先试探, 再决定走不走</h2>
+    <p class="mt-s">没有学习率可调: 每步先按固定缩放走一步, 用"目标降了多少"反推曲率,
+      <br>再算这一步该走多长.</p>
+    <pre class="code">direction = -mu * gradient
+trial_value, trial_gradient = objective(params + direction)
+<span class="k">if</span> trial_value &lt; value:
+    alpha = (trial_value - value - gradient @ direction) / (direction @ direction)
+    predicted = <span class="hl">1 / (2 * alpha)</span> <span class="k">if</span> alpha &gt; 0 <span class="k">else</span> np.nan
+    params += direction                    <span class="c"># 接受</span>
+    mu = predicted                         <span class="c"># 下一次按曲率定步长 (失效则退回 /15)</span>
+<span class="k">else</span>:
+    mu /= 15                               <span class="c"># 拒绝：缩小 15 倍重试</span></pre>
+    <p class="code-cap">gradient_descent · §5</p>
+    <p class="mt-s">这就是第 11 节那个二次步长: 一次试探给出 $a$, 步长取 $1/(2a)$.
+      <br>拒绝时把缩放系数缩到 $1/15$, 而不是丢掉这一步——
+      <br>所以一个阶段里"试探次数"远多于"接受步数".</p>
+    <p class="bottom-note">停止条件是参数步长小于阈值 (0.4 → 0.01). 阈值越松, 阶段结束得越早;
+      <br>S1 只接受 2 步就是因为它.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 97 — 3.3 只在 2 mm 上交付
+  ============================================================ -->
+  <section class="slide" data-title="2 mm 上交付" data-section="18">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">18.5 Output</p>
+    <h2 class="h2">在 2 mm 上求解, 也在 2 mm 上交付</h2>
+    <p class="mt-s">整条链路没有离开 2 mm: 优化在 2 mm,
+      <br>最后的 <span class="mono">warp_volume</span> 也作用在 2 mm 的浮动图像上,
+      <br>再交给 <span class="mono">show_registration</span> 画三切面.</p>
+    <p>控制点本身与分辨率无关, 搬到 1 mm 上重采样并不难:
+      <br>换一套采样坐标、用同一个 FFD 求值即可. 这份实现没有做——
+      <br>题面要的是"跑通并讲清", 多一步输出就多一处要解释的错位.</p>
+    <p>代价要说清: 工作层的 SSD 不能当质量结论.
+      <br>2 mm 上的 0.015 与 1 mm 上算出来的数不是一回事——
+      <br>体素数不同、插值误差不同、掩膜也不同.
+      <br>所以这里报的每个数都标明是工作层的.</p>
+    <p class="bottom-note">反过来问"为什么不直接在 1 mm 上优化": 体素多 8 倍,
+      <br>每一步的插值与梯度都贵 8 倍, 而 2 mm 已经足够表达解剖尺度——
+      <br>这是精度与算力的折中; 要做跨方法比较, 得回 1 mm 上按统一尺度另算.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 98 — 3.4 三切面结果
+  ============================================================ -->
+  <section class="slide" data-title="三切面结果" data-section="19">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">19.1 Result</p>
+    <h2 class="h2">结果: 三个方向, 五列对照</h2>
+    <figure class="fig-block mt-s">
+      <img class="fig-fit fig-h62" src="assets/img/oasis/final_3planes.png"
+           alt="三行分别是轴位、冠状位、矢状位; 五列依次是固定图像、移动图像、配准后、配准前绝对差异、配准后绝对差异">
+    </figure>
+    <p class="bottom-note">差异图共用一个灰度标尺, 所以"变暗"就是真的变小.
+      <br>残余差异集中在脑室边缘与皮层沟回—— 那正是 2 mm 网格表达不了的地方,
+      <br>不是优化没收敛.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 99 — 3.4 阶段推进
+  ============================================================ -->
+  <section class="slide" data-title="阶段推进" data-section="19">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">19.2 Stages</p>
+    <h2 class="h2">同一张切片, 两个阶段</h2>
+    <div class="grid g2 mt-s">
+      <figure class="fig-block">
+        <img class="fig-fill" src="assets/img/oasis/prog_s1_crop.png"
+             alt="S1 结束时的对比: 8 mm 图像, 只接受 2 步">
+        <figcaption>S1 结束: 8 mm 图像、64 mm 网格, 只接受 <b>2</b> 步. 大位移已拉回, 细节还没动.</figcaption>
+      </figure>
+      <figure class="fig-block">
+        <img class="fig-fill" src="assets/img/oasis/prog_s5_crop.png"
+             alt="S5 结束时的对比: 2 mm 图像, 接受 223 步">
+        <figcaption>S5 结束: 2 mm 图像、16 mm 网格, 接受 <b>223</b> 步. 差异图明显变暗, 残余集中在脑室边缘.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 100 — 3.4 控制网格
+  ============================================================ -->
+  <section class="slide" data-title="控制网格细化" data-section="19">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">19.3 Grid</p>
+    <h2 class="h2">控制点: 6×7×6 到 15×17×13</h2>
+    <div class="grid g2 mt-s">
+      <figure class="fig-block">
+        <img class="fig-fill" src="assets/img/oasis/ctrl_s1.png"
+             alt="S1: 固定图像上叠加 64 mm 间距的控制点网格">
+        <figcaption>S1: 64 mm 间距, 每维 6–7 个控制点, 共 <b>756</b> 个参数.</figcaption>
+      </figure>
+      <figure class="fig-block">
+        <img class="fig-fill" src="assets/img/oasis/ctrl_s5.png"
+             alt="S5: 固定图像上叠加 16 mm 间距的控制点网格">
+        <figcaption>S5: 16 mm 间距, $15\times17\times13$, 共 <b>9 945</b> 个参数.</figcaption>
+      </figure>
+    </div>
+    <p class="bottom-note">加密不是重新开始:
+      <br><span class="mono">refine_control_grid</span> 用 $[1,4,6,4,1]/8$ 的二尺度滤波把旧解细化到一半间距——
+      <br>位移场不变, 只是换了一套更密的表达; 所以第一步的 SSD 与上一阶段末尾连续,
+      <br>否则每次加密都要重新收敛一遍.</p>
+  </section>
+
+  <!-- ============================================================
+       PAGE 101 — 3.4 没做的事
+  ============================================================ -->
+  <section class="slide" data-title="不足" data-section="19">
+    <img class="slide-logo" src="assets/zmic_lab.png" alt="ZMIC Lab · 复旦大学">
+    <p class="kicker">19.4 Limits</p>
+    <h2 class="h2">这一部分没做的事</h2>
+    <ul class="point-list mt-s">
+      <li><b>只有一对受试者</b>. 0002 → 0001, 没有统计意义上的结论.</li>
+      <li><b>只有 SSD 一条路线</b>. 第 12 节的 NMI 没有接进来, 所以"灰度变化"这一情形没有对照.</li>
+      <li><b>没有正则项</b>. 目标函数里只有数据项, 弯曲能、位移界都没有; 形变平滑靠的是粗网格与早停.</li>
+      <li><b>没有折叠检查</b>. 既没报 folding ratio, 也没加限幅或复合; 第 13、15 节的方法都是"本可以加"的.</li>
+      <li><b>263 分钟不是可用时间</b>. 单机、纯 NumPy/Numba、2 mm 工作网格.</li>
+    </ul>
+    <p class="mt-m">这不是"没来得及": 这份实现的目标是<b>把一条最小可用的链路跑通并讲清楚</b>,
+      <br>每一条缺口都对应第二部分的一节. 把它补齐, 就回到前面那些方法.</p>
+    <p class="bottom-note">三条最值得先补: 正则项 (防折叠)、NMI (跨模态)、限幅 (可逆).
+      <br>顺序取决于用途: 教学演示先补正则, 临床前必须补限幅.</p>
+  </section>
+
+  <!-- ============================================================
+       单一页脚: 放在 .deck 里、所有 .slide 之外.
+       runtime.js 的 go() 只更新 document.querySelector('.slide-number'),
+       也就是全页第一个——若把页脚放进某一页, 其余页就再也没有页码了.
+  ============================================================ -->
+  <div class="deck-footer">
+    <span class="slide-number" data-current="1" data-total="101"></span>
+  </div>
+
+</div>
+
+<div class="key-hint">
+  S 演讲者视图 · T 切换主题 · ← → 翻页 · F 全屏
+</div>
+
+<script>
+// Build animation for slides with .build-step elements.
+// Guarded everywhere: the MutationObserver below also fires while slides are
+// being added/removed, i.e. when there is no active slide at all.
+//
+// The table of contents deliberately has NO current-section state: no row is
+// ever highlighted.  What used to live here was a `syncTocSection()` that read
+// each active slide's `data-section` and moved a `.is-current` class onto the
+// matching `.toc-list` row; the first column is marked once and statically, by
+// `.toc-col.is-active` on the column itself.  The script and the class were
+// removed together, so the deck no longer changes the TOC at all.
+(function() {
+  var currentStep = 0;
+  var activeSlide = null;
+
+  function resetBuild(slide) {
+    activeSlide = slide;
+    currentStep = 0;
+    if (!slide) { return; }
+    slide.querySelectorAll('.build-step').forEach(function(s) {
+      s.classList.remove('revealed');
+    });
+  }
+
+  function hasBuild(slide) {
+    return !!slide && slide.querySelectorAll('.build-step').length > 0;
+  }
+
+  function activeSlideEl() {
+    return document.querySelector('.slide.is-active');
+  }
+
+  function syncToActiveSlide() {
+    var slide = activeSlideEl();
+    if (!hasBuild(slide)) { resetBuild(null); }
+    else if (activeSlide !== slide) { resetBuild(slide); }
+  }
+
+  document.addEventListener('keydown', function(e) {
+    /* A demo owns the arrows while its own control has the focus (the slider
+       and the lattice handle use them); everything else keeps deck behaviour. */
+    if (e.target.closest && e.target.closest('.demo')) { return; }
+
+    var slide = activeSlideEl();
+    if (!hasBuild(slide)) {
+      resetBuild(null);
+      return;
+    }
+
+    if (activeSlide !== slide) { resetBuild(slide); }
+
+    if (e.key === 'ArrowRight' || e.key === ' ') {
+      var steps = slide.querySelectorAll('.build-step');
+      if (currentStep < steps.length) {
+        steps[currentStep].classList.add('revealed');
+        currentStep++;
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+      }
+    } else if (e.key === 'ArrowLeft') {
+      if (currentStep > 0) {
+        currentStep--;
+        var steps = slide.querySelectorAll('.build-step');
+        steps[currentStep].classList.remove('revealed');
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+      }
+    }
+  }, true);
+
+  // Observe .deck if it is there; fall back to body so a renamed wrapper
+  // cannot silently disable the reset.
+  var target = document.querySelector('.deck') || document.body;
+  new MutationObserver(syncToActiveSlide).observe(target, {
+    attributes: true, subtree: true, attributeFilter: ['class']
+  });
+
+  // The observer only fires on later mutations, so seed the state once now.
+  syncToActiveSlide();
+})();
+</script>
+<script src="assets/runtime.js"></script>
+<script src="assets/demo_data.js"></script>
+<script src="assets/demos.js"></script>
+</body>
+</html>
