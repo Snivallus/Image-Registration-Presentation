@@ -53,10 +53,10 @@ data/OASIS/imagesTr/OASIS_0002_0000.nii.gz   # 移动图像
 
 | 第三部分 | notebook 位置 |
 |---|---|
-| 3.1 算法回顾 | §0–§7 的标题、主流程 6 格 |
-| 3.2 数据与实验配置 | §1（`read_mri` / `preprocess_volume` / `match_histogram`）、`SCHEDULE` |
-| 3.3 代码讲解 | §2（`cubic_bspline_kernel_1d` / `image_coefficients` / `sample_volume`）、§3（金字塔与 `refine_control_grid`）、§4（`build_ffd_grid` / `ssd_loss_and_gradient`）、§5（`gradient_descent` / `register_ffd_ssd`） |
-| 3.4 结果与消融 | §6（`show_registration`）、§7 主流程的输出图 |
+| 16 算法回顾 | §0–§7 的标题、主流程 6 格 |
+| 17 数据与实验配置 | §1（`read_mri` / `preprocess_volume` / `match_histogram`）、`SCHEDULE` |
+| 18 代码讲解 | §2（`cubic_bspline_kernel_1d` / `image_coefficients` / `sample_volume`）、§3（金字塔与 `refine_control_grid`）、§4（`build_ffd_grid` / `ssd_loss_and_gradient`）、§5（`gradient_descent` / `register_ffd_ssd`） |
+| 19 结果与消融 | §6（`show_registration`）、§7 主流程的输出图 |
 
 页面里引用的写法是「函数名 + notebook 小节号」，例如
 `cubic_bspline_kernel_1d`（§2），不写 cell 序号——cell 会随编辑漂移。
